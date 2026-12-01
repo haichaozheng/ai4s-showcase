@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W4 授课要点 — 发现空白→凝练问题→生成假设候选</title>
+    <meta name="description" content="第 4 周授课要点：gap 分析多智能体（M&K 六类型 / Sandberg &amp; Alvesson problematization / Co-Scientist 假设生成）、review-gen skill 升级 agents 版、gap-hypothesis 双链设计与人工裁决。支持课堂翻页投影与课后滚动阅读。">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=5">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">人工智能大模型应用</span><span class="logo-subtitle">AI for Social Science</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">课程简介</a></li>
+                <li><a href="../timeline.html">项目之旅</a></li>
+                <li><a href="../weekly.html" class="active">每周材料</a></li>
+                <li><a href="../projects.html">精彩项目</a></li>
+                <li><a href="../resources.html">课程资源</a></li>
+                <li><a href="../papers.html">学术前沿</a></li>
+                <li><a href="../news.html">产业新闻</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W4</span>
+            <h1 class="notes-title">授课要点 · 发现空白→凝练问题→生成假设候选 — gap 分析与假设候选生成</h1>
+        </div>
+        <p class="notes-subtitle">第 4 周课堂内容纲要（3 节课）· 第 1 节 W3 成果检查与分享 · 第 2 节 review-gen skill → agents 版（机制脚手架）· 第 3 节 gap 方法论、gap-hypothesis 双链设计与人工裁决。点击「翻页模式」可像 PPT 一样逐页投影（键盘 ← → 翻页，F 全屏）；默认滚动模式适合课后复习。</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ 翻页模式</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ 全屏投影</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ 上一页</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 15</span>
+                <button class="notes-btn" id="next-btn" type="button">下一页 ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第1节 · OPENING</div>
+            <h2>开场：Phase 2 Design — 从综述到选题</h2>
+            <ul>
+                <li><strong>本周定位</strong>：Phase 2 Design 第 1 周——发现空白→凝练问题→生成假设候选，交付<strong>研究问题陈述 + Gap 证据表 + 假设候选清单</strong>（计入阶段成果一 25%）</li>
+                <li><strong>核心立场</strong>：AI 辅助发现空白，但<strong>研究价值由人判断</strong>——这句话是本周每一节课的底色</li>
+                <li><strong>核心升级</strong>：把"发现空白"从一次 LLM 对话升级为一条<strong>有证据锚点、可核验、可审计的流水线</strong>——1 个主 Agent 编排 + 7 个子智能体协作的 <strong>gap-hypothesis 多智能体</strong>（基于 opencode agents 的 primary/subagent 模式）</li>
+                <li><strong>主线贯穿</strong>：W3 的"人工闸口"就是 W4 的"人工裁决"——人在环路主线从综述写作延续到选题判断</li>
+                <li><strong>与 W3 的衔接</strong>：你的 W3 综述<strong>就是本周 gap 分析的语料</strong>——综述质量直接决定 gap 分析质量</li>
+            </ul>
+            <div class="callout"><strong>学习目标</strong>：掌握 gap 分析方法论（M&K 六类型 + problematization）→ 把 W3 review-gen skill 翻译为 opencode agents 配置（编排 / 权限 / 闸口三件机制）→ 从零搭建并运行 gap-hypothesis 多智能体（1 主 + 7 子，两条链三个闸口）→ 用 Co-Scientist 式流程生成假设候选并做人工裁决与偏误自检。</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第1节 · 成果分享（20 分钟）</div>
+            <h2>W3 成果检查：随机抽 2-3 位投屏</h2>
+            <ul>
+                <li><strong>四项检查点</strong>：① skill 目录结构（<code>.opencode/skills/</code> 下的阶段划分）② <strong>闸口放在哪、为什么</strong>（对照 LiRA 偏离度说明取舍）③ <code>decisions.md</code> 留痕节选 ④ 综述成果本身</li>
+                <li><strong>看什么</strong>：不是看综述写得好不好，而是看<strong>工作流设计的判断力</strong>——闸口位置暴露你对"哪些判断不可委托"的理解</li>
+                <li><strong>分享即复习</strong>：未抽到的同学对照自查——你的闸口有理由吗？你的留痕能复盘吗？</li>
+                <li>💡 <strong>课堂互动</strong>：每位分享后留 1-2 分钟提问，聚焦"为什么这样设计"而非"做得怎么样"</li>
+            </ul>
+            <div class="callout"><strong>兜底预案</strong>：学生综述质量不稳时，用 <code>weeks/week03/silicon-samples/review/90-final.md</code> 做第 2 节演示语料。</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第1节 · 参考实现发布（15 分钟）</div>
+            <h2>教师点评 + 发布参考实现：差距才是学习材料</h2>
+            <ul>
+                <li><strong>教师发布自己的 review-gen agents 版参考实现</strong>（<code>.opencode/agents/review-gen/</code> 下 7 文件：orchestrator（primary）+ researcher / outline-drafter / writer / editor / reviewer / audit-scribe（subagent））</li>
+                <li><strong>文件夹名 = 系统名</strong>：ID 前缀 <code>review-gen/</code> 即系统归属——这个命名约定本周搭 gap-hypothesis 时照用</li>
+                <li><strong>学习姿态</strong>：先有自己的设计再看答案——<strong>差距才是学习材料</strong>；没做过直接抄，看到的只是"配置怎么写"；做过再看，看到的是"我没想到的判断"</li>
+                <li><strong>点评落点</strong>：常见差距——闸口缺少理由说明、留痕不成叙事、权限边界没写进配置</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第1节 · 衔接与主线引入（10 分钟）</div>
+            <h2>本周语料与升级预告</h2>
+            <ul>
+                <li><strong>闸口 → 裁决</strong>：W3 的"人工闸口"（G-纳入 / G-大纲 / G-终审）在本周进化为"人工裁决"——概念升级，主线不变：不可委托的研究判断始终由人做</li>
+                <li><strong>这份综述就是本周 gap 分析的语料</strong>——未完成综述的同学<strong>课后必须补齐</strong>，否则课后实操没有输入</li>
+                <li><strong>预告本周升级</strong>：从"发现空白"（一次 LLM 对话）升级为多智能体流水线——分两步走：第 2 节用熟悉的综述工作流练<strong>机制</strong>（编排 / 权限 / 闸口），第 3 节按 gap 方法论给出<strong>设计图纸</strong>（gap-hypothesis），课后从零搭建</li>
+            </ul>
+            <div class="callout"><strong>三篇主引文献</strong>（gap-hypothesis 的方法论骨架，课程 Zotero 库均有全文）：Müller-Bloch &amp; Kranz 2015（识别链的类型学与定位策略）· Sandberg &amp; Alvesson 2011（凝练的两档深度）· Co-Scientist 2026（生成链的引擎）。</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第2节 · 为什么 agents 化（8 分钟）</div>
+            <h2>单会话的三个局限</h2>
+            <ul>
+                <li><strong>局限一：上下文越滚越长</strong>——六步全挤一个会话，长任务上下文稀释、角色易"串味"</li>
+                <li><strong>局限二：多个角色挤在一段 prompt 里</strong>——人格切换靠自觉，边界没有机器保障</li>
+                <li><strong>局限三：无分工留痕</strong>——<code>decisions.md</code> 靠你手动记，多角色产出混在一起无法审计</li>
+                <li><strong>参照系</strong>：LiRA 本身就是多智能体架构——你在 W3 对照过的参考架构天然就是 agents 形态</li>
+                <li><strong>本节策略</strong>：用你熟悉的综述工作流练<strong>机制</strong>（编排 / 权限 / 闸口）；gap 分析是另一套系统，课后按第 3 节设计图纸从零搭建</li>
+            </ul>
+            <div class="callout"><strong>skill vs agents 一句话决策</strong>：任务需要和你多轮互动（边做边问、方向随时调整）→ skill；任务能预先拆好角色与流程、体量大到单会话撑不住 → agents。两者不是替代关系，是分工升级——闸口依然要人，机械分工交给 agents。</div>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第2节 · 映射与配置（10 分钟）</div>
+            <h2>W3 skill → agents 版：角色映射与权限纪律</h2>
+            <table>
+                <thead><tr><th>W3 skill（学生=编排者）</th><th>agents 版（ID）</th><th>权限纪律</th></tr></thead>
+                <tbody>
+                    <tr><td>学生手动推进六步</td><td><code>review-gen/orchestrator</code>（primary）</td><td><strong>只编排不生成内容</strong></td></tr>
+                    <tr><td>检索/提取（Researcher）</td><td><code>review-gen/researcher</code></td><td>可调 Zotero MCP，只读</td></tr>
+                    <tr><td>G-大纲闸口前的大纲起草</td><td><code>review-gen/outline-drafter</code></td><td>只读</td></tr>
+                    <tr><td>分节生成</td><td><code>review-gen/writer</code></td><td><strong>edit 范围锁死 <code>review/</code> 草稿目录</strong></td></tr>
+                    <tr><td>润色不改事实</td><td><code>review-gen/editor</code></td><td>只写草稿目录，纪律写进 prompt</td></tr>
+                    <tr><td>Reviewer 四准则打分</td><td><code>review-gen/reviewer</code></td><td><strong>只读，deny edit——审查者不能改稿</strong></td></tr>
+                    <tr><td>decisions.md 手动留痕</td><td><code>review-gen/audit-scribe</code></td><td><strong>唯一可写 <code>memory/</code> 的角色</strong></td></tr>
+                    <tr><td><strong>G-纳入 / G-大纲 / G-终审</strong></td><td><strong>闸口保留</strong></td><td>研究判断类必停；细节核查类由 Reviewer 前置全量核查、异常项升级人工裁决</td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>本节灵魂</strong>：agents 化 ≠ 全自动——<strong>AI 干机械活 + AI 互相把关细节（Reviewer 前置核查，异常才升级人），人只保留裁决权</strong>，人在环路的闸口一个都不丢。</div>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第2节 · 学生跟做（15 分钟）</div>
+            <h2>把自己的 W3 skill 转成 agents 版</h2>
+            <ul>
+                <li><strong>跟做 <a href="../materials/week04/agents-lab.md" download>agents-lab.md</a> 第 2-4 步</strong>：prompt 内容是现成的（W3 已写过，直接从 phase 文件搬运），只加 frontmatter + 权限</li>
+                <li><strong>3 个精写</strong>：orchestrator / reviewer / audit-scribe——权限与角色边界最有教学含量的样本，<strong>写完一个讲一个</strong></li>
+                <li><strong>其余快补</strong>：课上补到"能跑"即可，prompt 质量打磨课后完成</li>
+                <li><strong>先玩热身</strong>：动手前先跑通玩具 agent（<code>echo.md</code> 理论视角机，5 分钟）——体会"文件即 agent、路径即 ID"</li>
+                <li><strong>验收标准</strong>：agent 列表 7 个角色齐、权限边界正确（如 reviewer 无 edit 权限）</li>
+                <li>💡 <strong>课堂互动</strong>：巡视抽问——"reviewer 为什么没有 edit 权限？""audit-scribe 为什么是唯一写 memory 的角色？"</li>
+            </ul>
+            <div class="callout"><strong>学生操作文档</strong>：<a href="../materials/week04/agents-lab.md" download>materials/week04/agents-lab.md（MD 下载）</a>——含 skill vs agents 取舍表、机制速查表（primary/subagent、frontmatter、permissions、报告回传）。</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第2节 · 演示运行（12 分钟）</div>
+            <h2>完整跑一轮 + AI 引用文献真实性验证</h2>
+            <ul>
+                <li><strong>演示语料</strong>：以一篇 W3 综述为语料完整跑一轮 agents 版（兜底：教师预跑留档输出）</li>
+                <li><strong>两个看点</strong>：① 闸口中途<strong>停下等用户决策</strong>的实况 ② 子代理<strong>后台运行 → 报告回传</strong>的形态（不是实时转播，等报告是常态）</li>
+                <li><strong>诱饵 prompt 环节</strong>：当场演示 AI 编造文献——标题规范、作者合理、看着像真的</li>
+                <li><strong>核查方法</strong>：websearch / Zotero 逐条查——这是课后人工裁决时必须复查的点</li>
+                <li><strong>为什么重要</strong>：文献编造是 gap 分析最大的坑——"AI 发现的空白"若锚在编造的文献上，整个选题就塌了；这也是 gap-hypothesis 系统中 <strong>Gap Verifier 角色存在的理由</strong></li>
+            </ul>
+            <div class="callout"><strong>学生操作文档</strong>：<a href="../materials/week04/agents-lab.md" download>materials/week04/agents-lab.md（MD 下载）</a>第 5 步起——课后打磨 prompt、试跑、对照教师参考实现找差距。</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第3节 · Gap 六类型（15 分钟）</div>
+            <h2>gap 不是"我觉得没人做"——M&K 六类型</h2>
+            <ul>
+                <li><strong>类型学出处</strong>：Müller-Bloch &amp; Kranz (2015)——分析 40 篇质性综述汇总的六种研究空白（Miles 2017 七类型是其下游扩展，其 Empirical gap 即评价真空）</li>
+            </ul>
+            <table>
+                <thead><tr><th>类型</th><th>判定特征</th><th>社科示例</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>矛盾证据</strong></td><td>多个可信实证研究考察<strong>同一问题</strong>，结论相反，无人解释分歧来源</td><td>4 篇称远程办公提升个人生产率、3 篇称其降低团队创新——什么调节因素导致分化？</td></tr>
+                    <tr><td><strong>理论应用真空</strong></td><td>理论已有，但从未在其"应适用"的新情境/新现象中被检验</td><td>制度理论预测"正式制度替代非正式制度"，数字平台治理情境下从未被检验</td></tr>
+                    <tr><td><strong>评价真空</strong></td><td>命题已被反复论及，但从未被实证检验——真伪悬置</td><td>"平台治理去中心化提升治理效率"被反复论及，无实证检验</td></tr>
+                    <tr><td><strong>方法冲突</strong></td><td>问题已有、方法不足——结论不可靠或无法得出</td><td>"数字经济对就业的影响"大量 OLS 回归未解决内生性→因果推断重检</td></tr>
+                    <tr><td><strong>知识真空</strong></td><td>现象太新，实证知识尚不存在</td><td>生成式 AI 2023 年进课堂，学生评估诚信的实证数据近乎为零</td></tr>
+                    <tr><td><strong>行动-知识冲突</strong></td><td>实践先行、理论滞后——实践做法与研究知识不一致</td><td>企业已普遍用 LLM 做用户调研（硅样本），方法论研究几乎空白</td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>讲法要领</strong>：每类讲"判定特征→例证→为什么是机会"，不逐字念定义。</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第3节 · 六类型讲法要领</div>
+            <h2>强弱有别：矛盾证据最强、知识真空高危</h2>
+            <ul>
+                <li><strong>矛盾证据是最强形态</strong>——分歧被多篇文献锚定，比"没人做过"更可辩护（对应 m2-1 策略"<strong>找矛盾而非找空白</strong>"）</li>
+                <li><strong>方法冲突是社科博士生最常用、最易操作</strong>——内生性、混合方法、面板数据，都是你够得着的抓手</li>
+                <li><strong>知识真空是高危类型</strong>——与"伪空白"一步之遥：<strong>真空的前提是现象确实新且重要，不是你没搜到</strong>（顺势引出 Gap Verifier 角色的存在理由）</li>
+                <li><strong>复合 gap 标主副类型</strong>：如"平台劳动政策因果评估" = 方法冲突（主）+ 矛盾证据（副）</li>
+                <li><strong>口径一</strong>：数据/情境维度归<strong>可行性判断</strong>（Gap Scout 的数据维侦察）而非类型学——"跨情境检验理论"在 M&amp;K 里就是理论应用真空，不算丢</li>
+                <li><strong>口径二</strong>：类型标注用<strong>罗家德等（2026）第 4 章研究类型图谱</strong>作坐标系——分类之外还要定位：这个 gap 落在图谱的哪格、填补它属于哪类研究</li>
+            </ul>
+            <div class="callout"><strong>课后必读</strong>：罗家德等（2026）第 4 章"社会计算驱动的研究方法"（研究类型图谱）——反思日志须回应。</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第3节 · Problematization（12 分钟）</div>
+            <h2>从"填空白"到"变视角"：gap-spotting vs problematization</h2>
+            <ul>
+                <li><strong>Sandberg &amp; Alvesson (2011) 的两档深度</strong>：<strong>gap-spotting</strong>（找缺口：confusion / neglect / application spotting）vs <strong>problematization</strong>（质疑既有研究的隐含假设——从"填空白"到"变视角"）</li>
+                <li><strong>社科实例</strong>：制度理论从"制度约束行为"到"制度是被建构的"——质疑的是整个领域的地基假设</li>
+                <li><strong>为什么博士论文需要 problematization</strong>：gap-spotting 补缺口，贡献天花板是"多一篇"；problematization 翻地基，才可能出"有趣"的理论贡献</li>
+                <li><strong>两者非互斥</strong>（原文明确）：gap 识别为 problematization <strong>打底</strong>（先知道假设在哪、有没有人挑战过），problematization 把 gap 识别<strong>升级</strong>（从"补缺口"到"翻地基"）</li>
+                <li><strong>落地</strong>：Gap Prober 的<strong>两档凝练模式</strong>——条件化追问（gap-spotting 框架内）/ 假设质疑追问（problematization）——就是本节思想在第 10 步架构中的落点</li>
+            </ul>
+            <div class="callout"><strong>"有趣"的上游标准</strong>：Davis (1971) "That's Interesting!"——挑战受众既有假设的论文才有趣；好问题挑战而非确认既有假设。</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第3节 · 设计图纸（15 分钟）</div>
+            <h2>gap-hypothesis 多智能体：一个系统、两条链</h2>
+            <div class="flow">识别链（贴文献、可核验、产出问句——回答"哪里值得研究"）
+  gap-extractor → gap-verifier → gap-scout → gap-prober
+───【链间闸口 · 必停】用户从分组问题清单押 1-3 问 ───
+生成链（超文献、理论猜想、产出陈述句——回答"答案可能是什么"）
+  hypothesis-generator → hypothesis-reviewer
+
+orchestrator（primary，编排两链三闸口）  ·  audit-scribe（两链全程留痕）</div>
+            <ul>
+                <li><strong>一套独立的新系统</strong>——不是 review agents 的改造：工作流由 gap 方法论决定，<strong>每个角色都有其存在的方法论理由</strong></li>
+                <li><strong>分界线即接口纪律</strong>：Gap Prober 出<strong>问句</strong>、Hypothesis Generator 出<strong>陈述句</strong>——防最常见的跑偏：AI 在"找问题"阶段忍不住开始"给答案"</li>
+                <li><strong>数量漏斗</strong>：抽取 5-15 个 gap → 核验与侦察砍批 → 每 gap 1-3 问 → 押 1-3 问 → 每问 3-5 条假设 → 评审排序 → 人工筛留每题 1-2 条</li>
+                <li><strong>漏斗的形状</strong>：前半程收窄（15 个候选砍到几个问题），后半程扇出（一问出 3-5 条假设再收回 1-2 条）——两个收口位置恰好都是人工闸口：<strong>人管的恰恰是"扇出多宽、收口多严"</strong></li>
+            </ul>
+            <div class="callout"><strong>角色命名约定</strong>：识别链加 <code>gap-</code> 前缀（gap-extractor 天然已带）、生成链加 <code>hypothesis-</code> 前缀——ID <code>gap-hypothesis/gap-verifier</code> 一眼可辨链归属；orchestrator 与 audit-scribe 跨两链，不加前缀。</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第3节 · 角色表</div>
+            <h2>8 文件 = 1 主编排 + 7 子分职能 + 留痕</h2>
+            <table>
+                <thead><tr><th>角色</th><th>模式</th><th>职责</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>主 Agent</strong>（orchestrator）</td><td>primary</td><td>编排两条链与三个闸口，传递必传上下文（综述语料→gap 证据→选中问题→假设清单）；<strong>只编排不生成内容</strong></td></tr>
+                    <tr><td>Gap Extractor</td><td>subagent</td><td>按 M&amp;K 定位策略（limitations / future work 信号词、"然而/尽管"转折句、结论矛盾对照）扫描综述，抽取 gap 候选，六类型标注（复合标主副）+ 锚点（文献、章节、页码）</td></tr>
+                    <tr><td>Gap Verifier</td><td>subagent</td><td>新颖性三档核验：伪空白 / 相邻 / 候选真空白；"相邻"档列最近邻工作与逐项对比</td></tr>
+                    <tr><td>Gap Scout</td><td>subagent</td><td>数据、方法、时间、伦理四维侦察，输出 MVR（最小可行研究）建议 + 贡献类型预判（理论/经验/方法论）</td></tr>
+                    <tr><td>Gap Prober</td><td>subagent</td><td>两档凝练：条件化追问（gap-spotting）与假设质疑追问（problematization）——<strong>产出必须是问句，禁止给出答案</strong>；每 gap 1-3 问</td></tr>
+                    <tr><td>Hypothesis Generator</td><td>subagent</td><td>每问生成 3-5 条假设候选（Co-Scientist 式）：①gap 证据锚点 ②理论机制（演绎链）③可证伪预测，附反方批评；<strong>无检索权</strong></td></tr>
+                    <tr><td>Hypothesis Reviewer</td><td>subagent</td><td>独立评审（防同模型自偏）：三准则打分（机制强度/可证伪性/新颖性与文献接地）+ 一票否决（锚点缺失/越界/张冠李戴）+ 组内排序；<strong>持检索权（只读）</strong></td></tr>
+                    <tr><td>Audit Scribe</td><td>subagent</td><td>两链全程留痕（裁决、核验日志、人工修正点），<strong>唯一写工作目录的角色</strong></td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>三个自测问题</strong>（答不上来回第 8-10 步）：verifier 与 reviewer 都核验，为何两个角色？——验 gap 真伪在识别链、验假设质量在生成链｜为何 generator 无检索权而 reviewer 有？——生成者不检索、检索者不生成（novelty is grounded in prior evidence）｜为何 prober 必须出问句？——问句→闸口→人押注→陈述句：选择权在人。</div>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · 第3节 · 文献依据与人工裁决</div>
+            <h2>每个设计元素都有文献出处，每个闸口都是人的判断</h2>
+            <table>
+                <thead><tr><th>设计元素</th><th>文献依据</th><th>原文概念</th></tr></thead>
+                <tbody>
+                    <tr><td>识别链工作流（抽取→核验→侦察→凝练）</td><td>M&amp;K 2015</td><td>gap 识别的 modus operandi——系统化操作程序，严谨可复制</td></tr>
+                    <tr><td>gap-extractor · 六类型 + 定位策略</td><td>M&amp;K 2015</td><td>six types + localization strategies</td></tr>
+                    <tr><td>gap-verifier · 三档核验</td><td>M&amp;K 2015</td><td>知识真空高危警示：真空 ≠ 你没搜到</td></tr>
+                    <tr><td>gap-prober · 两档凝练 + 问句纪律</td><td>S&amp;A 2011</td><td>gap-spotting vs problematization（非互斥）；问题构造方式决定理论潜力</td></tr>
+                    <tr><td>generator 三件套+反方批评</td><td>Co-Scientist 2026</td><td>Generation：假设带机制演绎与可验证预测；生成即辩论</td></tr>
+                    <tr><td>reviewer 独立评审三准则 + 持检索权</td><td>Co-Scientist 2026</td><td>Reflection 防同模型自偏；novelty is grounded in prior evidence</td></tr>
+                    <tr><td>数量漏斗 + 组内排序</td><td>Co-Scientist 2026</td><td>假设池批量生成 + 竞争排序（Elo 锦标赛的轻量替身）</td></tr>
+                    <tr><td>三闸口 · 押问题与筛假设</td><td>Co-Scientist 2026</td><td>expert-in-the-loop 不可省（课程强化为"人定扇出宽度"）</td></tr>
+                    <tr><td>闸口①"有趣"判断标准</td><td>Davis 1971（S&amp;A 上游）</td><td>挑战受众既有假设的才 interesting</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>人工裁决 = 三个闸口</strong>：①识别链内（Verifier 三档 + Scout 四维的异常升级）②<strong>链间闸口</strong>（押问题：在 gap-spotting 与 problematization 两档贡献形态间做研究判断——押哪个、扇出多宽，典型不可委托）③生成链末端（筛假设：每题留 1-2 条）</li>
+                <li><strong>"So What?"检验</strong>：贡献类型（理论/经验/方法论）+ Davis"有趣"标准；社科假设必须能从理论推导而非 AI 编造——<strong>AI 出候选与批评，取舍是研究者判断</strong></li>
+                <li><strong>偏误自检</strong>：确认偏误 + AI 引用文献真实性验证（抽 2-3 条锚点文献亲自核验）</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · WRAP-UP</div>
+            <h2>课后任务 · 下周预告</h2>
+            <ul>
+                <li>✅ <strong>课后练习一</strong>：用第 2 节学会的机制 + 第 3 节的设计图纸，<strong>从零搭建 gap-hypothesis 多智能体</strong>（1 主 + 7 子，8 文件骨架模板包已发）——system prompt 自己写：<strong>写 prompt 就是把"这个角色为什么存在、边界在哪"想清楚的过程</strong>；三个精写角色优先：orchestrator / prober / reviewer（链间闸口、问句纪律、评审+检索权三个最有教学含量的边界）</li>
+                <li>✅ <strong>课后练习二</strong>：以自己的 W3 综述为语料跑通<strong>至少 1 轮完整流程</strong>——对 Verifier 与 Scout 的输出做人工裁决并记录修正点，生成并人工筛选假设候选清单</li>
+                <li>✅ <strong>课后练习三</strong>：形成<strong>研究问题陈述初稿</strong>（含 Gap 证据表与协变量结构、偏误自检记录——含 AI 引用文献真实性抽查）；选题可行性自检（数据可得性、方法适用性、博士论文工作量）</li>
+                <li>📌 <strong>方法论阅读</strong>：罗家德等（2026）第 4 章（研究类型图谱）——反思日志须回应；三篇主引（M&amp;K / S&amp;A / Co-Scientist）课程 Zotero 库均可全文阅读</li>
+                <li>🎯 <strong>交付物</strong>：研究问题陈述 + Gap 证据表（评分锚点，计入阶段成果一 25%）+ 假设候选清单 + agents 配置（review-gen agents 版 + gap-hypothesis）+ 核验日志与人工修正点</li>
+                <li><strong>预告 W5</strong>：研究设计——本周的 Gap 证据表、协变量结构与假设候选清单是 <strong>W5 的直接输入</strong></li>
+            </ul>
+            <div class="callout"><strong>课后操作文档</strong>：<a href="../materials/week04/gap-hypothesis-lab.md" download>materials/week04/gap-hypothesis-lab.md（MD 下载）</a>（从零搭建指南）· <a href="../materials/week04/agents-lab.md" download>materials/week04/agents-lab.md（MD 下载）</a>（机制脚手架）。<br><strong>方法论锚定</strong>：体现 gap 分析方法论、problematization 意识、多智能体流水线价值、权限纪律、人工裁决记录、Co-Scientist 式假设生成、"So What?"检验、贡献类型与"有趣"标准、偏误自检——这些是评分时看的方法论素养。</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week03.html">← W3 授课要点</a>
+            <a href="../weekly.html">返回每周材料</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        人工智能大模型应用 · 2026秋季课程
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">最后更新 2026-12-01</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 滚动模式' : '📽️ 翻页模式';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>
