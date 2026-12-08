@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W5 授课要点 — 假设生成与研究方案设计</title>
+    <meta name="description" content="第 5 周授课要点：proposal-gen 多智能体（Sandberg &amp; Alvesson 问题构造 / Co-Scientist 生成链锦标赛 / Davis 稳险权衡）、押主 gap→凝练→定 goal→生成→筛假设→研究设计收口（overview）、方法建议人工审定与偏误自检。支持课堂翻页投影与课后滚动阅读。">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=5">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">人工智能大模型应用</span><span class="logo-subtitle">AI for Social Science</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">课程简介</a></li>
+                <li><a href="../timeline.html">项目之旅</a></li>
+                <li><a href="../weekly.html" class="active">每周材料</a></li>
+                <li><a href="../projects.html">精彩项目</a></li>
+                <li><a href="../resources.html">课程资源</a></li>
+                <li><a href="../papers.html">学术前沿</a></li>
+                <li><a href="../news.html">产业新闻</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W5</span>
+            <h1 class="notes-title">授课要点 · 假设生成与研究方案设计 — 问题凝练、生成链锦标赛与研究设计收口</h1>
+        </div>
+        <p class="notes-subtitle">第 5 周课堂内容纲要（3 节课）· 第 1 节 方法论与问句凝练（S&amp;A + Co-Scientist + 精写 prober）· 第 2 节 假设生成（设计图纸 + 精写 generator + 生成链锦标赛 + 试跑押注）· 第 3 节 研究设计收口（overview + 人工审定 + 偏误自检）。点击「翻页模式」可像 PPT 一样逐页投影（键盘 ← → 翻页，F 全屏）；默认滚动模式适合课后复习。</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ 翻页模式</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ 全屏投影</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ 上一页</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 16</span>
+                <button class="notes-btn" id="next-btn" type="button">下一页 ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第1节 · OPENING</div>
+            <h2>开场：Phase 2 Design 第 2 周 — 从空白到问题到假设到研究设计</h2>
+            <ul>
+                <li><strong>本周定位</strong>：问题凝练与假设候选生成 — proposal-gen 多智能体（1 主 + 8 子），<strong>研究设计作为流水线最后一步（overview）收口</strong>——阶段成果一（研究选题与研究设计）评分节点</li>
+                <li><strong>本周单一主线</strong>：以 W4 定稿的 Gap 证据表为输入，跑通 proposal-gen 全流程——<strong>押主 gap → 凝练研究问题 → 定 goal → 生成假设候选（多轮锦标赛）→ 筛假设 → 研究设计收口</strong></li>
+                <li><strong>核心立场</strong>：研究设计不再单设环节——overview 综合最终假设清单，直接产出研究方法选择、技术路线与具体实施步骤；人的核心工作是对 AI 的方法建议做<strong>人工审定</strong>（方法选择是研究者的核心判断，不可委托）与<strong>偏误自检</strong></li>
+                <li><strong>方法论骨架两篇主引</strong>：Sandberg &amp; Alvesson 2011 供问题构造的两档模式与假设的推导路径、Co-Scientist 2026 供生成链的引擎——W1 精读、本周落地复现其锦标赛循环</li>
+                <li><strong>与 W4 的衔接</strong>：你手里有了验证过的空白，但"空白"不是"问题"——凝练的每一步都是研究判断</li>
+            </ul>
+            <div class="callout"><strong>学习目标</strong>：说明 gap-spotting 与 problematization 的区别与接力 → 从零配置并运行 proposal-gen 多智能体（1 主 + 8 子，三个必停闸口）→ 用 Co-Scientist 式锦标赛生成假设候选并人工筛选 → 对 overview 的研究设计建议做人工审定与偏误自检。</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第1节 · 暖场衔接（5 分钟）</div>
+            <h2>从 W4 到 W5："空白"不是"问题"</h2>
+            <ul>
+                <li><strong>衔接本周主线</strong>：W4 你手里有了验证过的空白，但<strong>"空白"不是"问题"</strong>——从空白到问题到假设到研究设计，凝练的每一步都是研究判断</li>
+                <li><strong>本周单一主线</strong>：以 W4 定稿的 Gap 证据表为输入，跑通 proposal-gen 全流程——押主 gap → 凝练研究问题 → 定 goal → 生成假设候选 → 筛假设 → 研究设计收口</li>
+                <li><strong>本周交付</strong>：研究问题陈述 + goal 卡 + 假设候选清单 + 研究概述（含研究设计方案定稿）——计入阶段成果一 25%</li>
+            </ul>
+            <div class="callout"><strong>课后作业预告</strong>：完成<strong>个人项目选题开题报告</strong>（题目封面页 + 选题背景、文献综述、研究目标与假设、研究方法与技术路线、使用 AI4S 的阶段性经验总结、文献列表）——下周二（2026-12-15）晚 8 点前，PDF 提交至超星学习通。</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第1节 · 方法论讲授（18 分钟）</div>
+            <h2>S&amp;A 2011：gap-spotting 三模式与共通不足</h2>
+            <table>
+                <thead><tr><th>三模式</th><th>问法</th><th>示例</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>confusion spotting</strong></td><td>前人结论互相矛盾，问"到底谁对"</td><td>四篇说远程办公提升生产率、三篇说降低创新——什么因素导致分化？</td></tr>
+                    <tr><td><strong>neglect spotting</strong></td><td>某话题/群体/情境被忽视，问"为什么没人研究"</td><td>数字平台上的非正规劳动者群体长期缺席</td></tr>
+                    <tr><td><strong>application spotting</strong></td><td>把别处的理论或方法搬入新场景，问"这里还没试过"</td><td>把制度理论搬进平台治理情境</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>S&amp;A 指出的共通不足</strong>：三种模式都只挑战读者假设的<strong>表层</strong>（数据矛盾/覆盖空白/适用范围）——而"被认为有趣且重要的研究，是那些挑战读者<strong>部分而非全部</strong>假设的研究"</li>
+                <li><strong>neglect 的坑</strong>："没人做过"常因不重要，本身不构成贡献理由；<strong>application 的默认</strong>：原理论成立、只做外推</li>
+            </ul>
+            <div class="callout"><strong>为什么博士论文需要 problematization</strong>：S&amp;A 2011——gap-spotting 补缺口，贡献天花板是"多一篇"；problematization 翻地基，才可能出"有趣"的理论贡献。两法<strong>非互斥</strong>。</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第1节 · 方法论讲授</div>
+            <h2>problematization 与课程立场：gap 与不一样的思考是接力</h2>
+            <ul>
+                <li><strong>problematization 的更好方法</strong>：不问"什么已知"（what is already known），而问"如何、在多大程度上可能换一种方式思考"（<strong>think differently</strong>）；核心目标是<strong>打断制度化推理路线的复制与延续</strong></li>
+                <li><strong>课程立场：gap 与不一样的思考不对立，而是接力</strong>——gap 决定"值得看哪里"（W4 证据表已给出空白位置），不一样的思考决定"怎么看"</li>
+                <li><strong>落点在 prober</strong>：针对一项已有的 gap，通过问题质疑升华为 goal 方向的分析目标——两档凝练：<strong>条件化追问</strong>近 gap-spotting（稳）、<strong>假设质疑追问</strong>近 problematization（险而有趣）</li>
+                <li><strong>完整弧线横跨凝练与生成两个环节</strong>：质疑假设出问句（prober 环节）→ 发展替代假设出机制（generator 环节）——<strong>问题构造方式直接决定假设的推导路径</strong></li>
+            </ul>
+            <div class="callout"><strong>押注的"稳/险"权衡</strong>（Davis 1971 "That's Interesting!"）：押 gap-spotting 问从既有理论演绎（<strong>稳</strong>），押 problematization 问自建替代假设（<strong>险而有趣</strong>）——社科好假设挑战而非确认既有假设；机制本身就是贡献。</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第1节 · 方法论讲授</div>
+            <h2>Co-Scientist 2026：六 agent 生成锦标赛</h2>
+            <div class="flow">research goal（目标 + 约束 + 偏好 + 背景）入口
+  ↓ 人定 goal，中间全自动，人只在两端（定 goal + 终审）
+Generate → Reflect → Rank → Evolve → Proximity → Meta-review
+  ↑———————————— 多轮循环，轮次即 test-time compute ————————————↑</div>
+            <ul>
+                <li><strong>Generate</strong>：按 goal 生成假设候选（细节见下页）</li>
+                <li><strong>Reflect</strong>：独立评审 novelty / correctness / quality，防同模型自偏</li>
+                <li><strong>Rank</strong>：<strong>Elo 锦标赛</strong>——新假设 1200 入池、相似对优先捉对、top 对多轮对辩、胜负裁决更新分数</li>
+                <li><strong>Evolve</strong>：对高排位假设生成改进版，以新身份入池</li>
+                <li><strong>Proximity</strong>：近重复检测；<strong>Meta-review</strong>：汇总评审与排名、生成下轮反馈</li>
+                <li><strong>论文主结论</strong>：质量随计算提升（test-time compute scaling）——轮次即 compute；锦标赛循环即论文核心贡献</li>
+            </ul>
+            <div class="callout"><strong>人的位置</strong>：只出现在两端——定 research goal + 终审；中间全自动。本周落地复现：第 1 节精写 prober（人定 goal 的前置）、第 2 节生成链锦标赛（中间全自动）、第 3 节人工审定（终审）。</div>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第1节 · 方法论讲授</div>
+            <h2>Generate 细节（严格按论文 Methods 原文）</h2>
+            <ul>
+                <li><strong>Generation agent 发起研究过程</strong>：生成初始焦点领域（initial focus areas）并迭代扩展，产出针对 research goal 的初始假设与提案；以策略库（prompts 编码的 strategies）+ 外部工具（web search 等 API）运行</li>
+                <li><strong>四种代表策略</strong>（原文 "such as the following"，示例非穷尽）：</li>
+            </ul>
+            <table>
+                <thead><tr><th>策略</th><th>机制</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>① 文献探索</strong></td><td>迭代搜索网页、检索并阅读相关论文，总结前人工作、建立科学事实知识库，在此基础上生成假设与研究计划</td></tr>
+                    <tr><td><strong>② 模拟科学辩论</strong></td><td>self-critique 与 self-play 模拟专家辩论，多轮对话推演，结束产出精炼假设</td></tr>
+                    <tr><td><strong>③ 迭代假设识别</strong></td><td>条件推理跳步逐步识别可检验的中间假设及子假设，聚合为完整假设</td></tr>
+                    <tr><td><strong>④ 研究扩展</strong></td><td>回顾已有假设、research overview 与 Meta-review 上轮反馈，识别未被探索的方向</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>默认判据</strong>：goal 对齐 / 合理性（矛盾处须明示并辩护）/ 新颖性（生成新知识而非文献综合）/ 可检验性 / 安全性；每条假设附<strong>摘要与归类</strong></li>
+                <li><strong>注意</strong>：论文消融证据是"<strong>Reflection 带外部检索</strong>有效防止貌似新颖实则不合理的幻觉假设"——<strong>检索防幻觉的功劳记在评审侧，不是生成侧</strong></li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第1节 · 课堂精写 prober（12 分钟）</div>
+            <h2>精写 prober：问句纪律</h2>
+            <ul>
+                <li><strong>两档凝练</strong>：条件化追问（gap-spotting 框架内）/ 假设质疑追问（problematization，<strong>须标被质疑假设</strong>）——prober 就是"gap 升华为 goal 方向分析目标"的落点</li>
+                <li><strong>开放问而非方向问</strong>："如何 / 为什么 / 在什么条件下"是开放问题；"能否降低 X"是<strong>预埋答案的方向问</strong>——禁</li>
+                <li><strong>禁止给答案</strong>：问题清单是给用户押注用的，不是给答案预演用的——prober 出<strong>问句</strong>，答案留给 generator 出<strong>陈述句</strong>（问句/陈述句纪律）</li>
+                <li><strong>prober 材料封死</strong>：websearch deny——凝练只能从 W4 Gap 证据表出发，不靠新检索</li>
+            </ul>
+            <div class="callout"><strong>实练安排（15 分钟）</strong>：学生跟写自己的 prober.md（以自己的 W4 Gap 证据表为语料），教师巡场；常见问题现场纠——方向问混入、被质疑假设漏标、条件边界过宽。</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第2节 · 设计图纸（8 分钟）</div>
+            <h2>proposal-gen 数据流：五段三闸口</h2>
+            <div class="flow">① 押主 gap【闸口⓪·必停】orchestrator 读 W4 Gap 证据表 → 用户押 1 个主 gap（三问理由留痕）
+   └ 其余幸存 gap 记入研究议程 backlog（下一篇论文的原材料）
+② 凝练：prober 对主 gap 两档凝练 2-5 个开放问（锚点/条件边界/被质疑假设）
+③ 押问题·定 goal【闸口①·必停】押 1-3 问 + 增改约束偏好 → 组装 goal 卡
+④ 生成链 2 轮循环（轮间不停）：generator → reflection → ranker → evolution → meta-review
+⑤ 筛假设+收口【闸口②·必停】用户裁定保留条数 → overview 产出研究概述（三要素）</div>
+            <ul>
+                <li><strong>三个必停闸口</strong>：押主 gap 定研究议程 / 押问题定扇出宽度 / 筛假设定收口严度——都是<strong>不可委托的判断</strong></li>
+                <li><strong>论文 6 agent → 课程 8 子映射</strong>：Generation→generator、Reflection→reflection、Ranking+Proximity→ranker、Evolution→evolution、Meta-review→meta-review+overview（拆出）；<strong>课程自增 prober / audit-scribe</strong>（"问题从哪来"与"过程怎么留痕"是课程贡献）</li>
+                <li><strong>点题</strong>：本课程研究设计不设独立系统——流水线最后一步 overview 直接产出方法选择、技术路线与实施步骤，人的工作在第 3 节的审定</li>
+            </ul>
+            <div class="callout"><strong>goal 卡</strong>（闸口①的产出，对齐 Co-Scientist 的 research goal 入口）：问句+条件边界 / 研究者约束与偏好（W4 四维侦察预填）/ 背景材料指针 / 输出偏好——目标+约束+偏好+背景。</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第2节 · 课堂精写 generator（13 分钟）</div>
+            <h2>精写 generator：假设的形式定义与验收</h2>
+            <ul>
+                <li><strong>形式定义</strong>：对<strong>两个及以上可操作化概念之间关系的可证伪断言</strong>，含机制演绎链与可区分预测</li>
+                <li><strong>验收清单六条</strong> + <strong>反例清单</strong>（出现即整体重做）：方向问句 / 综述句 / 元评论 / 裸相关 / 无边界泛化 / 不可证伪的价值或定义命题 / 研究计划句</li>
+                <li><strong>工作流：先建知识底座再生成</strong>——每问先探索式检索 2-4 次产出背景小结，假设在地基上生成，不边写边查（论文 literature exploration 两阶段落地）</li>
+                <li><strong>两式推导</strong>：gap-spotting 从既有理论演绎 / problematization 先立替代假设再演绎</li>
+                <li><strong>中间假设跳步</strong>：条件推理拆 2-4 个可检验中间假设，聚合为完整假设</li>
+                <li><strong>反方批评与回应</strong>：竞争解释 / 混淆因素 / 反例 + 辩论回合一回合——生成即辩论（论文多轮对话，课程缩一回合，<strong>有意缩减非遗漏</strong>）</li>
+                <li><strong>第 2 轮研究扩展</strong>：带 meta-critique 与上轮假设池做定向探索 + 增量标注</li>
+            </ul>
+            <div class="callout"><strong>检索接地纪律</strong>：generator 检索必标 <strong>[检索新增]</strong>、每假设 ≤3 次、禁用于新颖性判断——生成时检索接地、评审时核验真伪的<strong>权限对称</strong>。</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第2节 · 生成链机制（10 分钟）</div>
+            <h2>四个评审与排序角色 + 轮次 = compute 旋钮</h2>
+            <table>
+                <thead><tr><th>角色</th><th>机制要点</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>reflection</strong></td><td>novelty / correctness / quality 三维 + 五一票否决 + 深度核验（子假设分解）+ <strong>核验 [检索新增] 真伪</strong>——名称即论文用语（条目级评审）</td></tr>
+                    <tr><td><strong>ranker</strong></td><td>近重复检测 + <strong>Elo 锦标赛</strong>——新假设 1200 入池、瑞士轮配对对辩、胜负裁决按 Elo 公式计分、跨轮续赛不清零；<strong>锦标赛的精髓是对辩不是打分</strong></td></tr>
+                    <tr><td><strong>evolution</strong></td><td>只生成新的不改旧的，改进版以新身份入池从 1200 打起（论文消融：演化有效提升假设质量）</td></tr>
+                    <tr><td><strong>meta-review</strong></td><td>轮间反馈（流程级综合注入下轮，论文消融：meta-critique 提升下轮 correctness）</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>轮次 = compute 旋钮</strong>：默认 2 轮上限 3；第 2 轮 generator 带 critique 重跑——论文自我改进循环的亲手复现；每轮末 rating 表落盘 tournament state</li>
+                <li><strong>评审分工</strong>：reflection 条目级 / meta-review 流程级——<strong>名称即论文用语</strong></li>
+                <li><strong>evolution 仅非末轮</strong>：改进版下一轮入池同台，末轮跑无处评审无处比赛</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第2节 · 试跑演示 + 现场押注（12 分钟）</div>
+            <h2>从押主 gap 跑到闸口①，现场押一次注</h2>
+            <ul>
+                <li><strong>演示语料</strong>：教师以自己的 gap-analysis 产出演示（兜底：预跑留档输出，语料为仓库根 <code>gap-analysis/20-gaps.md</code>）</li>
+                <li><strong>演示路径</strong>：从押主 gap 跑到押问题闸口①停下——三个闸口的"必停"不是话术，是配置里写死的纪律</li>
+                <li>💡 <strong>课堂互动</strong>：现场请 1-2 位同学押一次注并说理由——<strong>稳/险权衡的现场体验</strong>（押 gap-spotting 问还是 problematization 问？）</li>
+                <li><strong>点明</strong>：一篇论文锚定一个主 gap，其余幸存 gap 是<strong>研究议程 backlog</strong>——你的下一篇论文已经在这一步存好了原材料</li>
+            </ul>
+            <div class="callout"><strong>预告第 3 节</strong>：课后把生成链跑完两轮到闸口②筛假设；第 3 节讲流水线最后一步——overview 如何把幸存假设变成研究设计方案，以及人怎么审定它。</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第3节 · 新闻引子（5 分钟）</div>
+            <h2>"A股节后有望迎修复行情"——人工审定的姿态</h2>
+            <ul>
+                <li><strong>引子新闻</strong>：<a href="https://news.qq.com/rain/a/20261008A039YI00" target="_blank" rel="noopener">腾讯新闻 2026-10-08</a>——"节后修复行情"是<strong>因果判断还是相关现象？</strong></li>
+                <li><strong>这就是人工审定的姿态</strong>：AI 给的方法建议，每一句都要过这一问——前提假设成立吗？识别策略排除内生性了吗？</li>
+                <li><strong>方法论回响</strong>：W1 的因果三问在研究设计审定处收口——审定 overview 就是把"相关 ≠ 因果"落到自己项目的识别策略上</li>
+            </ul>
+            <div class="callout"><strong>第 3 节主题</strong>：研究设计收口——overview + 人工审定 + 偏误自检。研究设计不是独立环节，而是<strong>假设生成流水线的最后一步</strong>。</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第3节 · overview 讲解（15 分钟）</div>
+            <h2>overview 第 3 节"研究设计与技术路线"三要素</h2>
+            <ul>
+                <li><strong>五节结构</strong>：背景意义 / 假设逻辑框架 / <strong>研究设计与技术路线</strong> / 待接地与风险 / 专家方向——第 3 节即研究设计方案定稿</li>
+            </ul>
+            <table>
+                <thead><tr><th>三要素</th><th>内容</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>研究方法选择</strong></td><td>明确到方法（问卷实验/面板回归/DID/IV/案例-过程追踪等）+ 选择理由（<strong>方法前提假设与可检验性的匹配点</strong>）+ <strong>至少 1 种替代方法对照及不选原因</strong></td></tr>
+                    <tr><td><strong>技术路线</strong></td><td>变量操作化 X/M/Y 各怎么测 → 识别策略（内生性怎么处理）→ 样本与数据来源 → 分析步骤 1→2→3</td></tr>
+                    <tr><td><strong>具体实施步骤</strong></td><td>分阶段时间安排、每阶段交付物、关键卡点与预案</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>材料纪律</strong>：全部从已有材料推导（goal 卡约束偏好、四维侦察可行性结论、可证伪预测），超出材料的能力判断<strong>如实标"需确认"不硬编</strong></li>
+                <li><strong>演示</strong>：教师以预跑留档的 60-overview 演示研究设计节</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 第3节 · 人工审定实练（15 分钟）</div>
+            <h2>逐条审定：方法选择是研究者的核心判断，不可委托</h2>
+            <ul>
+                <li><strong>学生实练</strong>：携自己的（或教师留档的）60-overview 对第 3 节逐条审定，审定结论逐条确认或标记待定，<strong>理由留痕</strong>：</li>
+            </ul>
+            <table>
+                <thead><tr><th>审定项</th><th>审问</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>① 方法选择</strong></td><td>前提假设与假设的可检验性匹配吗？</td></tr>
+                    <tr><td><strong>② 替代对照</strong></td><td>不选的理由你同意吗？</td></tr>
+                    <tr><td><strong>③ 技术路线</strong></td><td>变量可测吗、数据可得吗？</td></tr>
+                    <tr><td><strong>④ 实施步骤</strong></td><td>在自己的能力与时间约束（goal 卡约束偏好）内可行吗？</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li>💡 <strong>课堂互动</strong>：抽取 2-3 位同学投屏自己的"overview 方法建议—人工审定"片段，全班评估审定质量</li>
+            </ul>
+            <div class="callout"><strong>偏误自检与阶段收束</strong>：overview 也是 AI 综合——"Elo 自评之坑"同样适用，<strong>独立评价永远在人的审定里</strong>；审定记录与修订痕迹就是"做对"的证据。方法知识不够用时回 knowledge/m3-2（因果推断）、m3-4（方法选择）自学对照，拿不准标待定并咨询导师。Phase 2 完成，预告 Phase 3（W6 数据三路径与 StatsPAI 实证）。</div>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · 预期校准</div>
+            <h2>对 AI 生成假设的预期：下限与"有价值"是两回事</h2>
+            <ul>
+                <li><strong>系统保证下限</strong>：锚点真实 / 机制可推导 / 可证伪 / 不越界 / 引用可核验——<strong>"有价值"要到实施后判定</strong>（论文同样如此：KIRA6 也只是候选，专家盲评 novelty 3.64/5）</li>
+                <li><strong>Elo 是自评不是真值</strong>：闸口②人工裁决是本系统<strong>唯一独立评价</strong></li>
+                <li><strong>轮末 Elo 统计</strong>（最高分/新入池 cohort 均值）可画出迷你版论文 Fig. 2a（Elo × 轮次曲线）——并与自己闸口②的裁决做一致性对照、抽查复算 Elo 算术</li>
+                <li><strong>方法论锚定</strong>：problematization 意识与两式推导、三级闸口（人定研究议程/扇出宽度/收口严度）、检索的证据意识（[检索新增] 标记与核验）、"做对"优先的方法论自觉</li>
+            </ul>
+            <div class="callout"><strong>方法论锚定</strong>：problematization 意识与两式推导、三级闸口（人定研究议程/扇出宽度/收口严度）、检索的证据意识（[检索新增] 标记与核验）、"做对"优先的方法论自觉——这些是评分时看的方法论素养。</div>
+        </section>
+
+        <!-- ============ Slide 16 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · WRAP-UP</div>
+            <h2>课后任务 · 下周预告</h2>
+            <ul>
+                <li>✅ <strong>课后作业</strong>：完成<strong>个人项目选题开题报告</strong>——封面页（题目、姓名、学号）+ 选题背景、文献综述（文献检索、文献综述、研究空白分析）、研究目标与研究假设、研究方法与技术路线、使用 AI4S 的阶段性经验总结、文献列表。要求<strong>内容详实、体现 AI4S 的经验</strong></li>
+                <li>📌 <strong>提交方式与截止</strong>：PDF 文档，<strong>超星学习通作业提交</strong>，截止<strong>下周二（2026 年 12 月 15 日）晚 8 点前</strong></li>
+                <li>🎯 <strong>交付物</strong>：研究问题陈述 + goal 卡 + 假设候选清单 + 研究概述（含研究设计方案定稿）+ 偏误自检记录——计入阶段成果一 25%</li>
+            </ul>
+            <div class="callout"><strong>方法论锚定</strong>：体现 problematization 意识与两式推导、研究假设的形式定义与验收、Co-Scientist 式假设生成（生成→反方批评→多轮锦标赛→人工筛选）、goal 卡（目标+约束+偏好）、问句/陈述句纪律、研究设计收口（overview 三要素）、方法建议人工审定（前提假设与可检验性匹配）、三级闸口、偏误自检——这些是评分时看的方法论素养。</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week04.html">← W4 授课要点</a>
+            <a href="../weekly.html">返回每周材料</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        人工智能大模型应用 · 2026秋季课程
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">最后更新 2026-12-08</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 滚动模式' : '📽️ 翻页模式';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>
