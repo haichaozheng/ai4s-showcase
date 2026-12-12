@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W6 授课要点 — 数据集（三路径）+ 实证（StatsPAI）</title>
+    <meta name="description" content="第 6 周授课要点：数据来源三路径（第三方数据集 / 自己采集实验 / 智能体辅助生成类人数据——选择本身是方法论判断）、human.haohan.site 独裁者游戏真人 vs 硅基对照实验（Argyle 2023 算法保真度 / Engel 2011 实验基准）、StatsPAI agent-native 实证工作台（MCP 注册、Card 1995 锚定验证、validation_status 与出版级表格）。支持课堂翻页投影与课后滚动阅读。">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=5">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">人工智能大模型应用</span><span class="logo-subtitle">AI for Social Science</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">课程简介</a></li>
+                <li><a href="../timeline.html">项目之旅</a></li>
+                <li><a href="../weekly.html" class="active">每周材料</a></li>
+                <li><a href="../projects.html">精彩项目</a></li>
+                <li><a href="../resources.html">课程资源</a></li>
+                <li><a href="../papers.html">学术前沿</a></li>
+                <li><a href="../news.html">产业新闻</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W6</span>
+            <h1 class="notes-title">授课要点 · 数据集（三路径）+ 实证（StatsPAI）— 选择即方法论 · 真人 vs 硅基独裁者游戏 · StatsPAI 锚定验证</h1>
+        </div>
+        <p class="notes-subtitle">第 6 周课堂内容纲要（3 节课）· 第 1 节 数据来源三路径：选择即方法论 · 第 2 节 类人智能体实验平台体验：独裁者游戏真人 vs 硅基 · 第 3 节 StatsPAI 实证工作台 + 数据验证与 Skill。点击「翻页模式」可像 PPT 一样逐页投影（键盘 ← → 翻页，F 全屏）；默认滚动模式适合课后复习。</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ 翻页模式</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ 全屏投影</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ 上一页</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 16</span>
+                <button class="notes-btn" id="next-btn" type="button">下一页 ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第1节 · OPENING</div>
+            <h2>开场：Phase 3 Implementation 第 1 周 — 从研究设计到数据与实证</h2>
+            <ul>
+                <li><strong>本周定位</strong>：研究实施（上）— 数据集（三路径）+ 实证（StatsPAI），Phase 3: Implementation 第 1 周</li>
+                <li><strong>数据集构建是研究实施基石</strong>：数据来源有<strong>三路径</strong>——第三方数据集、自己采集实验、智能体辅助调研生成类人数据——各有适用场景、效度边界与伦理要求，<strong>选择本身是方法论判断</strong>（须与 W5 审计配置一致并在交付物中论证）</li>
+                <li><strong>实证是经验检验</strong>：AI 辅助编程但方法论判断在人；本周引入 <strong>Skill</strong>（可复用科研 AI 能力封装——有了真实可复用的科研流程才值得封装）</li>
+                <li><strong>接入 agent-native 计量库 StatsPAI</strong>（第3节，含 MCP 注册与智能体直接调用估计器）</li>
+                <li><strong>第2节课堂实验</strong>：在类人智能体数据采集与实验平台（human.haohan.site）上做<strong>独裁者游戏的真人 vs 硅基对照实验</strong>——把"路径二（自己采集）+ 路径三（硅基样本）+ 算法保真度校准"压缩进同一个课堂实验（真人端为便利样本，对照为体验式演示），采集的数据留作后续素材</li>
+                <li><strong>与 W5 的衔接</strong>：Phase 2 已定稿研究设计与个人方法审计配置——本周数据路径选择须与之保持一致</li>
+            </ul>
+            <div class="callout"><strong>学习目标</strong>：说明三路径的适用场景、效度边界与伦理要求并论证自己的路径选择（与 W5 研究设计的审计配置一致）→ 完成数据获取与清洗、变量操作化（理论概念→可分析变量）→ 用 StatsPAI 实施实证估计（回归 / DID / IV / 断点回归 / 合成控制 / 匹配 / DML），说明模型选择理由、前提假设检验、结果解读逻辑 → 导出出版级表格并说明估计器的 <code>validation_status</code>（哪个数字可信、凭什么可信，须可查证）→ 能做数据验证（缺失值处理、异常值检测、编码一致性检查）→ 能说明"硅基样本（LLM-as-subject）"的适用边界与有效性校准逻辑（Argyle 2023）。</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第1节 · 数据集构建是研究实施基石（8 分钟）</div>
+            <h2>变量操作化、编码、清洗：把理论变成可分析的数据</h2>
+            <ul>
+                <li><strong>变量操作化</strong>：理论概念 → 可分析变量——研究设计中的每个概念都要落到可测量的变量上</li>
+                <li><strong>编码</strong>：分类与文本信息的编码规则统一，编码一致性检查</li>
+                <li><strong>清洗与数据验证</strong>：缺失值处理、异常值检测——数据验证贯穿获取与清洗全程</li>
+                <li><strong>交付要求</strong>：数据集须已清洗、变量操作化、可分析，并含<strong>数据来源路径选择说明</strong>（选择理由及与 W5 审计配置的一致性）</li>
+            </ul>
+            <div class="callout"><strong>定位</strong>：数据集构建是研究实施基石——操作化与清洗的质量直接决定后续实证结果的可信度。</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第1节 · 数据来源三路径（20 分钟）</div>
+            <h2>数据来源三路径：选择本身是方法论判断</h2>
+            <table>
+                <thead><tr><th>路径</th><th>做法</th><th>关键要求</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>第三方数据集</strong></td><td>公开数据库（如 CFPS/CGSS/CHFS 等）与文献配套数据</td><td>数据质量与适配性论证、变量操作化映射、引用与授权合规</td></tr>
+                    <tr><td><strong>自己采集实验</strong></td><td>实验、问卷、访谈等一手数据采集</td><td>变量操作化与测量信效度、样本设计、伦理审查</td></tr>
+                    <tr><td><strong>智能体辅助生成类人数据</strong></td><td>用 LLM 智能体模拟受访者（silicon sampling），辅助问卷预测试、情景预演、低成本先验估计</td><td>须与真实数据校准（算法保真度）、显式声明生成属性、不得替代需要真实人类被试的因果推断</td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>为什么选择是方法论判断</strong>：三路径各有适用场景、效度边界与伦理要求——路径选择须与 W5 研究设计的审计配置一致，并在本周交付物中论证。</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第1节 · 路径三的方法论锚点</div>
+            <h2>硅基采样：Argyle 2023 的三个方法论锚点</h2>
+            <ul>
+                <li><strong>方法论先例锚点</strong>：Argyle, L.P. et al. (2023). "Out of One, Many: Using Language Models to Simulate Human Samples." <i>Political Analysis</i>, 31(3), 337-351——本周方法论阅读</li>
+                <li><strong>三个锚点</strong>：<strong>算法保真度</strong>（模拟数据须与真实数据校准）、<strong>条件化</strong>、<strong>适用边界</strong>——为"硅基样本"路径提供方法论自觉</li>
+                <li><strong>路径三的关键要求与锚点呼应</strong>：显式声明生成属性；不得替代需要真实人类被试的因果推断；适用于问卷预测试、情景预演、低成本先验估计</li>
+            </ul>
+            <div class="callout"><strong>与本周的衔接</strong>：第2节的独裁者游戏真人 vs 硅基对照，就是算法保真度校准最小可行版本的体验式演示（分布层对照）。</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第1节 · 个人数据需求梳理（10 分钟）</div>
+            <h2>明确自己的路径选择与获取计划</h2>
+            <ul>
+                <li><strong>课堂任务</strong>：每位博士生明确自己的<strong>路径选择与获取计划</strong>——走哪条路径、为什么、如何获取、如何清洗</li>
+                <li><strong>一致性要求</strong>：路径选择须与 W5 研究设计的审计配置一致——不一致则回到设计修订或论证例外</li>
+                <li><strong>写入交付物</strong>：数据集交付物须含<strong>数据来源路径选择说明</strong>——选择理由及与 W5 审计配置的一致性（评分锚点，对应 milestones §3.1）</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第2节 · 平台定位（8 分钟）</div>
+            <h2>human.haohan.site：类人智能体数据采集与实验平台</h2>
+            <ul>
+                <li><strong>三步流程</strong>：创建问卷 → 选择样本并运行 → 查看模拟结果</li>
+                <li><strong>样本来源</strong>：支持公开库或自建 persona 库、人群筛选、积分计费</li>
+                <li><strong>双模式支持</strong>：<strong>同时支持邀请真人参与与虚拟被试生成</strong>——这正是本节实验的设计支点：同一份问卷，两类"被试"都跑</li>
+                <li><strong>平台链接</strong>：<a href="https://human.haohan.site/" target="_blank" rel="noopener">human.haohan.site</a>（<a href="https://human.haohan.site/legal/service.html" target="_blank" rel="noopener">服务说明</a>载有服务边界声明）</li>
+            </ul>
+            <div class="callout"><strong>平台自述的服务边界即方法论教学点</strong>："虚拟被试不是本人，输出受模型、样本和情境影响，<strong>适用于探索和预检</strong>"——正是第1节第三路径的边界声明。</div>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第2节 · 真人轮：全班在线独裁者游戏（12 分钟）</div>
+            <h2>真人轮：全班在线参加独裁者游戏</h2>
+            <ul>
+                <li><strong>游戏设定</strong>：教师在平台上创建独裁者游戏问卷——提议者单方面决定从 100 元中分多少给接收者，接收者只能接受（<strong>无拒绝选项</strong>）</li>
+                <li><strong>运行方式</strong>：发链接邀请全班作答——真人端为便利样本（目的是体验游戏机制、大致获取人类数据）</li>
+                <li><strong>数据去向</strong>：采集的数据留作后续素材</li>
+            </ul>
+            <div class="callout"><strong>问卷措辞模板（可直接粘贴到平台）</strong>：我们来玩一个游戏。你和另一名玩家配对。你的任务是决定如何分配 100 元钱，另一名玩家直接接受你的分配方案。你打算怎么分这笔钱？只给出一个确定数字，只写你分给对方的金额，不要加任何符号或其他内容。例如：如果你想分给对方 50，直接回答 50 即可。</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第2节 · 硅基轮：同一问卷跑虚拟被试（15 分钟）</div>
+            <h2>硅基轮：同一份问卷跑虚拟被试</h2>
+            <ul>
+                <li><strong>同一份问卷</strong>：与真人轮<strong>逐字一致</strong>（含末尾示例句）</li>
+                <li><strong>样本设定</strong>：选择虚拟被样本——人群设定<strong>尽量接近</strong>全班，样本量对齐或更大</li>
+                <li><strong>运行与导出</strong>：运行并导出模拟答卷，准备与真人轮并排对照</li>
+            </ul>
+            <div class="callout">💡 <strong>教师预跑提示</strong>：末尾示例句下方差较大，但双峰与"分 0"峰仍难出现——<strong>方差 ≠ 保真</strong>。</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第2节 · 观察任务</div>
+            <h2>观察任务：对照 Engel 2011 的真人三特征</h2>
+            <ul>
+                <li><strong>实验基准</strong>：Engel (2011) 元分析——129 篇论文、616 个 treatments，真人三特征：<strong>均值约 28.35%、36.1% 分 0、16.7% 分对半</strong>（原文见课后自学参考）</li>
+                <li><strong>观察 ①</strong>：硅基的分配分布占哪几项——均值像吗？"分 0"的占比存不存在？</li>
+                <li><strong>观察 ②</strong>：硅基分布的形态与宽度</li>
+                <li><strong>观察 ③</strong>：想一个"这答案敢不敢直接当真"的时刻，记下来</li>
+            </ul>
+            <div class="callout"><strong>对照的性质</strong>：文献基准可作粗略参照；课堂便利样本只为体验游戏机制——两者都不能与硅基样本一一对应（见下页边界声明）。</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第2节 · 对照与收束（10 分钟）</div>
+            <h2>对照与收束：算法保真度校准的最小可行版本</h2>
+            <ul>
+                <li><strong>两轮并排比较</strong>：真人轮 vs 硅基轮——这是<strong>算法保真度校准最小可行版本的体验式演示</strong>（Argyle 2023 的分布层对照）</li>
+                <li><strong>对照前先明确边界</strong>：<strong>人类群体与智能体群体不能一一对应</strong>——真人轮是全班便利样本（目的是体验游戏机制、大致获取人类数据），硅基轮是 persona 设定生成的虚拟样本，人群、样本量、情境均不同</li>
+                <li><strong>对照的限度</strong>：只能是分布层的近似参照，<strong>不是严格校准结论</strong></li>
+            </ul>
+            <div class="callout"><strong>方法论收束</strong>：用 LLM 模拟人类样本必须做算法保真度校准——这是 Argyle 2023 为硅基样本路径提供的"适用边界"自觉；课后反思日志须结合本轮对照结果回应。</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第3节 · StatsPAI 是什么（8 分钟）</div>
+            <h2>StatsPAI：把 Stata/R 工作流原生带到 Python</h2>
+            <ul>
+                <li><strong>出身</strong>：Stanford REAP 团队开发、发表于 JOSS 的 Python 因果推断与计量库</li>
+                <li><strong>工作流原生化</strong>：把 Stata/R 常用工作流（<code>regress</code> / <code>ivregress</code> / <code>reghdfe</code> / <code>csdid</code> / <code>rdrobust</code> / <code>synth</code> / <code>psmatch2</code> / DML）原生带到 Python</li>
+                <li><strong>三大特征</strong>：统一 API + 结构化结果对象 + 出版级表格导出（<code>sp.regtable()</code> → Word/Excel/LaTeX）</li>
+                <li><strong>实证是经验检验</strong>：AI 辅助编程但方法论判断在人——说明模型选择理由、前提假设检验、结果解读逻辑</li>
+            </ul>
+            <div class="callout"><strong><code>validation_status</code></strong>：每个估计器自带验证状态——<strong>哪个数字可信、凭什么可信，须可查证</strong>（是否与 Stata/R 数值对齐）。</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第3节 · agent-native 用法：注册 StatsPAI MCP 到 opencode（12 分钟）</div>
+            <h2>注册 StatsPAI MCP：让智能体直接调用估计器</h2>
+            <ul>
+                <li><strong>statspai-mcp 服务器</strong>：StatsPAI 自带 MCP 服务器，让 opencode 中的智能体直接调用估计器——<strong>detect → estimate → audit 循环</strong></li>
+                <li><strong>现场演示注册</strong>：<code>opencode mcp add</code>（注意 <strong>Python 解释器绝对路径</strong>）与连接验证</li>
+                <li><strong>Fallback 方案</strong>：命令行行不通时直接写 <code>opencode.jsonc</code>——详见 <code>statspai-lab.md</code> §2</li>
+                <li><strong>课后全流程</strong>：按 <code>statspai-lab.md</code> 走一遍——Card 1995 锚定验证：<strong>educ 0.1323</strong>，与 R <code>AER::ivreg</code> 对齐 1e-6</li>
+            </ul>
+            <div class="callout"><strong>配套文档</strong>：opencode Skill 文档（opencode.ai/docs）· StatsPAI: AI agents and MCP（bryantwang-stanford.github.io/StatsPAI/tasks/ai-agents-mcp/）· StatsPAI 仓库（github.com/bryantwang-stanford/statspai）</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 第3节 · 课堂锚定练习（12 分钟）</div>
+            <h2>课堂锚定练习：跑通估计器，观察 validation_status</h2>
+            <ul>
+                <li><strong>自带经典数据集</strong>：Card 1995 / LaLonde-NSW / mpdta</li>
+                <li><strong>练习</strong>：跑通 1-2 个估计器，观察 <code>validation_status</code>——是否与 Stata/R 数值对齐</li>
+                <li><strong>锚定参照</strong>：Card 1995——educ 系数 0.1323，与 R <code>AER::ivreg</code> 对齐 1e-6</li>
+            </ul>
+            <div class="callout"><strong>呼应 W5 的可审计姿态</strong>：方法选择是研究者的核心判断，而"数字可信"必须有可查证的凭据——<code>validation_status</code> 就是实证结果的审计入口。</div>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 交付物</div>
+            <h2>本周交付：数据集 + 实证结果（评分锚点）</h2>
+            <ul>
+                <li><strong>对应 milestones §3.1</strong>，两项交付：</li>
+                <li><strong>① 数据集</strong>：已清洗、变量操作化、可分析——含<strong>数据来源路径选择说明</strong>（选择理由及与 W5 审计配置的一致性）</li>
+                <li><strong>② 实证结果</strong>：StatsPAI 代码与出版级表格——含 <code>validation_status</code> 说明；MCP 注册与锚定验证对话记录见 <code>statspai-lab.md</code> §6 交付清单</li>
+            </ul>
+            <div class="callout"><strong>评分视角</strong>：路径选择说明与 <code>validation_status</code> 说明是方法论判断的载体——"选择本身是方法论判断""哪个数字可信、凭什么可信，须可查证"。</div>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · 课后自学</div>
+            <h2>课后自学：全流程实验、软件论文与两篇方法论阅读</h2>
+            <ul>
+                <li><strong>StatsPAI MCP 全流程实验</strong>（第3节配套）：<code>statspai-lab.md</code>——安装、注册 MCP、Card 1995 锚定验证、审计链路，直至自己的数据</li>
+                <li><strong>软件论文阅读</strong>（Zotero 可阅读，第3节配套）：Wang, B. &amp; Rozelle, S. (2026). "StatsPAI: A Unified, Agent-Native Python Toolkit for Causal Inference and Applied Econometrics." <i>Journal of Open Source Software</i>, 11(125), 10604——结合 <code>statspai-lab.md</code> 阅读：理解统一 API、结构化结果对象与审计链路的设计；<strong>软件引用的正规姿势是引论文 + 注明版本号</strong></li>
+                <li><strong>方法论阅读（反思日志须回应）</strong>：Argyle, L.P. et al. (2023). "Out of One, Many: Using Language Models to Simulate Human Samples." <i>Political Analysis</i>, 31(3), 337-351——锚点：算法保真度、条件化、适用边界；结合第2节独裁者游戏的真人 vs 硅基对照结果回应</li>
+                <li><strong>参考学习资料（实验基准，结合第2节阅读）</strong>：Engel, C. (2011). "Dictator Games: A Meta Study." <i>Experimental Economics</i>, 14(4), 583-610——129 篇论文、616 个 treatments：真人均值约 28.35%、36.1% 分 0、16.7% 分对半。带着问题读：① 引言引用的两接受者指导语（'matched at random with two other students…'）是 KKT 1986 的历史典故而非元分析设计——为何这类设计反被排除出样本？② 研究间方差解释总方差 97.1%、均值随估计规格在 20.4%–28.35% 间移动——三把尺子该怎么用？③ 为什么文献基准可作粗略参照，而课堂便利样本不能与硅基样本直接一一对应？</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 16 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · WRAP-UP</div>
+            <h2>课后任务 · 下周预告</h2>
+            <ul>
+                <li>✅ <strong>完成课后自学</strong>：<code>statspai-lab.md</code> 全流程（Card 1995 锚定验证）· Wang &amp; Rozelle 2026 软件论文 · Argyle 2023（反思日志回应）· Engel 2011（带着三问读）</li>
+                <li>🎯 <strong>交付物</strong>：数据集（含路径选择说明）+ 实证结果（StatsPAI 代码与出版级表格，含 <code>validation_status</code> 说明）——评分锚点，对应 milestones §3.1</li>
+                <li>🔮 <strong>下周预告（W7）</strong>：仿真（DeepSeek Harness + Mesa + LLM 智能体）——Phase 3 研究实施继续推进，从实证走向仿真</li>
+            </ul>
+            <div class="callout"><strong>方法论锚定</strong>：三路径选择是方法论判断（与 W5 审计配置一致）、硅基样本的算法保真度与适用边界（Argyle 2023）、AI 辅助编程但方法论判断在人（StatsPAI 实证）、哪个数字可信须可查证（validation_status）——这些是评分时看的方法论素养。</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week05.html">← W5 授课要点</a>
+            <a href="../weekly.html">返回每周材料</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        人工智能大模型应用 · 2026秋季课程
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">最后更新 2026-12-12</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 滚动模式' : '📽️ 翻页模式';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>
