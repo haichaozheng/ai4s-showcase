@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Featured Projects — AI for Social Science</title>
+    <meta name="description" content="A curated collection of open-source AI4S projects, organized by the course's five modules — learn toolkit design from the projects top teams actually ship.">
+    <meta property="og:title" content="AI for Social Science · Fall 2026">
+    <meta property="og:description" content="A curated collection of open-source AI4S projects, organized by the course's five modules.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://haichaozheng.github.io/ai4s-showcase/en/projects.html">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=6">
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs · Fall 2026</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="intro.html">Overview</a></li>
+                <li><a href="timeline.html">Journey</a></li>
+                <li><a href="weekly.html">Materials</a></li>
+                <li><a href="projects.html" class="active">Projects</a></li>
+                <li><a href="resources.html">Resources</a></li>
+                <li><a href="papers.html">Papers</a></li>
+                <li><a href="news.html">News</a></li>
+                <li class="nav-lang"><a href="../projects.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <h1 class="page-title">Featured Projects</h1>
+        <p class="page-subtitle">Curated open-source AI4S projects · organized by the course's five modules</p>
+
+        <div class="demo-banner">
+            <div class="demo-banner-icon">
+                <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>
+            </div>
+            <div>
+                <h3>Open source as the textbook</h3>
+                <p>Every mature open-source project is a ready-made AI4S masterclass: the same research tasks, done by top teams. Reading the README, running the code, and taking apart the prompts teaches you toolkit design faster than any tutorial.</p>
+            </div>
+        </div>
+
+        <div class="note-banner">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span>This page collects general-purpose open-source AI4S projects for study and reference; students' personal toolkits will be presented separately at the end-of-semester showcase.</span>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <h2 class="section-title">Literature Intelligence · retrieve → read → synthesize</h2>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">PaperQA 2</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">Future House · AI research-acceleration org</div>
+                <div class="project-card-desc">A high-accuracy agentic RAG question-answering engine for scientific literature: multi-round "retrieve → evaluate → cite" loops that write cited research reviews. On literature-synthesis tasks it outperforms domain experts — the technical ceiling reference for the "Literature Intelligence" module.</div>
+                <div class="project-tags">
+                    <span class="tag">RAG</span>
+                    <span class="tag tag-ai">Literature QA</span>
+                    <span class="tag">Python</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/Future-House/paper-qa" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://arxiv.org/abs/2409.13740" target="_blank" rel="noopener">Paper</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">OpenScholar</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">Allen Institute for AI (Ai2) · University of Washington</div>
+                <div class="project-card-desc">An open scientific literature synthesis model: built on 45M open-access papers, with citation-aware generation and self-feedback iteration; published in Nature. Model, data, and retrieval index are all open — a benchmark for the "open science + AI4S" pathway.</div>
+                <div class="project-tags">
+                    <span class="tag">Literature synthesis</span>
+                    <span class="tag tag-ai">Open model</span>
+                    <span class="tag">Nature</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/AkariAsai/OpenScholar" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://openscholar.allen.ai/" target="_blank" rel="noopener">Demo</a>
+                    <a href="https://www.nature.com/articles/s41586-025-10072-4" target="_blank" rel="noopener">Paper</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+                <h2 class="section-title">Topic Selection · gap discovery → question refinement</h2>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">The AI Scientist</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">Sakana AI</div>
+                <div class="project-card-desc">An end-to-end automated research system: idea generation, experiment design, code execution, paper writing, and automated review. It is a frontier experiment in "can AI do research?" — study how it designs topic selection and orchestrates the full pipeline, not as a replacement for humans.</div>
+                <div class="project-tags">
+                    <span class="tag">Automated research</span>
+                    <span class="tag tag-ai">Idea generation</span>
+                    <span class="tag">Agent</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/SakanaAI/AI-Scientist" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://arxiv.org/abs/2408.06292" target="_blank" rel="noopener">Paper</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </div>
+                <h2 class="section-title">Research Design · method selection → framework building</h2>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">DoWhy</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">PyWhy community · initiated by Microsoft</div>
+                <div class="project-card-desc">A causal inference framework: it organizes causal analysis into an auditable four-step workflow — model → identify → estimate → refute — where every step can be tested and challenged. A reliable foundation for causal research design in the social sciences, and a model case of "methodology first" engineering.</div>
+                <div class="project-tags">
+                    <span class="tag">Causal inference</span>
+                    <span class="tag tag-ai">Research design</span>
+                    <span class="tag">Python</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/py-why/dowhy" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://www.pywhy.org/dowhy/" target="_blank" rel="noopener">Docs</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+                </div>
+                <h2 class="section-title">Implementation · data → empirics → simulation</h2>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">StatsPAI</div>
+                    <span class="badge badge-live">Open source</span>
+                    <span class="badge badge-demo">Used in course W6</span>
+                </div>
+                <div class="project-card-author">Stanford REAP team · published in JOSS</div>
+                <div class="project-card-desc">An agent-native causal inference and econometrics library: it brings common Stata/R workflows (regress/ivregress/reghdfe/csdid/rdrobust/synth/psmatch2/DML, etc.) natively to Python with a unified API, structured result objects, and publication-quality table export — plus a bundled statspai-mcp server so agents can call estimators directly. The workhorse of the W6 empirical module.</div>
+                <div class="project-tags">
+                    <span class="tag">Econometrics</span>
+                    <span class="tag tag-ai">Agent-native</span>
+                    <span class="tag">Python</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/brycewang-stanford/statspai" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">Mesa</div>
+                    <span class="badge badge-live">Open source</span>
+                    <span class="badge badge-demo">Used in course W7</span>
+                </div>
+                <div class="project-card-author">Mesa community (Project Mesa)</div>
+                <div class="project-card-desc">A Python agent-based modeling (ABM) framework: Model/Agent/AgentSet scheduling, spatial grids, DataCollector data collection, and Solara browser visualization. In W7 you first run a rule-driven baseline model to establish the fundamentals of "running counterfactual experiments with models".</div>
+                <div class="project-tags">
+                    <span class="tag">ABM simulation</span>
+                    <span class="tag">Python</span>
+                    <span class="tag">Visualization</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/projectmesa/mesa" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://mesa.readthedocs.io/latest/" target="_blank" rel="noopener">Docs</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">Mesa-LLM</div>
+                    <span class="badge badge-live">Open source</span>
+                    <span class="badge badge-demo">Used in course W7</span>
+                </div>
+                <div class="project-card-author">Mesa community</div>
+                <div class="project-card-desc">Wires LLMs directly into Mesa agent decisions and communication: supports OpenAI/Anthropic/Gemini/Ollama providers, moving from "if-then rule agents" to "language-reasoning agents". The course uses it to compare rule-driven vs. LLM-driven emergent outcomes, logging every LLM call for audit.</div>
+                <div class="project-tags">
+                    <span class="tag">ABM simulation</span>
+                    <span class="tag tag-ai">LLM agents</span>
+                    <span class="tag">Python</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/mesa/mesa-llm" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://mesa-llm.readthedocs.io/" target="_blank" rel="noopener">Docs</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">EconML</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">PyWhy community · initiated by Microsoft</div>
+                <div class="project-card-desc">A machine learning library for heterogeneous treatment effects (CATE): Double Machine Learning, causal forests, deep instrumental variables, and more in one place — a mainstream tool for economics and policy evaluation research. Study how it delimits "the applicable boundaries of each method" at the code level.</div>
+                <div class="project-tags">
+                    <span class="tag">Causal ML</span>
+                    <span class="tag tag-ai">Policy evaluation</span>
+                    <span class="tag">Econometrics</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/py-why/econml" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">LLooM</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">Stanford HCI group</div>
+                <div class="project-card-desc">An AI-assisted qualitative analysis tool: LLM-driven "concept induction" automatically extracts interpretable higher-level concepts from large-scale unstructured text, supporting an iterative analysis loop similar to manual qualitative coding (CHI 2024). A representative work of AI-empowered qualitative research.</div>
+                <div class="project-tags">
+                    <span class="tag">Qualitative coding</span>
+                    <span class="tag tag-ai">Concept induction</span>
+                    <span class="tag">CHI 2024</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/michelle123lam/lloom" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://arxiv.org/abs/2404.12259" target="_blank" rel="noopener">Paper</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                </div>
+                <h2 class="section-title">Paper Writing · structure planning → drafting &amp; revision</h2>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">STORM</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">Stanford OVAL group</div>
+                <div class="project-card-desc">An open-source knowledge curation engine: like writing an encyclopedia entry, it generates structured long-form articles with full citations through multi-perspective questioning and multi-source retrieval. It works directly as a generator for literature-review and background-section drafts — a textbook implementation of "retrieval-augmented writing".</div>
+                <div class="project-tags">
+                    <span class="tag">Long-form writing</span>
+                    <span class="tag tag-ai">Knowledge curation</span>
+                    <span class="tag">RAG</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/stanford-oval/storm" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://arxiv.org/abs/2402.14207" target="_blank" rel="noopener">Paper</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">GPT Academic</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">binary-husky · open-source community</div>
+                <div class="project-card-desc">An LLM interaction toolkit for academic work: close paper reading, translation and polishing, code explanation, and LaTeX typesetting in one place. One of the most active academic AI tools in the Chinese-speaking community, and a good example of "packaging AI capabilities into a usable tool".</div>
+                <div class="project-tags">
+                    <span class="tag">Academic writing</span>
+                    <span class="tag tag-ai">Tool packaging</span>
+                    <span class="tag">Chinese community</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/binary-husky/gpt_academic" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">Zotero MCP</div>
+                    <span class="badge badge-live">Open source</span>
+                    <span class="badge badge-demo">Used in course W9</span>
+                </div>
+                <div class="project-card-author">54yyyu · open-source community</div>
+                <div class="project-card-desc">An MCP server for Zotero: lets writing agents query the literature library directly and verify citation metadata and DOIs — the verification infrastructure behind W9's writer–auditor dual agent (writing–audit separation, generation separated from verification), making "traceable citation verification" a reality.</div>
+                <div class="project-tags">
+                    <span class="tag">Reference management</span>
+                    <span class="tag tag-ai">MCP</span>
+                    <span class="tag">Citation checking</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/54yyyu/zotero-mcp" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+                </div>
+                <h2 class="section-title">Full-pipeline Integration · agents orchestrating research workflows</h2>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">Agent Laboratory</div>
+                    <span class="badge badge-live">Open source</span>
+                </div>
+                <div class="project-card-author">Johns Hopkins University · AMD</div>
+                <div class="project-card-desc">An "AI research lab" staffed by LLM agents: a full three-stage pipeline of literature review → proposal drafting → experiment execution → report writing, with humans stepping in as mentors at every stage. Observing how agent orchestration covers the full nine-week journey is exactly the reference for W8's LangGraph research-agent design and W9's toolkit integration.</div>
+                <div class="project-tags">
+                    <span class="tag">Agent orchestration</span>
+                    <span class="tag tag-ai">Human–AI collaboration</span>
+                    <span class="tag">Full pipeline</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/SamuelSchmidgall/AgentLaboratory" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://arxiv.org/abs/2501.04227" target="_blank" rel="noopener">Paper</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-card-head">
+                    <div class="project-card-title">DeepSeek Harness (dsh)</div>
+                    <span class="badge badge-live">Open source</span>
+                    <span class="badge badge-demo">Used in course W7</span>
+                </div>
+                <div class="project-card-author">DeepSeek AI</div>
+                <div class="project-card-desc">DeepSeek's open-source coding-agent harness: an "everything is a plugin" architecture, model-agnostic, with a Web UI and step-by-step Trajectory logging. Introduced in course W7 through Mesa baseline-model development, it pairs with opencode for a dual-harness comparison — the point being that a harness is a replaceable category, not a single product.</div>
+                <div class="project-tags">
+                    <span class="tag">Coding agent</span>
+                    <span class="tag tag-ai">Trajectory logging</span>
+                    <span class="tag">Dual harness</span>
+                </div>
+                <div class="project-links">
+                    <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://deepseek-harness.github.io/deepseek-harness/" target="_blank" rel="noopener">Docs</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models · Fall 2026
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-11-09</span>
+    </footer>
+</body>
+</html>

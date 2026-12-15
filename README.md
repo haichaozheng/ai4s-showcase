@@ -8,6 +8,22 @@
 
 纯静态 HTML + CSS，无构建步骤。直接推送到 GitHub Pages 即可上线。
 
+## 双语结构
+
+网站提供中、英两个版本，导航栏右侧有「中 / EN」切换按钮（样式见 style.css 的 `.nav-lang`）：
+
+| 中文版 | 英文版 |
+|---|---|
+| 根目录 8 个页面 | `en/` 目录下同名 8 个页面 |
+| `notes/week0X.html` 讲义 | `en/notes/week0X.html` 英文讲义 |
+| `materials/weekXX/*.md` 实验文档 | 同目录 `*.en.md`（如 `setup.en.md`） |
+
+- 英文页面共享根目录的 `style.css` 与 `favicon.svg`（引用路径为 `../style.css`；`en/notes/` 下为 `../../style.css`）。
+- `en/` 主页面中指向材料的链接需加 `../` 前缀（如 `../materials/week01/setup.md`）；`en/weekly.html` 的授课要点链接指向同目录的 `notes/week0X.html`（英文讲义），实验文档主链接指向 `*.en.md`。
+- W1–W6 讲义与实验文档已有英文版；W7–W9 发布时需同步创建 `en/notes/` 对应文件与 `*.en.md`。
+- `materials/` 下的 `plan.md` 是内部教学预案，不面向学生、不翻译；压缩包（案例数据、智能体参考实现）内的中文内容暂不翻译。
+- 英文页面不含中文页底部的维护模板注释；新增材料时以中文页为模板参照，两个文件都要同步更新。
+
 ## 页面清单
 
 | 页面 | 说明 |
@@ -27,7 +43,7 @@
 
 ### 导航与页脚
 
-导航栏与页脚在所有页面中**重复**。修改导航或页脚时，需同步更新全部 HTML 文件的 `<nav>...</nav>` 与 `<footer>...</footer>` 区块。
+导航栏与页脚在所有页面中**重复**。修改导航或页脚时，需同步更新全部 HTML 文件的 `<nav>...</nav>` 与 `<footer>...</footer>` 区块——**包括 `en/` 下的 8 个英文页面**（英文页的页脚文案与语言切换链接指向 `../页面名.html`）。
 
 ### 新增开源项目卡片（projects.html）
 
@@ -63,9 +79,10 @@
 1. 将文件放入对应周目录（`materials/week01/` … `materials/week09/`），建议命名：
    - 实验文档：`lab.pdf`（浏览器可直接预览）
    - 数据：`data.zip`（**单文件须小于 100MB**，GitHub 硬限制）
-2. 在 weekly.html 对应 `week-card` 的 `material-list` 中，复制页面底部注释里的条目模板，填入文件名、大小与链接
+2. 在 weekly.html 对应 `week-card` 的 `material-list` 中，复制页面底部注释里的条目模板，填入文件名、大小与链接；**同步更新 `en/weekly.html` 对应条目**（实验文档主链接指向 `*.en.md` 并附「中文」链接，zip 等仍指原文件且加 `../` 前缀，文案用英文）
 3. 删除该周的"待发布"占位条目，并把卡片头部徽章 `badge-progress 待发布` 改为 `badge-live 已发布`
 4. 阅读资料多为外部链接（论文 DOI / GitHub / 网页），直接用"阅读资料（外部链接）条目模板"
+5. **实验文档（.md）为双语维护**：中文版放周目录（如 `setup.md`），英文版放同目录 `setup.en.md`；修改中文 lab 文档时必须同步更新对应 `.en.md`，并在两个 weekly 页面同时挂出「下载 / EN」双链接
 
 weekly.html 内已内置注释模板，含本地文件与外部链接两种条目写法。
 

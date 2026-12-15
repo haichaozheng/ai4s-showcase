@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W5 Lecture Notes — Hypothesis Generation and Research Design</title>
+    <meta name="description" content="Week 5 lecture notes: the proposal-gen multi-agent system (Sandberg &amp; Alvesson problem construction / Co-Scientist generation-chain tournament / Davis safe-vs-ambitious trade-off), betting on the main gap → refinement → setting the goal → generation → hypothesis screening → research design wrap-up (overview), human approval of method suggestions and bias self-checks. Supports slide-by-slide projection and post-class scrolling reading.">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../style.css?v=6">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs · Fall 2026</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">Overview</a></li>
+                <li><a href="../timeline.html">Journey</a></li>
+                <li><a href="../weekly.html" class="active">Materials</a></li>
+                <li><a href="../projects.html">Projects</a></li>
+                <li><a href="../resources.html">Resources</a></li>
+                <li><a href="../papers.html">Papers</a></li>
+                <li><a href="../news.html">News</a></li>
+                <li class="nav-lang"><a href="../../notes/week05.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W5</span>
+            <h1 class="notes-title">Lecture Notes · Hypothesis Generation and Research Design — Problem Refinement, Generation-Chain Tournaments, and the Research Design Wrap-up</h1>
+        </div>
+        <p class="notes-subtitle">Week 5 class outline (3 sessions) · Session 1 Methodology and question refinement (S&amp;A + Co-Scientist + the hands-on prober) · Session 2 Hypothesis generation (design blueprint + the hands-on generator + generation-chain tournament + a live betting exercise) · Session 3 Research design wrap-up (overview + human approval + bias self-check). Click "Slide mode" to project page by page like slides (keyboard ← → to navigate, F for fullscreen); the default scroll mode is suited to post-class review.</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ Slide mode</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ Fullscreen</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ Prev</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 16</span>
+                <button class="notes-btn" id="next-btn" type="button">Next ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 1 · OPENING</div>
+            <h2>Opening: Week 2 of Phase 2 Design — from blank to problem to hypothesis to research design</h2>
+            <ul>
+                <li><strong>This week's positioning</strong>: problem refinement and hypothesis-candidate generation — the proposal-gen multi-agent system (1 orchestrator + 8 sub-agents), with <strong>research design as the pipeline's final step (overview)</strong> — Milestone 1 (topic selection and research design) grading checkpoint</li>
+                <li><strong>The single through-line this week</strong>: take the Gap evidence table finalized in W4 as input and run the full proposal-gen pipeline — <strong>bet on the main gap → refine the research question → set the goal → generate hypothesis candidates (multi-round tournaments) → screen hypotheses → research design wrap-up</strong></li>
+                <li><strong>Core stance</strong>: research design is no longer a standalone stage — the overview synthesizes the final hypothesis list and directly produces method choices, the technical route, and concrete implementation steps; the human's core job is to give AI method suggestions <strong>human approval</strong> (method choice is the researcher's core judgment and cannot be delegated) and to run <strong>bias self-checks</strong></li>
+                <li><strong>Two main references for the methodological skeleton</strong>: Sandberg &amp; Alvesson 2011 supplies the two modes of problem construction and the derivation paths for hypotheses; Co-Scientist 2026 supplies the engine of the generation chain — close-read in W1, reproduced hands-on this week with its tournament loop</li>
+                <li><strong>Connection to W4</strong>: you now have a verified gap in hand, but a "gap" is not a "problem" — every step of refinement is a research judgment</li>
+            </ul>
+            <div class="callout"><strong>Learning objectives</strong>: explain the difference and relay between gap-spotting and problematization → configure and run the proposal-gen multi-agent system from scratch (1 orchestrator + 8 sub-agents, three mandatory stop gates) → generate hypothesis candidates with a Co-Scientist-style tournament and screen them manually → give the overview's research design suggestions human approval and run bias self-checks.</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 1 · Warm-up and handoff (5 min)</div>
+            <h2>From W4 to W5: a "gap" is not a "problem"</h2>
+            <ul>
+                <li><strong>Continuing this week's through-line</strong>: in W4 you ended up with a verified gap, but <strong>a "gap" is not a "problem"</strong> — from gap to problem to hypothesis to research design, every step of refinement is a research judgment</li>
+                <li><strong>The single through-line this week</strong>: take the Gap evidence table finalized in W4 as input and run the full proposal-gen pipeline — bet on the main gap → refine the research question → set the goal → generate hypothesis candidates → screen hypotheses → research design wrap-up</li>
+                <li><strong>This week's deliverables</strong>: research question statement + goal card + hypothesis candidate list + research overview (including the finalized research design proposal) — counts toward Milestone 1, 25%</li>
+            </ul>
+            <div class="callout"><strong>Homework preview</strong>: complete the <strong>individual project proposal</strong> (title page + topic background, literature review, research goals and hypotheses, research methods and technical route, a stage summary of your AI4S experience, reference list) — submit a PDF to Chaoxing Xuexitong by 8 pm next Tuesday (2026-12-15).</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 1 · Methodology lecture (18 min)</div>
+            <h2>S&amp;A 2011: three modes of gap-spotting and their shared shortcoming</h2>
+            <table>
+                <thead><tr><th>Three modes</th><th>The question asked</th><th>Example</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>confusion spotting</strong></td><td>Prior conclusions contradict each other; ask "who is actually right"</td><td>Four papers say remote work raises productivity, three say it lowers innovation — what factors cause the divergence?</td></tr>
+                    <tr><td><strong>neglect spotting</strong></td><td>A topic/group/context has been overlooked; ask "why has nobody studied it"</td><td>The population of informal workers on digital platforms has been long absent</td></tr>
+                    <tr><td><strong>application spotting</strong></td><td>Bring a theory or method from elsewhere into a new setting; ask "has this not been tried here"</td><td>Moving institutional theory into the platform-governance context</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>The shared shortcoming S&amp;A identify</strong>: all three modes only challenge the <strong>surface</strong> of the reader's assumptions (data contradictions / coverage gaps / scope of applicability) — whereas "research seen as interesting and important is research that challenges the reader's assumptions <strong>in part, not in whole</strong>"</li>
+                <li><strong>The pitfall of neglect</strong>: "nobody has done it" is often because it doesn't matter, and by itself it is no reason for a contribution; <strong>the default for application</strong>: the original theory holds, and you only extrapolate</li>
+            </ul>
+            <div class="callout"><strong>Why doctoral dissertations need problematization</strong>: S&amp;A 2011 — gap-spotting fills holes, and the ceiling of its contribution is "one more paper"; problematization turns the foundation over, which is the only way to produce an "interesting" theoretical contribution. The two are <strong>not mutually exclusive</strong>.</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 1 · Methodology lecture</div>
+            <h2>Problematization and the course stance: gaps and different thinking are a relay</h2>
+            <ul>
+                <li><strong>The better approach to problematization</strong>: don't ask "what is already known," but "how, and to what extent, might one think differently" (<strong>think differently</strong>); the core goal is to <strong>break the reproduction and continuation of institutionalized lines of reasoning</strong></li>
+                <li><strong>Course stance: gaps and different thinking are not opposed — they are a relay</strong> — the gap decides "where is worth looking" (the W4 evidence table has already located the gap), while different thinking decides "how to look at it"</li>
+                <li><strong>Landing on the prober</strong>: for an existing gap, refine through questioning into an analytical goal for the goal direction — two refinement modes: <strong>conditionalization probing</strong>, close to gap-spotting (safe); <strong>hypothesis-challenging probing</strong>, close to problematization (risky but interesting)</li>
+                <li><strong>The full arc spans two stages, refinement and generation</strong>: challenge assumptions to produce questions (the prober stage) → develop alternative hypotheses to produce mechanisms (the generator stage) — <strong>how you construct the problem directly determines the derivation path of the hypotheses</strong></li>
+            </ul>
+            <div class="callout"><strong>The safe/ambitious betting trade-off</strong> (Davis 1971 "That's Interesting!"): betting on a gap-spotting question means deducting from existing theory (<strong>safe</strong>); betting on a problematization question means building your own alternative hypothesis (<strong>risky but interesting</strong>) — good social-science hypotheses challenge rather than confirm existing assumptions; the mechanism is itself the contribution.</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 1 · Methodology lecture</div>
+            <h2>Co-Scientist 2026: the six-agent generation tournament</h2>
+            <div class="flow">research goal (goal + constraints + preferences + background) as the entry point
+  ↓ Humans set the goal; everything in between is fully automatic; humans are only at the two ends (set the goal + final review)
+Generate → Reflect → Rank → Evolve → Proximity → Meta-review
+  ↑———————————— Multi-round loop; rounds are test-time compute ————————————↑</div>
+            <ul>
+                <li><strong>Generate</strong>: generate hypothesis candidates against the goal (details on the next slide)</li>
+                <li><strong>Reflect</strong>: independent review of novelty / correctness / quality, guarding against self-bias of the same model</li>
+                <li><strong>Rank</strong>: <strong>Elo tournament</strong> — new hypotheses enter the pool at 1200, similar pairs are matched first, top pairs debate over multiple rounds, and win/loss adjudication updates scores</li>
+                <li><strong>Evolve</strong>: generate improved versions of high-ranked hypotheses, entering the pool under a new identity</li>
+                <li><strong>Proximity</strong>: near-duplicate detection; <strong>Meta-review</strong>: aggregate reviews and rankings, generate feedback for the next round</li>
+                <li><strong>The paper's main conclusion</strong>: quality improves with compute (test-time compute scaling) — rounds are compute; the tournament loop is the paper's core contribution</li>
+            </ul>
+            <div class="callout"><strong>The human's position</strong>: only at the two ends — setting the research goal + final review; everything in between is fully automatic. Our hands-on reproduction this week: Session 1, the hands-on prober (the human-set goal upstream); Session 2, the generation-chain tournament (fully automatic in between); Session 3, human approval (final review).</div>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 1 · Methodology lecture</div>
+            <h2>Generate in detail (strictly following the paper's Methods)</h2>
+            <ul>
+                <li><strong>The Generation agent initiates the research process</strong>: it generates initial focus areas and iteratively expands them, producing initial hypotheses and proposals for the research goal; it runs with a strategy library (strategies encoded as prompts) + external tools (web search and other APIs)</li>
+                <li><strong>Four representative strategies</strong> (the paper says "such as the following"; the examples are not exhaustive):</li>
+            </ul>
+            <table>
+                <thead><tr><th>Strategy</th><th>Mechanism</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>① Literature exploration</strong></td><td>Iteratively search the web, retrieve and read relevant papers, summarize prior work, build a knowledge base of scientific facts, and generate hypotheses and research plans on that basis</td></tr>
+                    <tr><td><strong>② Simulated scientific debate</strong></td><td>Self-critique and self-play simulate expert debate, with multi-round dialogue probing, ending in a refined hypothesis</td></tr>
+                    <tr><td><strong>③ Iterative hypothesis identification</strong></td><td>Use conditional reasoning to step through intermediate testable hypotheses and sub-hypotheses, aggregating them into a complete hypothesis</td></tr>
+                    <tr><td><strong>④ Research expansion</strong></td><td>Review existing hypotheses, the research overview, and the previous round's Meta-review feedback to identify unexplored directions</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>Default criteria</strong>: goal alignment / plausibility (contradictions must be made explicit and defended) / novelty (generating new knowledge, not synthesizing the literature) / testability / safety; each hypothesis comes with a <strong>summary and classification</strong></li>
+                <li><strong>Note</strong>: the paper's ablation evidence shows that "<strong>Reflection with external retrieval</strong> effectively prevents hallucinated hypotheses that look novel but are actually implausible" — <strong>the credit for retrieval preventing hallucination goes to the review side, not the generation side</strong></li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 1 · Hands-on prober in class (12 min)</div>
+            <h2>The hands-on prober: question discipline</h2>
+            <ul>
+                <li><strong>Two refinement modes</strong>: conditionalization probing (within the gap-spotting frame) / hypothesis-challenging probing (problematization, <strong>the challenged assumption must be marked</strong>) — the prober is where "the gap is elevated into an analytical goal for the goal direction"</li>
+                <li><strong>Open questions, not directional questions</strong>: "how / why / under what conditions" are open questions; "can X be reduced" is a <strong>directional question with the answer pre-embedded</strong> — banned</li>
+                <li><strong>Do not give answers</strong>: the question list is for the user to bet on, not to rehearse answers — the prober outputs <strong>questions</strong>; answers are left to the generator as <strong>declarative statements</strong> (question/statement discipline)</li>
+                <li><strong>Prober materials are sealed</strong>: websearch denied — refinement must start from the W4 Gap evidence table, with no new retrieval</li>
+            </ul>
+            <div class="callout"><strong>Hands-on exercise (15 min)</strong>: students write their own prober.md (using their own W4 Gap evidence table as the corpus) while the instructor circulates; common problems are corrected on the spot — directional questions slipping in, the challenged assumption left unmarked, conditional boundaries too broad.</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 2 · Design blueprint (8 min)</div>
+            <h2>proposal-gen data flow: five stages, three gates</h2>
+            <div class="flow">① Bet on the main gap [Gate ⓪ · mandatory stop] the orchestrator reads the W4 Gap evidence table → the user bets on 1 main gap (three reasons logged for audit trail)
+   └ The other surviving gaps go into the research agenda backlog (raw material for the next paper)
+ ② Refine: the prober does two-mode refinement of the main gap into 2-5 open questions (anchor / conditional boundaries / challenged assumption)
+ ③ Bet on questions · set the goal [Gate ① · mandatory stop] bet on 1-3 questions + add/modify constraints and preferences → assemble the goal card
+ ④ Generation chain, 2 rounds of looping (no stop between rounds): generator → reflection → ranker → evolution → meta-review
+ ⑤ Screen hypotheses + wrap up [Gate ② · mandatory stop] the user rules on how many to keep → overview produces the research overview (three elements)</div>
+            <ul>
+                <li><strong>Three mandatory stop gates</strong>: betting on the main gap sets the research agenda / betting on questions sets the fan-out width / screening hypotheses sets the strictness of the wrap-up — all are <strong>judgments that cannot be delegated</strong></li>
+                <li><strong>Paper's 6 agents → course's 8 sub-agents mapping</strong>: Generation→generator, Reflection→reflection, Ranking+Proximity→ranker, Evolution→evolution, Meta-review→meta-review+overview (split out); <strong>the course adds prober / audit-scribe on its own</strong> ("where do the questions come from" and "how is the process logged" are the course's contribution)</li>
+                <li><strong>The point</strong>: this course does not have a standalone research design system — the pipeline's final step, overview, directly produces method choices, the technical route, and implementation steps; the human's job is the approval in Session 3</li>
+            </ul>
+            <div class="callout"><strong>The goal card</strong> (the output of Gate ①, aligned with Co-Scientist's research goal entry): questions + conditional boundaries / researcher constraints and preferences (pre-filled from the W4 four-dimensional reconnaissance) / pointers to background materials / output preferences — goal + constraints + preferences + background.</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 2 · Hands-on generator in class (13 min)</div>
+            <h2>The hands-on generator: formal definition and acceptance of hypotheses</h2>
+            <ul>
+                <li><strong>Formal definition</strong>: <strong>a falsifiable assertion about the relationship between two or more operationalized concepts</strong>, including a mechanism deduction chain and distinguishing predictions</li>
+                <li><strong>Six acceptance criteria</strong> + <strong>counterexample list</strong> (any one present means redoing it all): directional questions / review sentences / meta-commentary / bare correlations / unbounded generalizations / unfalsifiable value or definitional propositions / research-plan sentences</li>
+                <li><strong>Workflow: build the knowledge foundation first, then generate</strong> — for each question, first do 2-4 exploratory retrievals producing a background summary; hypotheses are generated on that foundation, not written while searching (the paper's literature exploration, implemented in two phases)</li>
+                <li><strong>Two derivation modes</strong>: gap-spotting deduces from existing theory / problematization first establishes an alternative hypothesis and then deduces</li>
+                <li><strong>Intermediate-hypothesis stepping</strong>: use conditional reasoning to break down 2-4 testable intermediate hypotheses, aggregated into a complete hypothesis</li>
+                <li><strong>Opposing criticism and response</strong>: competing explanations / confounding factors / counterexamples + one round of debate — generation is debate (the paper uses multi-round dialogue; the course compresses it to one round, <strong>a deliberate reduction, not an omission</strong>)</li>
+                <li><strong>Round 2 research expansion</strong>: directed exploration with the meta-critique and the previous round's hypothesis pool, plus incremental annotation</li>
+            </ul>
+            <div class="callout"><strong>Retrieval grounding discipline</strong>: generator retrievals must be tagged <strong>[retrieval-added]</strong>, at most 3 per hypothesis, and must not be used for novelty judgments — <strong>symmetric permissions</strong>: retrieval grounding at generation time, truth verification at review time.</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 2 · Generation-chain mechanics (10 min)</div>
+            <h2>Four review-and-rank roles + rounds = the compute knob</h2>
+            <table>
+                <thead><tr><th>Role</th><th>Mechanism highlights</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>reflection</strong></td><td>Three dimensions of novelty / correctness / quality + five one-vote vetoes + deep verification (sub-hypothesis decomposition) + <strong>verifying the truth of [retrieval-added] items</strong> — the names are the paper's own terms (item-level review)</td></tr>
+                    <tr><td><strong>ranker</strong></td><td>Near-duplicate detection + <strong>Elo tournament</strong> — new hypotheses enter the pool at 1200, Swiss-round pairing for debates, win/loss adjudication scored by the Elo formula, carried across rounds without reset; <strong>the essence of the tournament is debate, not scoring</strong></td></tr>
+                    <tr><td><strong>evolution</strong></td><td>Only generates new ones, never modifies old ones; improved versions enter the pool under a new identity and start from 1200 again (the paper's ablation: evolution effectively improves hypothesis quality)</td></tr>
+                    <tr><td><strong>meta-review</strong></td><td>Between-round feedback (process-level synthesis injected into the next round; the paper's ablation: meta-critique improves the next round's correctness)</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>Rounds = the compute knob</strong>: default 2 rounds, cap 3; in round 2 the generator reruns with the critique — a hands-on reproduction of the paper's self-improvement loop; at the end of each round the rating table is written to disk as tournament state</li>
+                <li><strong>Review division of labor</strong>: reflection at the item level / meta-review at the process level — <strong>the names are the paper's own terms</strong></li>
+                <li><strong>Evolution only in non-final rounds</strong>: improved versions enter the pool and compete in the next round; in the final round there would be nowhere to review and nowhere to compete</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 2 · Trial run demo + live betting (12 min)</div>
+            <h2>From betting on the main gap to Gate ① — one live bet in class</h2>
+            <ul>
+                <li><strong>Demo corpus</strong>: the instructor demos with their own gap-analysis output (fallback: pre-run archived output, corpus at the repo root <code>gap-analysis/20-gaps.md</code>)</li>
+                <li><strong>Demo path</strong>: run from betting on the main gap and stop at Gate ①, the question-betting gate — the "mandatory stop" at the three gates is not rhetoric; it is discipline hard-coded into the configuration</li>
+                <li>💡 <strong>Classroom interaction</strong>: ask 1-2 students to bet live and state their reasons — <strong>a live experience of the safe/ambitious trade-off</strong> (bet on a gap-spotting question or a problematization question?)</li>
+                <li><strong>Make the point</strong>: one paper anchors on one main gap; the other surviving gaps form the <strong>research agenda backlog</strong> — your next paper's raw material is already stored at this step</li>
+            </ul>
+            <div class="callout"><strong>Preview of Session 3</strong>: after class, run the generation chain through two rounds to Gate ② to screen hypotheses; Session 3 covers the pipeline's final step — how the overview turns surviving hypotheses into a research design proposal, and how humans approve it.</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 3 · News hook (5 min)</div>
+            <h2>"A-shares poised for a post-holiday recovery rally" — the posture of human approval</h2>
+            <ul>
+                <li><strong>News hook</strong>: <a href="https://news.qq.com/rain/a/20261008A039YI00" target="_blank" rel="noopener">Tencent News 2026-10-08</a> — is a "post-holiday recovery rally" a <strong>causal judgment or a correlational phenomenon?</strong></li>
+                <li><strong>This is exactly the posture of human approval</strong>: every sentence of the AI's method suggestions must pass this question — do the premises hold? Does the identification strategy rule out endogeneity?</li>
+                <li><strong>Methodological echo</strong>: W1's three causal questions close the loop at research design approval — approving the overview means applying "correlation ≠ causation" to your own project's identification strategy</li>
+            </ul>
+            <div class="callout"><strong>Session 3 theme</strong>: research design wrap-up — overview + human approval + bias self-check. Research design is not a standalone stage but <strong>the final step of the hypothesis generation pipeline</strong>.</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 3 · Overview walkthrough (15 min)</div>
+            <h2>The overview's Section 3, "Research Design and Technical Route": three elements</h2>
+            <ul>
+                <li><strong>Five-section structure</strong>: background and significance / hypothesis logic framework / <strong>research design and technical route</strong> / items to ground and risks / expert direction — Section 3 is the finalized research design proposal</li>
+            </ul>
+            <table>
+                <thead><tr><th>Three elements</th><th>Content</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Research method choice</strong></td><td>Specified down to the method (survey experiments / panel regression / DID / IV / case-process tracing, etc.) + the reason for choosing (<strong>where the method's premises match the hypothesis's testability</strong>) + <strong>at least 1 alternative method for contrast and why it was not chosen</strong></td></tr>
+                    <tr><td><strong>Technical route</strong></td><td>Variable operationalization: how X/M/Y are each measured → identification strategy (how endogeneity is handled) → sample and data sources → analysis steps 1→2→3</td></tr>
+                    <tr><td><strong>Concrete implementation steps</strong></td><td>Phased timeline, deliverables per stage, key bottlenecks and contingency plans</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>Materials discipline</strong>: everything derived from existing materials (goal card constraints and preferences, the four-dimensional reconnaissance's feasibility conclusions, falsifiable predictions); capability judgments beyond the materials must be <strong>honestly marked "to be confirmed" — never fabricated</strong></li>
+                <li><strong>Demo</strong>: the instructor demos the research design section with the pre-run archived 60-overview</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Session 3 · Human approval exercise (15 min)</div>
+            <h2>Item-by-item approval: method choice is the researcher's core judgment and cannot be delegated</h2>
+            <ul>
+                <li><strong>Student exercise</strong>: bring your own (or the instructor's archived) 60-overview and review Section 3 item by item; confirm each review conclusion or mark it pending, with <strong>reasons logged</strong>:</li>
+            </ul>
+            <table>
+                <thead><tr><th>Review item</th><th>Question</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>① Method choice</strong></td><td>Do the premises match the hypothesis's testability?</td></tr>
+                    <tr><td><strong>② Alternative contrast</strong></td><td>Do you agree with the reason it was not chosen?</td></tr>
+                    <tr><td><strong>③ Technical route</strong></td><td>Are the variables measurable? Is the data available?</td></tr>
+                    <tr><td><strong>④ Implementation steps</strong></td><td>Feasible within your own capability and time constraints (the goal card's constraints and preferences)?</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li>💡 <strong>Classroom interaction</strong>: pick 2-3 students to project their own "overview method suggestion — human approval" excerpt for the whole class to assess the quality of the approval</li>
+            </ul>
+            <div class="callout"><strong>Bias self-check and phase close-out</strong>: the overview is also an AI synthesis — the "trap of Elo self-assessment" applies just the same; <strong>independent evaluation always lives in human approval</strong>. Approval records and revision traces are the evidence of "doing it right." When your method knowledge runs short, fall back to self-study against knowledge/m3-2 (causal inference) and m3-4 (method choice); when unsure, mark pending and consult your advisor. Phase 2 complete — preview of Phase 3 (W6: the three data pathways and StatsPAI empirical analysis).</div>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · Expectation calibration</div>
+            <h2>Expectations for AI-generated hypotheses: the floor and "valuable" are two different things</h2>
+            <ul>
+                <li><strong>The system guarantees the floor</strong>: anchors are real / mechanisms are derivable / falsifiable / no overreach / citations verifiable — <strong>"valuable" is only judged after implementation</strong> (the same is true of the paper: KIRA6 is also only a candidate, with expert blind-rated novelty of 3.64/5)</li>
+                <li><strong>Elo is self-assessment, not ground truth</strong>: the human adjudication at Gate ② is the system's <strong>only independent evaluation</strong></li>
+                <li><strong>End-of-round Elo statistics</strong> (highest score / mean of the new-entry cohort) can draw a mini version of the paper's Fig. 2a (Elo × rounds curve) — and you can check consistency against your own Gate ② adjudication and spot-check the Elo arithmetic by recomputation</li>
+                <li><strong>Methodological anchoring</strong>: problematization awareness and the two derivation modes, three-tier gates (humans set the research agenda / fan-out width / wrap-up strictness), evidence awareness in retrieval ([retrieval-added] tags and verification), and the methodological self-awareness of prioritizing "doing it right"</li>
+            </ul>
+            <div class="callout"><strong>Methodological anchoring</strong>: problematization awareness and the two derivation modes, three-tier gates (humans set the research agenda / fan-out width / wrap-up strictness), evidence awareness in retrieval ([retrieval-added] tags and verification), and the methodological self-awareness of prioritizing "doing it right" — these are the methodological qualities graded.</div>
+        </section>
+
+        <!-- ============ Slide 16 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W5 · WRAP-UP</div>
+            <h2>After-class tasks · Next week preview</h2>
+            <ul>
+                <li>✅ <strong>Homework</strong>: complete the <strong>individual project proposal</strong> — cover page (title, name, student ID) + topic background, literature review (literature retrieval, literature review, research gap analysis), research goals and hypotheses, research methods and technical route, a stage summary of your AI4S experience, reference list. Requirements: <strong>substantive content that reflects your AI4S experience</strong></li>
+                <li>📌 <strong>Submission and deadline</strong>: PDF document, <strong>submitted via Chaoxing Xuexitong homework submission</strong>, due <strong>by 8 pm next Tuesday (December 15, 2026)</strong></li>
+                <li>🎯 <strong>Deliverables</strong>: research question statement + goal card + hypothesis candidate list + research overview (including the finalized research design proposal) + bias self-check record — counts toward Milestone 1, 25%</li>
+            </ul>
+            <div class="callout"><strong>Methodological anchoring</strong>: demonstrate problematization awareness and the two derivation modes, the formal definition and acceptance of research hypotheses, Co-Scientist-style hypothesis generation (generate → opposing criticism → multi-round tournament → human screening), the goal card (goal + constraints + preferences), question/statement discipline, the research design wrap-up (the overview's three elements), human approval of method suggestions (matching premises with testability), the three-tier gates, and bias self-checks — these are the methodological qualities graded.</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week04.html">← W4 Lecture notes</a>
+            <a href="../weekly.html">Back to Weekly Materials</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models · Fall 2026
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-12-08</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 Scroll mode' : '📽️ Slide mode';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>

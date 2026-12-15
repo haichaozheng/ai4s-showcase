@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W1 Lecture Notes — Tool Setup: Building Your AI Work Environment</title>
+    <meta name="description" content="Week 1 lecture notes: intro to the AI4S paradigm, policy context and frontier cases, the social computing triangle dialogue, environment setup, and group labs. Supports classroom slide projection and after-class scrolling reading.">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../style.css?v=6">
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs · Fall 2026</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">Overview</a></li>
+                <li><a href="../timeline.html">Journey</a></li>
+                <li><a href="../weekly.html" class="active">Materials</a></li>
+                <li><a href="../projects.html">Projects</a></li>
+                <li><a href="../resources.html">Resources</a></li>
+                <li><a href="../papers.html">Papers</a></li>
+                <li><a href="../news.html">News</a></li>
+                <li class="nav-lang"><a href="../../notes/week01.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W1</span>
+            <h1 class="notes-title">Lecture Notes · Tool Setup — Building Your AI Work Environment</h1>
+        </div>
+        <p class="notes-subtitle">Week 1 class outline (3 sessions) · Session 1: paradigm orientation (lecture) · Session 2: case dry-run and environment demo (watch and take notes) · Session 3: group lab. Click "Slide mode" to project page by page like a PPT (keyboard ← → to navigate, F for fullscreen); the default scroll mode suits after-class review.</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ Slide mode</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ Fullscreen</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ Prev</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 11</span>
+                <button class="notes-btn" id="next-btn" type="button">Next ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 1 · OPENING</div>
+            <h2>Opening: Where This Semester Takes Us</h2>
+            <ul>
+                <li><strong>End-of-semester goal</strong>: build an AI4S toolkit around your own research project and produce a research output (paper + toolkit repository)</li>
+                <li><strong>Aim higher</strong>: you are encouraged to finish a <strong>submission</strong> before the final week</li>
+                <li>Today is Week 1: not "installing software", but laying the tooling foundation for the full AI4S research pipeline</li>
+            </ul>
+            <div class="callout"><strong>Classroom covenant</strong>: AI is the copilot; the wheel is in your hands — "humans judge, AI executes," and every generated result must pass your audit and verdict.</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 1 · COURSE MAP</div>
+            <h2>Course Overview: The 9-Week Arc</h2>
+            <ul>
+                <li><strong>Foundation (W1–W3)</strong>: tool setup → literature retrieval → RAG knowledge base + AI-assisted review</li>
+                <li><strong>Design (W4–W5)</strong>: gap analysis and hypothesis candidate generation → research design and the "generate → audit → judge → finalize" loop</li>
+                <li><strong>Implementation (W6–W8)</strong>: datasets + empirical analysis (StatsPAI) → simulation (Mesa + LLM agents) → LangGraph research-agent design (ReAct + human checkpoints)</li>
+                <li><strong>Writing (W9)</strong>: the full paper-writing pipeline (drafting · review · revision · presentation)</li>
+            </ul>
+            <p>Every week has explicit <strong>deliverables</strong>, and all deliverables feed into the final paper and presentation.</p>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 1 · POLICY &amp; FRONTIER</div>
+            <h2>Policy Context and Frontier Cases</h2>
+            <ul>
+                <li><strong>Policy</strong>: the State Council's <a href="https://www.gov.cn/gongbao/2025/issue_12266/202509/content_7039598.html" target="_blank" rel="noopener">"Opinions on Deeply Implementing the 'AI+' Initiative"</a> (Guofa [2025] No. 11) — "accelerate the exploration of AI-driven new research paradigms"; "promote the shift of research methods in the humanities and social sciences toward human–machine collaboration." AI4S is not a concept invented by this course, but a research-paradigm shift explicitly called for by national policy</li>
+                <li><strong>Key literature</strong>: Wang, H. et al. (2023) "Scientific discovery in the age of artificial intelligence." <i>Nature</i>, 620, 47-60 — AI spans the entire discovery pipeline: generating/screening hypotheses → designing and running experiments → analyzing data → interpreting results; science in turn poses new questions for AI</li>
+                <li><strong>Frontier case</strong>: Gottweis et al. (2026) <a href="https://www.nature.com/articles/s41586-026-10644-y" target="_blank" rel="noopener">"Co-Scientist" (<i>Nature</i>, open access)</a> — multi-agent (Generation / Reflection / Ranking / Evolution…) generate → debate → discard hypotheses, with <strong>scientist-in-the-loop</strong>: judgment and wet-lab validation always stay with humans; end-to-end validation on three biomedical tasks</li>
+            </ul>
+            <div class="callout"><strong>Teaching point</strong>: the closed loop of AI proposes hypotheses → humans judge → data/experiments validate is exactly the working mode this course replicates for social science research.</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 1 · PARADIGM</div>
+            <h2>The AI4S Paradigm: Not "Writing Code with AI"</h2>
+            <ul>
+                <li>AI4S means using AI to <strong>restructure the full research pipeline</strong> — AI is a "research partner," not a toolbox</li>
+                <li>Human–AI interaction stance: <strong>humans judge, AI executes</strong></li>
+                <li>Using a same-task comparison of "LLMs vs traditional methods" as an example, we build methodological awareness in Week 1: <strong>method choice is the researcher's judgment, and the credibility of conclusions must be verifiable</strong></li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 1 · SOCIAL COMPUTING</div>
+            <h2>Social Computing: How the Social Sciences Are Reshaped by Data and AI</h2>
+            <ul>
+                <li><strong>Definition</strong>: social science theory and research methods × big data analytics × predictive models, fused into one (Luo Jiade et al. 2018; 2026)</li>
+                <li><strong>Three categories of research objects</strong>: ① human decision-making and human–human interaction; ② machine/AI model decision-making and AI–AI interaction; ③ human–machine interaction and networks jointly composed of humans and machines</li>
+                <li><strong>Two directions</strong>: computation that augments the social, and the social that augments computation — social computing even encompasses the social sciences themselves, while also sitting at the intersection of social science and computer science</li>
+                <li><strong>Convergence with AI4S</strong>: AI handles the execution of mining, structuring, and modeling, while the researcher handles theoretical judgment and calibration against ground truth — the "triangle dialogue" is precisely the social science version of AI4S</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 1 · TRIANGLE</div>
+            <h2>The Triangle Dialogue: Why Data and Data Analysis Matter</h2>
+            <ul>
+                <li><strong>Theory sets the mining agenda; grounding in truth relies on humans</strong>: a venture-industry network example — Delphi expert interviews rated 42 "industry leaders" as ground truth; clustering on 7 indicators achieved accuracy 0.965 / recall 0.83, far better than any single indicator; this kind of small-sample qualitative work is not something AI can replace — it is exactly where "human judgment" belongs</li>
+                <li><strong>Data mining validates theory and inspires new theory</strong>: embedded theoretical hypotheses are derived from mining results and validated with co-collected data</li>
+                <li><strong>Theory guides predictive models and bounds the inferences</strong>: embedding relations/structure into network dynamics simulation, predictions significantly beat a random-graph baseline</li>
+            </ul>
+            <div class="callout"><strong>Takeaway</strong>: it is theory that supports inference, not data itself; but without data and analysis, theory can be neither tested nor extended — which is why everyone must do data analysis by hand, and exactly the division of "humans judge, AI executes."</div>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 1 · FULL-PROCESS MAP</div>
+            <h2>Five Stages of the Social Science Research Pipeline · Class Interaction</h2>
+            <ul>
+                <li><strong>Literature → topic selection → design → implementation → writing</strong>: five stages, mapped to the 9-week course schedule</li>
+                <li>💡 Interaction (6 min): invite 2–3 students to share their experience using AI to assist research — which stage they used which tool for, what AI did for them, where it went wrong or proved unreliable</li>
+                <li>The instructor maps each share onto the five modules: every stage can be AI-augmented, but <strong>judgment stays with you</strong></li>
+            </ul>
+            <div class="callout"><strong>Methodological throughline (all 9 weeks)</strong>: generate → audit → judge → keep an audit trail. From the W1 script comparison to the W9 simulated review, it is the same loop.</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 2 · DEMO (instructor projects, students observe and take notes)</div>
+            <h2>Case Dry-Run + Tool Environment Demo</h2>
+            <ul>
+                <li><strong>Case dry-run (8 min)</strong>: run <a href="../../materials/week01/case-nlp.zip" download><code>case-nlp/app.py</code> in Streamlit (📦 case package download)</a> — 124k stock forum comments on Enlight Media: dictionary method vs LLM method sentiment scoring (focus on where the two diverge on irony like "good news fully priced in" and market slang like "cutting leeks") → daily sentiment curve → sentiment–price correlation. Observation task: with the same texts, why do the two methods reach different conclusions?</li>
+                <li><strong>Python 3.13 + <a href="https://docs.cursor.com/" target="_blank" rel="noopener">Cursor docs</a> (13 min)</strong>: don't install Anaconda, don't take the 3.14 from the homepage; <code>Ctrl+Shift+P → Python: Select Interpreter</code> to pick Python313; <code>pip install pandas jieba</code></li>
+                <li><strong><a href="https://opencode.ai/docs/" target="_blank" rel="noopener">opencode docs</a> (13 min)</strong>: Node.js LTS → <code>npm install -g opencode-ai</code>; launch from the project root; four commands: <code>/connect</code> <code>/model</code> <code>/session</code> <code>/compact</code>; working mode: <strong>chat → edit files → run</strong> — not a web Chat that stays in conversation</li>
+                <li><strong>First script (8 min)</strong>: have opencode read <code>cleaned_300251_comments.csv</code> and generate <code>mini_emotion.py</code> on the spot — "limit-up" appears 6,606 times, concentrated in 2015, while "leek" concentrates in 2018: different keyword rules yield different "sentiment" pictures, which is precisely the root of the two methods' divergence</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · Session 3 · GROUP LAB (groups of 3–4, take turns driving)</div>
+            <h2>Group Lab: Feel One Round of "Chat → Edit Files → Run"</h2>
+            <ul>
+                <li><strong>Lab 1 · Same task, different asks (15 min)</strong>: one task, two phrasings — the vague ask ("help me analyze these stock forum comments") vs the explicit ask (specify the path, the two columns, grouping by year, and the output format). Compare outputs and distill three lessons: <strong>say clearly what you want, provide enough context, provide enough constraints</strong></li>
+                <li><strong>Lab 2 · Have AI modify the script (10 min)</strong>: turn the script into a dictionary-method daily sentiment score — load a positive/negative dictionary + jieba tokenization for scoring + aggregate by day, echoing the case's "daily sentiment curve" directly</li>
+                <li><strong>Stuck protocol</strong>: ask AI (attach the error) → help within the group → raise a hand for the instructor</li>
+            </ul>
+            <div class="callout"><strong>Why it matters</strong>: this loop is the foundation for all subsequent research programming — the W2 retrieval script, W6 data cleaning, and W9 paper drafting all follow the same working mode.</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · After Class · SETUP</div>
+            <h2>Environment Setup Checklist (complete after class following setup.md)</h2>
+            <ul>
+                <li>Python 3.13 (don't install Anaconda, don't pick 3.14) + Cursor (select the Python313 interpreter)</li>
+                <li>Node.js LTS → opencode (the default free model suffices for class; use <code>/connect</code> to hook up a model)</li>
+                <li>Zotero or a comparable reference manager (used in W2/W3)</li>
+                <li>A minimal <a href="https://opencode.ai/docs/zh-cn/rules/" target="_blank" rel="noopener"><code>AGENTS.md</code> official rules</a> file (project goal + tech stack + directory conventions, 3–5 lines to start) — opencode reads it automatically as project context on open</li>
+            </ul>
+            <pre><code>python --version        # 3.13.x
+python -m pip install pandas jieba
+node -v                 # v24.x
+npm install -g opencode-ai
+opencode --version      # screenshot for the record: six-step acceptance</code></pre>
+            <div class="callout"><strong>Troubleshooting</strong>: <code>python</code> opens the Store → turn off App execution aliases; PowerShell blocks npm → use <code>npm.cmd</code>; when stuck, first ask AI (attach the error) → classmates → course group chat. See <a href="../../materials/week01/setup.md" download>materials/week01/setup.md (MD download)</a> for details.</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W1 · WRAP-UP</div>
+            <h2>This Week's Deliverables · Homework · Next Week Preview</h2>
+            <ul>
+                <li>✅ <strong>Tool environment ready</strong> (grading anchor): six-step acceptance screenshots — opencode/cursor runs, Python 3.13.x, pandas + jieba, model connects, and at least one prompt-driven script runs end to end</li>
+                <li>✅ <strong>Minimal AGENTS.md</strong> (not submitted this week; at the W3 check it serves as evidence of environment readiness and methodological anchoring)</li>
+                <li>📖 <strong>Methodology reading</strong> (the reflection journal must respond to it): Luo Jiade et al. (2026), Chapters 1–2; Lazer et al. (2009)</li>
+                <li>📕 <strong>Required reading</strong> (students will share in class next week): Bail, C. A. (2024) <a href="https://www.pnas.org/doi/10.1073/pnas.2314021121" target="_blank" rel="noopener">"Can Generative AI improve social science?" <i>PNAS</i>, 121(21), e2314021121 (open access)</a> — come with your own judgment: what generative AI can and cannot do for social science research</li>
+                <li>📌 Next week (W2): literature retrieval is a methodology (the PRISMA workflow), not "just searching around" — building search queries and academic APIs; this week's "chat → edit files → run" is the foundation for writing retrieval scripts</li>
+            </ul>
+            <div class="callout"><strong>Reminder</strong>: no assignment is due this week, but your environment must be ready before W2 class — otherwise you won't keep up with the retrieval scripts next week.</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <span></span>
+            <a href="../weekly.html">← Back to Weekly Materials</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models · Fall 2026
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-11-09</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 Scroll mode' : '📽️ Slide mode';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>

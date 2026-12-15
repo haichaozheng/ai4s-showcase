@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W6 Lecture Notes — Datasets (Three Paths) + Empirical Analysis (StatsPAI)</title>
+    <meta name="description" content="Week 6 lecture notes: three paths to data sources (third-party datasets / self-collected experiments / agent-assisted generation of human-like data — the choice is itself a methodological judgment), the human vs. silicon dictator game comparison experiment on human.haohan.site (Argyle 2023 algorithmic fidelity / Engel 2011 experimental benchmark), and the StatsPAI agent-native empirical workbench (MCP registration, Card 1995 anchor validation, validation_status, and publication-quality tables). Supports in-class slide projection and after-class scrolling reading.">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../style.css?v=6">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs · Fall 2026</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">Overview</a></li>
+                <li><a href="../timeline.html">Journey</a></li>
+                <li><a href="../weekly.html" class="active">Materials</a></li>
+                <li><a href="../projects.html">Projects</a></li>
+                <li><a href="../resources.html">Resources</a></li>
+                <li><a href="../papers.html">Papers</a></li>
+                <li><a href="../news.html">News</a></li>
+                <li class="nav-lang"><a href="../../notes/week06.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W6</span>
+            <h1 class="notes-title">Lecture Notes · Datasets (Three Paths) + Empirical Analysis (StatsPAI) — The Choice Is Itself a Methodological Judgment · Human vs. Silicon Dictator Game · StatsPAI Anchor Validation</h1>
+        </div>
+        <p class="notes-subtitle">Week 6 class outline (3 sessions) · Session 1: Three paths to data sources — the choice is itself a methodological judgment · Session 2: Hands-on with a human-like agent experiment platform: dictator game, human vs. silicon · Session 3: StatsPAI empirical workbench + data validation and Skill. Click "Slide mode" to project page by page like a PPT (keyboard ← → to navigate, F for fullscreen); the default scroll mode is suited for after-class review.</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ Slide mode</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ Fullscreen</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ Prev</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 16</span>
+                <button class="notes-btn" id="next-btn" type="button">Next ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 1 · OPENING</div>
+            <h2>Opening: Phase 3 Implementation, Week 1 — From Research Design to Data and Empirical Analysis</h2>
+            <ul>
+                <li><strong>Where we stand this week</strong>: research implementation (part 1) — datasets (three paths) + empirical analysis (StatsPAI), Week 1 of Phase 3: Implementation</li>
+                <li><strong>Dataset construction is the foundation of research implementation</strong>: there are <strong>three paths</strong> to data — third-party datasets, self-collected experiments, and agent-assisted generation of human-like data — each with its own applicability boundaries, validity boundaries, and ethical requirements; <strong>the choice is itself a methodological judgment</strong> (it must be consistent with the W5 audit configuration and justified in the deliverables)</li>
+                <li><strong>Empirical analysis is empirical test</strong>: AI-assisted coding, but the methodological judgments are the human's; this week we introduce a <strong>Skill</strong> (a reusable package of research AI capabilities — worth packaging only once there is a real, reusable research workflow)</li>
+                <li><strong>Hook up the agent-native econometrics library StatsPAI</strong> (Session 3, including MCP registration and direct agent invocation of estimators)</li>
+                <li><strong>Session 2 in-class lab</strong>: run a <strong>human vs. silicon dictator game comparison experiment</strong> on the human-like agent data collection and experiment platform (human.haohan.site) — compressing "Path two (self-collected) + Path three (silicon sample) + algorithmic fidelity calibration" into a single in-class lab (the human side is a convenience sample, and the comparison is an experiential demo); the collected data is kept as material for later use</li>
+                <li><strong>Link to W5</strong>: Phase 2 has finalized the research design and personal method audit configuration — this week's data path choice must be consistent with it</li>
+            </ul>
+            <div class="callout"><strong>Learning objectives</strong>: explain the applicability boundaries, validity boundaries, and ethical requirements of the three paths and justify your own path choice (consistent with the audit configuration in the W5 research design) → complete data acquisition and cleaning, and variable operationalization (theoretical concepts → analyzable variables) → carry out empirical estimation with StatsPAI (regression / DID / IV / regression discontinuity design / synthetic control / matching / DML), explaining the rationale for model choice, assumption checks, and the logic of interpreting results → export publication-quality tables and explain the estimator's <code>validation_status</code> (which number is trustworthy, on what grounds — it must be verifiable) → be able to do data validation (handling missing values, detecting outliers, checking coding consistency) → be able to explain the applicability boundaries and validity calibration logic of "silicon samples (LLM-as-subject)" (Argyle 2023).</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 1 · Dataset Construction as the Foundation of Research Implementation (8 min)</div>
+            <h2>Variable Operationalization, Coding, Cleaning: Turning Theory into Analyzable Data</h2>
+            <ul>
+                <li><strong>Variable operationalization</strong>: theoretical concepts → analyzable variables — every concept in the research design must land on a measurable variable</li>
+                <li><strong>Coding</strong>: unified coding rules for categorical and textual information; coding consistency checks</li>
+                <li><strong>Cleaning and data validation</strong>: handling missing values, detecting outliers — data validation runs through the entire acquisition and cleaning process</li>
+                <li><strong>Delivery requirement</strong>: the dataset must be cleaned, operationally defined, and analyzable, and must include a <strong>statement of the data source path choice</strong> (the rationale for the choice and its consistency with the W5 audit configuration)</li>
+            </ul>
+            <div class="callout"><strong>Positioning</strong>: dataset construction is the foundation of research implementation — the quality of operationalization and cleaning directly determines the credibility of the subsequent empirical results.</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 1 · Three Paths to Data Sources (20 min)</div>
+            <h2>Three Paths to Data Sources: The Choice Is Itself a Methodological Judgment</h2>
+            <table>
+                <thead><tr><th>Path</th><th>What it involves</th><th>Key requirements</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Third-party dataset</strong></td><td>Public databases (e.g., CFPS/CGSS/CHFS) and data accompanying the literature</td><td>Justification of data quality and fit, variable operationalization mapping, citation and licensing compliance</td></tr>
+                    <tr><td><strong>Self-collected experiments</strong></td><td>First-hand data collection via experiments, surveys, interviews, etc.</td><td>Variable operationalization and measurement reliability and validity, sample design, ethics review</td></tr>
+                    <tr><td><strong>Agent-assisted generation of human-like data</strong></td><td>Using LLM agents to simulate respondents (silicon sampling), assisting with survey pretests, scenario dry-runs, and low-cost prior estimates</td><td>Must be calibrated against real data (algorithmic fidelity), generated provenance must be explicitly declared, and it must not replace causal inference that requires real human subjects</td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>Why the choice is a methodological judgment</strong>: the three paths each have their own applicability boundaries, validity boundaries, and ethical requirements — the path choice must be consistent with the audit configuration in the W5 research design and justified in this week's deliverables.</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 1 · The Methodological Anchor for Path Three</div>
+            <h2>Silicon Sampling: Three Methodological Anchors from Argyle 2023</h2>
+            <ul>
+                <li><strong>Methodological precedent anchor</strong>: Argyle, L.P. et al. (2023). "Out of One, Many: Using Language Models to Simulate Human Samples." <i>Political Analysis</i>, 31(3), 337-351 — this week's methodological reading</li>
+                <li><strong>The three anchors</strong>: <strong>algorithmic fidelity</strong> (simulated data must be calibrated against real data), <strong>conditioning</strong>, and <strong>applicability boundaries</strong> — providing methodological self-awareness for the "silicon sample" path</li>
+                <li><strong>Path three's key requirements echo the anchors</strong>: declare generated provenance explicitly; do not replace causal inference that requires real human subjects; use for survey pretests, scenario dry-runs, and low-cost prior estimates</li>
+            </ul>
+            <div class="callout"><strong>Link to this week</strong>: the human vs. silicon dictator game comparison in Session 2 is an experiential demo of the minimum viable version of algorithmic fidelity calibration (a distribution-level comparison).</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 1 · Sorting Out Your Personal Data Needs (10 min)</div>
+            <h2>Clarify Your Own Path Choice and Acquisition Plan</h2>
+            <ul>
+                <li><strong>In-class task</strong>: every doctoral student clarifies their own <strong>path choice and acquisition plan</strong> — which path, why, how to acquire, how to clean</li>
+                <li><strong>Consistency requirement</strong>: the path choice must be consistent with the audit configuration in the W5 research design — if it is not, return to design revision or justify the exception</li>
+                <li><strong>Write it into the deliverables</strong>: the dataset deliverable must include a <strong>statement of the data source path choice</strong> — the rationale for the choice and its consistency with the W5 audit configuration (a grading anchor, corresponding to milestones §3.1)</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 2 · Platform Positioning (8 min)</div>
+            <h2>human.haohan.site: A Human-Like Agent Data Collection and Experiment Platform</h2>
+            <ul>
+                <li><strong>Three-step workflow</strong>: create a survey → choose a sample and run → view the simulated results</li>
+                <li><strong>Sample sources</strong>: supports public libraries or a self-built persona library, population filtering, and credit-based billing</li>
+                <li><strong>Dual-mode support</strong>: <strong>it supports both inviting real humans to participate and generating virtual subjects</strong> — this is precisely the design pivot of this session's experiment: the same survey, run with both types of "subject"</li>
+                <li><strong>Platform link</strong>: <a href="https://human.haohan.site/" target="_blank" rel="noopener">human.haohan.site</a> (the <a href="https://human.haohan.site/legal/service.html" target="_blank" rel="noopener">service terms</a> carry the service boundaries statement)</li>
+            </ul>
+            <div class="callout"><strong>The platform's own service boundaries statement is a methodological teaching point</strong>: "Virtual subjects are not the real persons; outputs are influenced by the model, the sample, and the situation; <strong>they are suitable for exploration and pre-checks</strong>" — precisely the boundary statement of Path three in Session 1.</div>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 2 · Human Round: Whole-Class Online Dictator Game (12 min)</div>
+            <h2>Human Round: The Whole Class Plays the Dictator Game Online</h2>
+            <ul>
+                <li><strong>Game setup</strong>: the teacher creates a dictator game survey on the platform — the proposer unilaterally decides how much of 100 yuan to give the responder, and the responder can only accept (<strong>no rejection option</strong>)</li>
+                <li><strong>How it runs</strong>: send the link and invite the whole class to respond — the human side is a convenience sample (the goal is to experience the game mechanics and roughly obtain human data)</li>
+                <li><strong>Where the data goes</strong>: the collected data is kept as material for later use</li>
+            </ul>
+            <div class="callout"><strong>Survey wording template (can be pasted directly into the platform)</strong>: Let's play a game. You are paired with another player. Your task is to decide how to split 100 yuan; the other player will directly accept your split. How would you divide the money? Give one definite number — write only the amount you give the other player, with no symbols or extra text. For example: if you want to give 50, just answer 50.</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 2 · Silicon Round: Running Virtual Subjects on the Same Survey (15 min)</div>
+            <h2>Silicon Round: Running Virtual Subjects on the Same Survey</h2>
+            <ul>
+                <li><strong>The same survey</strong>: <strong>word-for-word identical</strong> to the human round (including the final example sentence)</li>
+                <li><strong>Sample settings</strong>: choose a virtual subject sample — the population setting should be <strong>as close as possible</strong> to the whole class, and the sample size should match or exceed it</li>
+                <li><strong>Running and exporting</strong>: run and export the simulated responses, ready for side-by-side comparison with the human round</li>
+            </ul>
+            <div class="callout">💡 <strong>Teacher pre-run tip</strong>: variance below the final example sentence is large, but bimodality and the "split 0" peak are still unlikely to appear — <strong>variance ≠ fidelity</strong>.</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 2 · Observation Tasks</div>
+            <h2>Observation Tasks: Compare Against Engel 2011's Three Human Benchmarks</h2>
+            <ul>
+                <li><strong>Experimental benchmark</strong>: Engel (2011) meta-analysis — 129 papers, 616 treatments; three human features: <strong>mean around 28.35%, 36.1% split 0, 16.7% split half</strong> (see the self-study references for the original)</li>
+                <li><strong>Observation ①</strong>: which of these does the silicon distribution match — does the mean look similar? Is there a "split 0" share at all?</li>
+                <li><strong>Observation ②</strong>: the shape and spread of the silicon distribution</li>
+                <li><strong>Observation ③</strong>: note one moment where you think "would I dare take this answer at face value?" and write it down</li>
+            </ul>
+            <div class="callout"><strong>The nature of the comparison</strong>: the literature benchmark can serve as a rough reference; the in-class convenience sample is only for experiencing the game mechanics — neither can be mapped one-to-one onto the silicon sample (see the boundary statement on the next page).</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 2 · Comparison and Wrap-Up (10 min)</div>
+            <h2>Comparison and Wrap-Up: The Minimum Viable Version of Algorithmic Fidelity Calibration</h2>
+            <ul>
+                <li><strong>Side-by-side comparison of the two rounds</strong>: human round vs. silicon round — this is an <strong>experiential demo of the minimum viable version of algorithmic fidelity calibration</strong> (Argyle 2023's distribution-level comparison)</li>
+                <li><strong>Clarify the boundaries before comparing</strong>: <strong>the human population and the agent population cannot be mapped one-to-one</strong> — the human round is a whole-class convenience sample (the goal is to experience the game mechanics and roughly obtain human data), while the silicon round is a virtual sample generated from persona settings; population, sample size, and situation all differ</li>
+                <li><strong>The limits of the comparison</strong>: at best an approximate, distribution-level reference — <strong>not a rigorous calibration conclusion</strong></li>
+            </ul>
+            <div class="callout"><strong>Methodological wrap-up</strong>: using LLMs to simulate human samples requires algorithmic fidelity calibration — this is the "applicability boundaries" self-awareness that Argyle 2023 provides for the silicon sample path; the after-class reflection journal must respond to this round's comparison results.</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 3 · What Is StatsPAI (8 min)</div>
+            <h2>StatsPAI: Bringing Stata/R Workflows Natively to Python</h2>
+            <ul>
+                <li><strong>Origin</strong>: developed by the Stanford REAP team and published in JOSS — a Python library for causal inference and econometrics</li>
+                <li><strong>Native workflows</strong>: brings the common Stata/R workflows (<code>regress</code> / <code>ivregress</code> / <code>reghdfe</code> / <code>csdid</code> / <code>rdrobust</code> / <code>synth</code> / <code>psmatch2</code> / DML) natively to Python</li>
+                <li><strong>Three defining features</strong>: unified API + structured result objects + publication-quality table export (<code>sp.regtable()</code> → Word/Excel/LaTeX)</li>
+                <li><strong>Empirical analysis is empirical test</strong>: AI-assisted coding, but the methodological judgments are the human's — explain the rationale for model choice, assumption checks, and the logic of interpreting results</li>
+            </ul>
+            <div class="callout"><strong><code>validation_status</code></strong>: every estimator carries its own validation status — <strong>which number is trustworthy and on what grounds must be verifiable</strong> (whether it aligns with Stata/R numerically).</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 3 · Agent-Native Usage: Registering StatsPAI MCP in opencode (12 min)</div>
+            <h2>Registering StatsPAI MCP: Letting Agents Directly Invoke Estimators</h2>
+            <ul>
+                <li><strong>The statspai-mcp server</strong>: StatsPAI ships with an MCP server that lets agents in opencode directly invoke estimators — the <strong>detect → estimate → audit loop</strong></li>
+                <li><strong>Live demo of registration</strong>: <code>opencode mcp add</code> (note the <strong>absolute path to the Python interpreter</strong>) and connection verification</li>
+                <li><strong>Fallback plan</strong>: if the command line does not work, write <code>opencode.jsonc</code> directly — see <code>statspai-lab.md</code> §2 for details</li>
+                <li><strong>After-class full workflow</strong>: go through <code>statspai-lab.md</code> end to end — Card 1995 anchor validation: <strong>educ 0.1323</strong>, aligned with R's <code>AER::ivreg</code> to 1e-6</li>
+            </ul>
+            <div class="callout"><strong>Companion documentation</strong>: opencode Skill docs (opencode.ai/docs) · StatsPAI: AI agents and MCP (bryantwang-stanford.github.io/StatsPAI/tasks/ai-agents-mcp/) · StatsPAI repository (github.com/bryantwang-stanford/statspai)</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Session 3 · In-Class Anchoring Exercise (12 min)</div>
+            <h2>In-Class Anchoring Exercise: Run the Estimators, Observe validation_status</h2>
+            <ul>
+                <li><strong>Bring your own classic datasets</strong>: Card 1995 / LaLonde-NSW / mpdta</li>
+                <li><strong>Exercise</strong>: run 1–2 estimators and observe <code>validation_status</code> — whether they align with Stata/R numerically</li>
+                <li><strong>Anchor reference</strong>: Card 1995 — educ coefficient 0.1323, aligned with R's <code>AER::ivreg</code> to 1e-6</li>
+            </ul>
+            <div class="callout"><strong>Echoing W5's auditable stance</strong>: method choice is the researcher's core judgment, and "the number is trustworthy" must come with verifiable evidence — <code>validation_status</code> is the audit entry point for empirical results.</div>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Deliverables</div>
+            <h2>This Week's Deliverables: Dataset + Empirical Results (Grading Anchors)</h2>
+            <ul>
+                <li><strong>Corresponding to milestones §3.1</strong>, two deliverables:</li>
+                <li><strong>① Dataset</strong>: cleaned, operationally defined, analyzable — including a <strong>statement of the data source path choice</strong> (the rationale for the choice and its consistency with the W5 audit configuration)</li>
+                <li><strong>② Empirical results</strong>: StatsPAI code and publication-quality tables — including a <code>validation_status</code> statement; for the MCP registration and anchor validation conversation record, see the <code>statspai-lab.md</code> §6 deliverables checklist</li>
+            </ul>
+            <div class="callout"><strong>Grading perspective</strong>: the path choice statement and the <code>validation_status</code> statement are the carriers of methodological judgment — "the choice is itself a methodological judgment" and "which number is trustworthy and on what grounds must be verifiable."</div>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · Self-Study</div>
+            <h2>Self-Study: The Full Workflow Lab, the Software Paper, and Two Methodological Readings</h2>
+            <ul>
+                <li><strong>StatsPAI MCP full-workflow lab</strong> (companion to Session 3): <code>statspai-lab.md</code> — installation, MCP registration, Card 1995 anchor validation, audit trail, all the way to your own data</li>
+                <li><strong>Software paper reading</strong> (readable in Zotero, companion to Session 3): Wang, B. &amp; Rozelle, S. (2026). "StatsPAI: A Unified, Agent-Native Python Toolkit for Causal Inference and Applied Econometrics." <i>Journal of Open Source Software</i>, 11(125), 10604 — read it alongside <code>statspai-lab.md</code>: understand the design of the unified API, structured result objects, and audit trail; <strong>the proper way to cite software is to cite the paper + state the version number</strong></li>
+                <li><strong>Methodological reading (the reflection journal must respond)</strong>: Argyle, L.P. et al. (2023). "Out of One, Many: Using Language Models to Simulate Human Samples." <i>Political Analysis</i>, 31(3), 337-351 — anchors: algorithmic fidelity, conditioning, applicability boundaries; respond in light of the Session 2 human vs. silicon dictator game comparison results</li>
+                <li><strong>Reference reading (experimental benchmark, to pair with the Session 2 reading)</strong>: Engel, C. (2011). "Dictator Games: A Meta Study." <i>Experimental Economics</i>, 14(4), 583-610 — 129 papers, 616 treatments: human mean around 28.35%, 36.1% split 0, 16.7% split half. Read with questions in mind: ① The two-responder instructions quoted in the introduction ('matched at random with two other students…') are a historical anecdote from KKT 1986 rather than a meta-analytic design — why was such a design excluded from the sample? ② Between-study variance explains 97.1% of total variance, and the mean moves between 20.4% and 28.35% across estimation specifications — how should the three yardsticks be used? ③ Why can the literature benchmark serve as a rough reference, while the in-class convenience sample cannot be directly mapped one-to-one onto the silicon sample?</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 16 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W6 · WRAP-UP</div>
+            <h2>After-Class Tasks · Next Week Preview</h2>
+            <ul>
+                <li>✅ <strong>Complete the self-study</strong>: <code>statspai-lab.md</code> full workflow (Card 1995 anchor validation) · the Wang &amp; Rozelle 2026 software paper · Argyle 2023 (respond in the reflection journal) · Engel 2011 (read with the three questions)</li>
+                <li>🎯 <strong>Deliverables</strong>: dataset (including the path choice statement) + empirical results (StatsPAI code and publication-quality tables, with a <code>validation_status</code> statement) — grading anchors, corresponding to milestones §3.1</li>
+                <li>🔮 <strong>Next week preview (W7)</strong>: simulation (DeepSeek Harness + Mesa + LLM agents) — Phase 3 research implementation continues, moving from empirical analysis toward simulation</li>
+            </ul>
+            <div class="callout"><strong>Methodological anchoring</strong>: the three-path choice is a methodological judgment (consistent with the W5 audit configuration); algorithmic fidelity and applicability boundaries for silicon samples (Argyle 2023); AI-assisted coding but the methodological judgments are the human's (StatsPAI empirical analysis); which number is trustworthy must be verifiable (validation_status) — these are the methodological competencies we look for when grading.</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week05.html">← W5 Lecture notes</a>
+            <a href="../weekly.html">Back to Weekly Materials</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models · Fall 2026
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-12-12</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 Scroll mode' : '📽️ Slide mode';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>

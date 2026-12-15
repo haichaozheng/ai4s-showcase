@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Materials — AI for Social Science</title>
+    <meta name="description" content="Lecture notes, lab documents, and reading materials for the 9-week course, updated on a rolling basis; preview or download online.">
+    <meta property="og:title" content="Weekly Materials · AI for Social Science">
+    <meta property="og:description" content="Lecture notes, lab documents, and reading materials for the 9-week course, updated on a rolling basis.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://haichaozheng.github.io/ai4s-showcase/en/weekly.html">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=6">
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs · Fall 2026</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="intro.html">Overview</a></li>
+                <li><a href="timeline.html">Journey</a></li>
+                <li><a href="weekly.html" class="active">Materials</a></li>
+                <li><a href="projects.html">Projects</a></li>
+                <li><a href="resources.html">Resources</a></li>
+                <li><a href="papers.html">Papers</a></li>
+                <li><a href="news.html">News</a></li>
+                <li class="nav-lang"><a href="../weekly.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <h1 class="page-title">Weekly Materials</h1>
+        <p class="page-subtitle">Lecture notes · lab documents · reading materials for 9 weeks, updated on a rolling basis</p>
+
+        <div class="note-banner">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            "Lecture notes" are weekly class outlines (web slides: flip-page projection in class, scrollable review afterwards); lab documents (with data and case packs) are usually released the day before each session — click an item to preview or download online. Note: lecture notes for W1–W6 and lab guides for W1–W6 are now available in English on this page (lab guides carry both Download and 中文 links); case packs and agent reference-implementation ZIPs remain in Chinese for now.
+        </div>
+
+        <!-- Maintenance note: this page mirrors ../weekly.html. The Chinese file contains the
+             entry-template comments for adding new materials; update both files together. -->
+
+        <!-- ============ Phase 1 · Foundation (W1-3) ============ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></div>
+                <div class="section-title">Foundation · tool setup + literature retrieval &amp; review</div>
+                <span class="phase-weeks">W1 – W3</span>
+            </div>
+
+            <div class="week-card" id="w1">
+                <div class="week-head">
+                    <span class="week-num">W1</span>
+                    <div class="week-info">
+                        <div class="week-title">Tool setup — building the AI work environment</div>
+                        <div class="week-deliverable">This week's deliverables: ready-to-use tool environment (six-step acceptance screenshots) + first Prompt-driven script running + a minimal AGENTS.md (no homework this week; checked in W3 as evidence of environment readiness and methodology anchoring)</div>
+                    </div>
+                    <span class="badge badge-live">Published</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="notes/week01.html" target="_blank" rel="noopener">Lecture notes: course introduction &amp; building the AI work environment</a></div>
+                                    <div class="material-meta">Web slides · flip-page projection in class, scrollable review afterwards</div>
+                                </div>
+                                <a class="material-link" href="notes/week01.html" target="_blank" rel="noopener">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week01/setup.en.md" download>Lab guide: environment setup (Python 3.13 + Cursor + opencode)</a></div>
+                                    <div class="material-meta">MD download · six-step acceptance &amp; troubleshooting; install after class, environment must be ready before W2</div>
+                                </div>
+                                <a class="material-link" href="../materials/week01/setup.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week01/setup.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week01/case-nlp.zip" target="_blank" rel="noopener">Case case-nlp: sentiment analysis of stock-forum comments (Streamlit demo + data + notebook)</a></div>
+                                    <div class="material-meta">ZIP · data and sample code</div>
+                                </div>
+                                <a class="material-link" href="../materials/week01/case-nlp.zip" target="_blank" rel="noopener">Download</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Luo Jiade et al. (2026), Social Computing Methodology, Ch. 1–2: another paradigm shift / everything is theory-based (in Chinese)</a></div>
+                                    <div class="material-meta">Tsinghua University Press · required · anchors the course's human–AI interaction stance</div>
+                                </div>
+                                <a class="material-link" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Book page</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.science.org/doi/10.1126/science.1167742" target="_blank" rel="noopener">Lazer, D. et al. (2009). "Computational Social Science." <i>Science</i>, 323(5915), 721-723</a></div>
+                                    <div class="material-meta">Science · required · the birth declaration of computational social science</div>
+                                </div>
+                                <a class="material-link" href="https://www.science.org/doi/10.1126/science.1167742" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.pnas.org/doi/10.1073/pnas.2314021121" target="_blank" rel="noopener">Bail, C. A. (2024). "Can Generative AI improve social science?" <i>PNAS</i>, 121(21), e2314021121</a></div>
+                                    <div class="material-meta">PNAS · required after class (students present in class next week) · what generative AI can and cannot do for social science research</div>
+                                </div>
+                                <a class="material-link" href="https://www.pnas.org/doi/10.1073/pnas.2314021121" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.nature.com/articles/s41586-023-06221-2" target="_blank" rel="noopener">Wang, H. et al. (2023). "Scientific discovery in the age of artificial intelligence." <i>Nature</i>, 620, 47-60</a></div>
+                                    <div class="material-meta">Nature · optional · the big picture of AI4S</div>
+                                </div>
+                                <a class="material-link" href="https://www.nature.com/articles/s41586-023-06221-2" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.nature.com/articles/s41586-026-10644-y" target="_blank" rel="noopener">Gottweis, J. et al. (2026). "Accelerating scientific discovery with Co-Scientist." <i>Nature</i>, 655(8122), 487-496</a></div>
+                                    <div class="material-meta">Nature · optional · frontier case: Co-Scientist-style hypothesis generation (hands-on reproduction in W4)</div>
+                                </div>
+                                <a class="material-link" href="https://www.nature.com/articles/s41586-026-10644-y" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.gov.cn/zhengce/content/202508/content_7037861.htm" target="_blank" rel="noopener">State Council (2025). "Opinions on Deepening the 'AI+' Initiative" (State Council Doc. [2025] No. 11, in Chinese)</a></div>
+                                    <div class="material-meta">Policy · optional · policy basis for "innovating research methods in the social sciences" and the shift toward human–AI collaboration</div>
+                                </div>
+                                <a class="material-link" href="https://www.gov.cn/zhengce/content/202508/content_7037861.htm" target="_blank" rel="noopener">Full text</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="week-card" id="w2">
+                <div class="week-head">
+                    <span class="week-num">W2</span>
+                    <div class="week-info">
+                        <div class="week-title">Literature retrieval — tools &amp; strategies</div>
+                        <div class="week-deliverable">This week's deliverables: retrieval tool list (databases / APIs / tools / search strings / inclusion–exclusion criteria)</div>
+                    </div>
+                    <span class="badge badge-live">Published</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="notes/week02.html" target="_blank" rel="noopener">Lecture notes: literature retrieval tools &amp; strategies (search strings / three-source scripts / Skill building)</a></div>
+                                    <div class="material-meta">Web slides · outline of 3 class sessions · flip-page projection in class, scrollable review afterwards</div>
+                                </div>
+                                <a class="material-link" href="notes/week02.html" target="_blank" rel="noopener">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week02/venv-setup.en.md" download>Lab guide: W2 project virtual environment (.venv + requirements.txt)</a></div>
+                                    <div class="material-meta">MD download · consolidate the environment into the project root; all 9 weeks of research scripts run from here</div>
+                                </div>
+                                <a class="material-link" href="../materials/week02/venv-setup.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week02/venv-setup.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week02/opencode-search-lab.en.md" download>Class lab ①: developing structured retrieval scripts with opencode</a></div>
+                                    <div class="material-meta">MD download · three-source calls to arXiv / Google Scholar / Web of Science + audit-trail CSV, with prompt templates and troubleshooting quick reference</div>
+                                </div>
+                                <a class="material-link" href="../materials/week02/opencode-search-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week02/opencode-search-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week02/skill-lab.en.md" download>Class lab ②: turning retrieval scripts into a skill</a></div>
+                                    <div class="material-meta">MD download · build a multi-source retrieval skill from scratch with skill-creator, with quality review and improvement (skill-quality-reviewer / skill-improver)</div>
+                                </div>
+                                <a class="material-link" href="../materials/week02/skill-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week02/skill-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week02/WoS-api-key.en.md" download>Extra tutorial: getting started with the Web of Science Starter API</a></div>
+                                    <div class="material-meta">MD download · institutional key application + JSON literature metadata retrieval; runs standalone, independent of the class labs</div>
+                                </div>
+                                <a class="material-link" href="../materials/week02/WoS-api-key.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week02/WoS-api-key.md">中文</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.informingscience.org/Publications/479" target="_blank" rel="noopener">Levy, Y., &amp; Ellis, T.J. (2006). "A Systems Approach to Conduct an Effective Literature Review in Support of Information Systems Research." <i>Informing Science</i>, 9, 181-212</a></div>
+                                    <div class="material-meta">Informing Science · required · Inputs of the retrieval-methodology framework: search-string construction / database selection / inclusion–exclusion criteria</div>
+                                </div>
+                                <a class="material-link" href="https://www.informingscience.org/Publications/479" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://misq.umn.edu/misq/article/26/2/xiii/1323/Analyzing-the-Past-to-Prepare-for-the-Future" target="_blank" rel="noopener">Webster, J., &amp; Watson, R.T. (2002). "Analyzing the Past to Prepare for the Future: Writing a Literature Review." <i>MIS Quarterly</i>, 26(2), xiii-xxiii</a></div>
+                                    <div class="material-meta">MIS Quarterly · required after class · backward and forward searching, still used in the W3 review-writing stage</div>
+                                </div>
+                                <a class="material-link" href="https://misq.umn.edu/misq/article/26/2/xiii/1323/Analyzing-the-Past-to-Prepare-for-the-Future" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.zotero.org/support/" target="_blank" rel="noopener">Zotero Documentation (official docs)</a></div>
+                                    <div class="material-meta">zotero.org · hands-on after class · install Zotero (desktop), register an account and use it to manage this week's retrieved literature; still used in the W3 review-writing stage</div>
+                                </div>
+                                <a class="material-link" href="https://www.zotero.org/support/" target="_blank" rel="noopener">Read</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="week-card" id="w3">
+                <div class="week-head">
+                    <span class="week-num">W3</span>
+                    <div class="week-info">
+                        <div class="week-title">Literature review — RAG knowledge base + AI-assisted review</div>
+                        <div class="week-deliverable">This week's deliverables: literature review (RAG knowledge base + review draft + phase reflection log, counts toward Milestone 1)</div>
+                    </div>
+                    <span class="badge badge-live">Published</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="notes/week03.html" target="_blank" rel="noopener">Lecture notes: RAG knowledge base &amp; AI-assisted review (library organization / minimal RAG / human-in-the-loop review skill)</a></div>
+                                    <div class="material-meta">Web slides · outline of 3 class sessions · flip-page projection in class, scrollable review afterwards</div>
+                                </div>
+                                <a class="material-link" href="notes/week03.html" target="_blank" rel="noopener">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week03/zotero-lab.en.md" download>Class lab 1: direct Zotero MCP connection (library organization / find-read-annotate / semantic search)</a></div>
+                                    <div class="material-meta">MD download · Session 1 · complete installation, configuration, and write authorization before class; core experience in class; continue with deep reading and semantic search afterwards</div>
+                                </div>
+                                <a class="material-link" href="../materials/week03/zotero-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week03/zotero-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week03/RAG-lab.en.md" download>Class lab 2: hand-writing a minimal RAG</a></div>
+                                    <div class="material-meta">MD download · Session 2 · install dependencies and distribute models before class; runs with zero downloads in class; afterwards, observation logs and advanced routes are optional (bonus)</div>
+                                </div>
+                                <a class="material-link" href="../materials/week03/RAG-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week03/RAG-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week03/review-gen-lab.en.md" download>Class lab 3: designing a human-in-the-loop review-generation skill (review-gen-lab)</a></div>
+                                    <div class="material-meta">MD download · Session 3 · must be completed after class: implement the skill and generate a review draft; 2–3 students are randomly picked to share in W4</div>
+                                </div>
+                                <a class="material-link" href="../materials/week03/review-gen-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week03/review-gen-lab.md">中文</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://arxiv.org/abs/2510.05138" target="_blank" rel="noopener">Go, G. H. T. et al. (2026). "LiRA: A Multi-Agent Framework for Reliable and Readable Literature Review Generation." <i>AAAI 2026</i></a></div>
+                                    <div class="material-meta">Close reading · reference architecture for multi-agent review generation; benchmark for the Session 3 skill design and human-gate trade-offs; full text in the course Zotero library</div>
+                                </div>
+                                <a class="material-link" href="https://arxiv.org/abs/2510.05138" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">Lewis, P. et al. (2020). "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks." <i>NeurIPS 2020</i></a></div>
+                                    <div class="material-meta">Optional · the original RAG paper</div>
+                                </div>
+                                <a class="material-link" href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Luo Jiade et al. (2026), Ch. 3: the triangular dialogue (in Chinese)</a></div>
+                                    <div class="material-meta">Required · theory-guided social computing methodology</div>
+                                </div>
+                                <a class="material-link" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Book page</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Phase 2 · Design (W4-5) ============ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></div>
+                <div class="section-title">Design · topic selection + research design</div>
+                <span class="phase-weeks">W4 – W5</span>
+            </div>
+
+            <div class="week-card" id="w4">
+                <div class="week-head">
+                    <span class="week-num">W4</span>
+                    <div class="week-info">
+                        <div class="week-title">Research gap analysis</div>
+                        <div class="week-deliverable">This week's deliverables: research question statement (with gap-evidence table and covariate structure) + hypothesis candidate list (Co-Scientist-style generation with human screening) + sub-agent verification logs and human-correction records</div>
+                    </div>
+                    <span class="badge badge-live">Published</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="notes/week04.html" target="_blank" rel="noopener">Lecture notes: gap analysis &amp; hypothesis-candidate generation (multi-agent mechanics / six gap types / dual-chain design and human adjudication)</a></div>
+                                    <div class="material-meta">Web slides · outline of 3 class sessions · flip-page projection in class, scrollable review afterwards</div>
+                                </div>
+                                <a class="material-link" href="notes/week04.html" target="_blank" rel="noopener">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week04/agents-lab.en.md" download>Class lab: upgrading the review-gen skill into an agents-based literature review (agents-lab)</a></div>
+                                    <div class="material-meta">MD download · Session 2 · warm-up toy agent + 7-role pipeline build (3 carefully written + fast fill-ins), with skill-vs-agents trade-offs and mechanics quick reference</div>
+                                </div>
+                                <a class="material-link" href="../materials/week04/agents-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week04/agents-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week04/gap-analysis-lab.en.md" download>Independent lab: building the gap-analysis multi-agent from scratch (1 main + 4 sub, one chain with one terminal adjudication gate)</a></div>
+                                    <div class="material-meta">MD download · Session 3 companion · design blueprint + 5-file skeleton + quantity funnel + literature-evidence mapping table; write the system prompt yourself</div>
+                                </div>
+                                <a class="material-link" href="../materials/week04/gap-analysis-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week04/gap-analysis-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week04/review-gen.zip" download>review-gen multi-agent reference implementation (instructor version, 7 files)</a></div>
+                                    <div class="material-meta">ZIP download · 11 KB · literature-review agents system: copy into <code>.opencode/agents/review-gen/</code> and use (orchestrator + researcher / outline-drafter / writer / reviewer / editor + audit-scribe logging)</div>
+                                </div>
+                                <a class="material-link" href="../materials/week04/review-gen.zip" download>Download</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week04/gap-analysis.zip" download>gap-analysis multi-agent reference implementation (instructor version, 5 files)</a></div>
+                                    <div class="material-meta">ZIP download · 13 KB · research-gap identification agents system: copy into <code>.opencode/agents/gap-analysis/</code> and use (orchestrator + gap-scout / gap-extractor / gap-verifier + audit-scribe logging)</div>
+                                </div>
+                                <a class="material-link" href="../materials/week04/gap-analysis.zip" download>Download</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://aisel.aisnet.org/icis2015/proceedings/ResearchMethods/2/" target="_blank" rel="noopener">Müller-Bloch, C. &amp; Kranz, J. (2015). "A Framework for Rigorously Identifying Research Gaps in Qualitative Literature Reviews." <i>ICIS 2015 Proceedings</i></a></div>
+                                    <div class="material-meta">Required · six gap types and positioning strategies — the methodological skeleton of the gap-analysis identification chain; full text in the course Zotero library (Item Key: XLFSB8JV)</div>
+                                </div>
+                                <a class="material-link" href="https://aisel.aisnet.org/icis2015/proceedings/ResearchMethods/2/" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.researchgate.net/publication/319244623_ARTICLE_Research_Methods_and_Strategies_Workshop_A_Taxonomy_of_Research_Gaps_Identifying_and_Defining_the_Seven_Research_Gaps" target="_blank" rel="noopener">Miles, D. (2017). "A Taxonomy of Research Gaps: Identifying and Defining the Seven Research Gaps." <i>Working Paper</i></a></div>
+                                    <div class="material-meta">Optional · seven-type research-gap taxonomy (Evidence / Knowledge / Practical-Knowledge / Methodological / Empirical / Theoretical / Population), a gap-identification and statement framework complementary to Müller-Bloch &amp; Kranz's six types</div>
+                                </div>
+                                <a class="material-link" href="https://www.researchgate.net/publication/319244623_ARTICLE_Research_Methods_and_Strategies_Workshop_A_Taxonomy_of_Research_Gaps_Identifying_and_Defining_the_Seven_Research_Gaps" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Luo Jiade et al. (2026), Ch. 4: social-computing-driven research methods (in Chinese)</a></div>
+                                    <div class="material-meta">Required · a map of research types, providing the coordinate system for gap-type labeling</div>
+                                </div>
+                                <a class="material-link" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Book page</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="week-card" id="w5">
+                <div class="week-head">
+                    <span class="week-num">W5</span>
+                    <div class="week-info">
+                        <div class="week-title">Hypothesis generation &amp; research proposal design</div>
+                        <div class="week-deliverable">This week's deliverables: research design proposal (field-by-field justification, confidence labels, revision traces) + personal method-audit configuration v1</div>
+                    </div>
+                    <span class="badge badge-live">Published</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="notes/week05.html" target="_blank" rel="noopener">Lecture notes: hypothesis generation &amp; research proposal design (S&amp;A + Co-Scientist + overview wrap-up with human approval)</a></div>
+                                    <div class="material-meta">Web slides · outline of 3 class sessions · flip-page projection in class, scrollable review afterwards</div>
+                                </div>
+                                <a class="material-link" href="notes/week05.html" target="_blank" rel="noopener">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week05/proposal-gen-lab.en.md" download>Lab guide: research proposal generation (research goals + hypothesis generation + research design)</a></div>
+                                    <div class="material-meta">MD download · 44.9 KB · observe and use the proposal-gen multi-agent (1 main + 8 sub): read the design architecture → install and run → use it for your personal project proposal</div>
+                                </div>
+                                <a class="material-link" href="../materials/week05/proposal-gen-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week05/proposal-gen-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week05/proposal-gen.zip" download>proposal-gen multi-agent reference implementation (instructor version, 9 files)</a></div>
+                                    <div class="material-meta">ZIP download · 25 KB · copy into <code>.opencode/agents/proposal-gen/</code> and use (orchestrator + prober / generator / reflection / ranker / evolution / meta-review / overview / audit-scribe)</div>
+                                </div>
+                                <a class="material-link" href="../materials/week05/proposal-gen.zip" download>Download</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.nature.com/articles/s41586-026-10644-y" target="_blank" rel="noopener">Gottweis, J. et al. (2026). "Accelerating scientific discovery with Co-Scientist." <i>Nature</i>, 655(8122), 487-496</a></div>
+                                    <div class="material-meta">Nature · required · the generate → adversarial critique → human selection loop, reference for the W5 "generate → audit → adjudicate → finalize" loop</div>
+                                </div>
+                                <a class="material-link" href="https://www.nature.com/articles/s41586-026-10644-y" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.academia.edu/117206132/Ways_of_constructing_research_questions_gap_spotting_or_problematization" target="_blank" rel="noopener">Sandberg, J. &amp; Alvesson, M. (2011). "Ways of constructing research questions: gap-spotting or problematization?" <i>Organization</i>, 18(1), 23-44</a></div>
+                                    <div class="material-meta">Required · topic-selection methodology: gap-spotting vs. problematization, two paths to constructing research questions</div>
+                                </div>
+                                <a class="material-link" href="https://www.academia.edu/117206132/Ways_of_constructing_research_questions_gap_spotting_or_problematization" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://gwern.net/doc/psychology/novelty/1971-davis.pdf" target="_blank" rel="noopener">Davis, M.S. (1971). "That's Interesting!: Towards a Phenomenology of Sociology and a Sociology of Phenomenology." <i>Philosophy of the Social Sciences</i>, 1(4), 309-344</a></div>
+                                    <div class="material-meta">Optional · what makes a research question "interesting" — full text in the course Zotero library</div>
+                                </div>
+                                <a class="material-link" href="https://gwern.net/doc/psychology/novelty/1971-davis.pdf" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Luo Jiade et al. (2026), Ch. 5: the paradigm of theoretical exploration (in Chinese)</a></div>
+                                    <div class="material-meta">Required · research-design cases of the iterative triangular dialogue</div>
+                                </div>
+                                <a class="material-link" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Book page</a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Phase 3 · Implementation (W6-8) ============ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+                <div class="section-title">Implementation · datasets · empirics · simulation · agent design</div>
+                <span class="phase-weeks">W6 – W8</span>
+            </div>
+
+            <div class="week-card" id="w6">
+                <div class="week-head">
+                    <span class="week-num">W6</span>
+                    <div class="week-info">
+                        <div class="week-title">Datasets (three paths) + empirics (StatsPAI)</div>
+                        <div class="week-deliverable">This week's deliverables: dataset (with data-source path-selection rationale) + empirical results (StatsPAI code and publication-quality tables) + data Skill</div>
+                    </div>
+                    <span class="badge badge-live">Published</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="notes/week06.html" target="_blank" rel="noopener">Lecture notes: the three data paths &amp; the empirical workflow (dictator game: humans vs. silicon controls / StatsPAI MCP and anchor validation)</a></div>
+                                    <div class="material-meta">Web slides · outline of 3 class sessions · flip-page projection in class, scrollable review afterwards</div>
+                                </div>
+                                <a class="material-link" href="notes/week06.html" target="_blank" rel="noopener">View</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week06/statspai-lab.en.md" download>StatsPAI empirical workflow (agent-native econometrics)</a></div>
+                                    <div class="material-meta">MD download · 30.8 KB · Session 3 companion · install StatsPAI → register the MCP server in opencode (with troubleshooting checklist) → Card 1995 anchor validation (educ 0.1323) → audit trail → switch to your own data</div>
+                                </div>
+                                <a class="material-link" href="../materials/week06/statspai-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week06/statspai-lab.md">中文</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://doi.org/10.21105/joss.10604" target="_blank" rel="noopener">Wang, B. &amp; Rozelle, S. (2026). "StatsPAI: A Unified, Agent-Native Python Toolkit for Causal Inference and Applied Econometrics." <i>Journal of Open Source Software</i>, 11(125), 10604</a></div>
+                                    <div class="material-meta">Required · Session 3 companion · readable via Zotero — the design of StatsPAI's unified API, structured result objects, and audit trail; the proper way to cite software is paper citation + version number</div>
+                                </div>
+                                <a class="material-link" href="https://doi.org/10.21105/joss.10604" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.cambridge.org/core/journals/political-analysis/article/out-of-one-many-using-language-models-to-simulate-human-samples/035D7C8A55B237942FB6DBAD7CAA4E49" target="_blank" rel="noopener">Argyle, L.P. et al. (2023). "Out of One, Many: Using Language Models to Simulate Human Samples." <i>Political Analysis</i>, 31(3), 337-351</a></div>
+                                    <div class="material-meta">Required · the methodological precedent for human-like survey data (silicon sampling)</div>
+                                </div>
+                                <a class="material-link" href="https://www.cambridge.org/core/journals/political-analysis/article/out-of-one-many-using-language-models-to-simulate-human-samples/035D7C8A55B237942FB6DBAD7CAA4E49" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://arxiv.org/abs/2401.11839" target="_blank" rel="noopener">Xu, R. et al. (2024). "AI for social science and social science of AI: A Survey." arXiv:2401.11839</a></div>
+                                    <div class="material-meta">Optional · a panoramic two-way survey of AI × social science — AI for social science (AI as research tool) and social science of AI (studying AI as a social actor), including a survey of experimental simulation platforms</div>
+                                </div>
+                                <a class="material-link" href="https://arxiv.org/abs/2401.11839" target="_blank" rel="noopener">Source</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="week-card" id="w7">
+                <div class="week-head">
+                    <span class="week-num">W7</span>
+                    <div class="week-info">
+                        <div class="week-title">Simulation (DeepSeek Harness + Mesa + LLM agents)</div>
+                        <div class="week-deliverable">This week's deliverables: implementation results (Mesa baseline model + Mesa-LLM simulation results + LLM call logs + verification report + analysis Skill + dsh usage records)</div>
+                    </div>
+                    <span class="badge badge-progress">Coming soon</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item is-pending">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name">Lecture notes: simulation methods &amp; LLM agents</div>
+                                    <div class="material-meta">Web slides · coming soon</div>
+                                </div>
+                                <span class="material-status">Coming soon</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item is-pending">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name">Lab guide: Mesa baseline-model development (dsh as the AI-assisted programming tool) → Mesa-LLM integration → rule-driven vs. LLM-driven comparison</div>
+                                    <div class="material-meta">PDF · with Trajectory logging and LLM call-log specifications</div>
+                                </div>
+                                <span class="material-status">Coming soon</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.science.org/doi/10.1126/science.aaz8172" target="_blank" rel="noopener">Lazer, D. et al. (2020). "Computational social science: Obstacles and opportunities." <i>Science</i>, 369(6507), 1060-1062</a></div>
+                                    <div class="material-meta">Required · a decade-on reflection on the paradigm: data quality, ethics, reproducibility</div>
+                                </div>
+                                <a class="material-link" href="https://www.science.org/doi/10.1126/science.aaz8172" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://jasss.surrey.ac.uk/11/4/12.html" target="_blank" rel="noopener">Epstein, J.M. (2008). "Why Model?" <i>JASSS</i>, 11(4)</a></div>
+                                    <div class="material-meta">Optional · the epistemic value of simulation</div>
+                                </div>
+                                <a class="material-link" href="https://jasss.surrey.ac.uk/11/4/12.html" target="_blank" rel="noopener">Source</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="week-card" id="w8">
+                <div class="week-head">
+                    <span class="week-num">W8</span>
+                    <div class="week-info">
+                        <div class="week-title">LLM agent design — with LangGraph</div>
+                        <div class="week-deliverable">This week's deliverables: research-agent design + run logs (LangGraph graph definition + interrupt-breakpoint design notes) + phase reflection journal (responding to the ReAct reading) + personal research toolkit portfolio (Milestone 2, 15%)</div>
+                    </div>
+                    <span class="badge badge-progress">Coming soon</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item is-pending">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name">Lecture notes: LangGraph research-agent design</div>
+                                    <div class="material-meta">Web slides · coming soon</div>
+                                </div>
+                                <span class="material-status">Coming soon</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item is-pending">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name">Lab guide: LangGraph agent design — ReAct in depth, a minimal ReAct graph, multi-agent discussion loops, and human-in-the-loop breakpoints</div>
+                                    <div class="material-meta">Notebook · week08/lecture7_agent.ipynb · breakpoints placed exactly where "humans judge"</div>
+                                </div>
+                                <span class="material-status">Coming soon</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Yao, S. et al. (2022). "ReAct: Synergizing Reasoning and Acting in Language Models." arXiv:2210.03629</a></div>
+                                    <div class="material-meta">arXiv · required · why reasoning–acting alternation became the agent execution paradigm; identify one spot in your own research pipeline where "it should stop for human judgment"</div>
+                                </div>
+                                <a class="material-link" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph official docs (StateGraph / persistence / interrupt)</a></div>
+                                    <div class="material-meta">Tool docs · explicit shared state, controllable flow, persistence, and human breakpoints</div>
+                                </div>
+                                <a class="material-link" href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">Docs</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Phase 4 · Writing & Integration (W9) ============ -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+                <div class="section-title">Writing &amp; Integration · paper writing + final showcase</div>
+                <span class="phase-weeks">W9</span>
+            </div>
+
+            <div class="week-card" id="w9">
+                <div class="week-head">
+                    <span class="week-num">W9</span>
+                    <div class="week-info">
+                        <div class="week-title">Paper writing — draft · review · revise · showcase (final)</div>
+                        <div class="week-deliverable">This week's deliverables: paper draft + final version (LaTeX+PDF, AI edits visible) + citation verification report + reproduction-package completeness checklist + AI use statement + paper-review skill + mock-review comments with revision comparison + toolkit repository + reflection report (final, 50%)</div>
+                    </div>
+                    <span class="badge badge-progress">Coming soon</span>
+                </div>
+                <div class="week-body">
+                    <div class="material-group">
+                        <div class="material-group-title">Lecture notes</div>
+                        <div class="material-list">
+                            <div class="material-item is-pending">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name">Lecture notes: the full paper-writing pipeline</div>
+                                    <div class="material-meta">Web slides · coming soon</div>
+                                </div>
+                                <span class="material-status">Coming soon</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Lab documents</div>
+                        <div class="material-list">
+                            <div class="material-item is-pending">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name">Lab guide: writer–auditor dual-agent drafting (mutually exclusive Generator and Auditor permissions) + paper-review skill packaging and five-dimension mock review</div>
+                                    <div class="material-meta">PDF · generation separated from verification · citation checks traceable to Zotero/DOI · with an AI-use-statement verification checklist</div>
+                                </div>
+                                <span class="material-status">Coming soon</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="material-group">
+                        <div class="material-group-title">Reading materials</div>
+                        <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Luo Jiade et al. (2026), Ch. 6: the paradigm of theory verification (in Chinese)</a></div>
+                                    <div class="material-meta">Required · methodology of confirmatory research, echoing the empirical wrap-up and paper writing</div>
+                                </div>
+                                <a class="material-link" href="https://www.tup.com.cn/bookscenter/book_11246901.html" target="_blank" rel="noopener">Book page</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://press.uchicago.edu/ucp/books/book/chicago/C/bo23520378.html" target="_blank" rel="noopener">Booth, W.C., Colomb, G.G. &amp; Williams, J.M. (2008). <i>The Craft of Research</i>. University of Chicago Press</a></div>
+                                    <div class="material-meta">Optional · academic writing methodology</div>
+                                </div>
+                                <a class="material-link" href="https://press.uchicago.edu/ucp/books/book/chicago/C/bo23520378.html" target="_blank" rel="noopener">Publisher page</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://doi.org/10.1177/014107810609900416" target="_blank" rel="noopener">Smith, R. (2006). "Peer review: a flawed process at the heart of science and the public sphere." <i>Journal of the Royal Society of Medicine</i>, 99(4), 178-182</a></div>
+                                    <div class="material-meta">Required · the nature of peer review</div>
+                                </div>
+                                <a class="material-link" href="https://doi.org/10.1177/014107810609900416" target="_blank" rel="noopener">Source</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://doi.org/10.1371/journal.pcbi.1003285" target="_blank" rel="noopener">Sandve, G.K. et al. (2013). "Ten Simple Rules for Reproducible Computational Research." <i>PLOS Computational Biology</i>, 9(10), e1003285</a></div>
+                                    <div class="material-meta">Required · reproducibility</div>
+                                </div>
+                                <a class="material-link" href="https://doi.org/10.1371/journal.pcbi.1003285" target="_blank" rel="noopener">Source</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models · Fall 2026
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-11-24</span>
+    </footer>
+
+    <script>
+    // Week-card collapse: collapsed by default; click the header to expand/collapse;
+    // weekly.html#wX anchor links auto-expand the matching week.
+    (function () {
+        var cards = document.querySelectorAll('.week-card');
+        cards.forEach(function (card) {
+            var head = card.querySelector('.week-head');
+            if (!head) return;
+            var tgl = document.createElement('span');
+            tgl.className = 'week-toggle';
+            tgl.setAttribute('aria-hidden', 'true');
+            tgl.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
+            head.appendChild(tgl);
+            head.addEventListener('click', function () {
+                card.classList.toggle('is-open');
+            });
+        });
+        function openFromHash() {
+            if (!location.hash) return;
+            var el = document.querySelector(location.hash);
+            if (el && el.classList.contains('week-card')) el.classList.add('is-open');
+        }
+        openFromHash();
+        window.addEventListener('hashchange', openFromHash);
+    })();
+    </script>
+</body>
+</html>

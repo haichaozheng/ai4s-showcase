@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W4 Lecture Notes — Spot the Gap → Refine the Question → Generate Hypothesis Candidates</title>
+    <meta name="description" content="Week 4 lecture notes: the gap-analysis multi-agent (M&K six types / Sandberg &amp; Alvesson problematization / Co-Scientist hypothesis generation), the review-gen skill upgraded to an agents version, and the gap-hypothesis dual-chain design with human adjudication. Supports slide-mode projection and post-class scroll reading.">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../style.css?v=6">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs · Fall 2026</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">Overview</a></li>
+                <li><a href="../timeline.html">Journey</a></li>
+                <li><a href="../weekly.html" class="active">Materials</a></li>
+                <li><a href="../projects.html">Projects</a></li>
+                <li><a href="../resources.html">Resources</a></li>
+                <li><a href="../papers.html">Papers</a></li>
+                <li><a href="../news.html">News</a></li>
+                <li class="nav-lang"><a href="../../notes/week04.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W4</span>
+            <h1 class="notes-title">Lecture Notes · Spot the Gap → Refine the Question → Generate Hypothesis Candidates — Gap Analysis and Hypothesis Candidate Generation</h1>
+        </div>
+        <p class="notes-subtitle">Week 4 class outline (3 sessions) · Session 1: W3 outcome check and sharing · Session 2: review-gen skill → agents version (mechanics scaffold) · Session 3: gap methodology, the gap-hypothesis dual-chain design, and human adjudication. Click "Slide mode" to project page by page like a PPT (keyboard ← → to navigate, F for fullscreen); the default scroll mode is best for post-class review.</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ Slide mode</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ Fullscreen</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ Prev</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 15</span>
+                <button class="notes-btn" id="next-btn" type="button">Next ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 1 · OPENING</div>
+            <h2>Opening: Phase 2 Design — From Literature Review to Topic Selection</h2>
+            <ul>
+                <li><strong>This week's positioning</strong>: Week 1 of Phase 2 Design — spot the gap → refine the question → generate hypothesis candidates, delivering a <strong>research question statement + Gap evidence table + hypothesis candidate list</strong> (counted toward Milestone 1, 25%)</li>
+                <li><strong>Core stance</strong>: AI assists in spotting gaps, but <strong>research value is judged by humans</strong> — this line colors every session this week</li>
+                <li><strong>Core upgrade</strong>: elevating "gap spotting" from a single LLM conversation to a <strong>pipeline with evidence anchors, verifiable and auditable</strong> — a <strong>gap-hypothesis multi-agent</strong> orchestrated by 1 main agent with 7 collaborating sub-agents (based on the opencode agents primary/subagent pattern)</li>
+                <li><strong>Throughline</strong>: W3's "human gate" becomes W4's "human adjudication" — the human-in-the-loop throughline carries from review writing to topic-selection judgment</li>
+                <li><strong>Connection to W3</strong>: your W3 review <strong>is the corpus for this week's gap analysis</strong> — review quality directly determines gap-analysis quality</li>
+            </ul>
+            <div class="callout"><strong>Learning objectives</strong>: master the gap-analysis methodology (M&K six types + problematization) → translate the W3 review-gen skill into an opencode agents configuration (the three mechanics: orchestration / permissions / gates) → build and run the gap-hypothesis multi-agent from scratch (1 main + 7 sub-agents, two chains and three gates) → generate hypothesis candidates with a Co-Scientist-style process and perform human adjudication and bias self-checks.</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 1 · Outcome Sharing (20 min)</div>
+            <h2>W3 Outcome Check: Randomly Pick 2-3 Students to Present</h2>
+            <ul>
+                <li><strong>Four checkpoints</strong>: ① skill directory structure (stage division under <code>.opencode/skills/</code>) ② <strong>where the gates are and why</strong> (explain trade-offs against the LiRA divergence) ③ an excerpt of <code>decisions.md</code> audit trail ④ the review output itself</li>
+                <li><strong>What to look for</strong>: not whether the review is well written, but the <strong>judgment behind the workflow design</strong> — gate positions reveal your understanding of "which judgments cannot be delegated"</li>
+                <li><strong>Sharing is review</strong>: students not picked should self-check against the same criteria — do your gates have reasons? Can your audit trail support a retrospective?</li>
+                <li>💡 <strong>Classroom interaction</strong>: leave 1-2 minutes for questions after each presentation, focused on "why designed this way" rather than "how well it was done"</li>
+            </ul>
+            <div class="callout"><strong>Fallback plan</strong>: when student review quality is uneven, use <code>weeks/week03/silicon-samples/review/90-final.md</code> as the demo corpus for Session 2.</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 1 · Reference Implementation Release (15 min)</div>
+            <h2>Instructor Commentary + Reference Implementation Release: The Gap Is the Learning Material</h2>
+            <ul>
+                <li><strong>Instructor releases their own review-gen agents-version reference implementation</strong> (7 files under <code>.opencode/agents/review-gen/</code>: orchestrator (primary) + researcher / outline-drafter / writer / editor / reviewer / audit-scribe (subagents))</li>
+                <li><strong>Folder name = system name</strong>: the ID prefix <code>review-gen/</code> is the system attribution — this naming convention is reused when building gap-hypothesis this week</li>
+                <li><strong>Learning stance</strong>: have your own design first, then look at the answer — <strong>the gap is the learning material</strong>; copying without building only shows you "how to write the config"; building first then comparing shows you "judgments I hadn't thought of"</li>
+                <li><strong>Commentary focus</strong>: common gaps — gates lacking stated reasons, audit trails that don't form a narrative, permission boundaries not written into the configuration</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 1 · Bridge and Throughline Introduction (10 min)</div>
+            <h2>This Week's Corpus and Upgrade Preview</h2>
+            <ul>
+                <li><strong>Gates → adjudication</strong>: W3's "human gates" (G-inclusion / G-outline / G-final review) evolve this week into "human adjudication" — a conceptual upgrade, same throughline: non-delegable research judgments always stay with humans</li>
+                <li><strong>This review is the corpus for this week's gap analysis</strong> — students who haven't finished their review <strong>must complete it after class</strong>, or the post-class lab has no input</li>
+                <li><strong>Preview of this week's upgrade</strong>: from "gap spotting" (one LLM conversation) to a multi-agent pipeline — in two steps: Session 2 practices the <strong>mechanics</strong> (orchestration / permissions / gates) with the familiar review workflow; Session 3 delivers a <strong>design blueprint</strong> (gap-hypothesis) per the gap methodology, to be built from scratch after class</li>
+            </ul>
+            <div class="callout"><strong>Three primary references</strong> (the methodological skeleton of gap-hypothesis; all full texts are in the course Zotero library): Müller-Bloch &amp; Kranz 2015 (taxonomy of the identification chain and localization strategies) · Sandberg &amp; Alvesson 2011 (two depths of refinement) · Co-Scientist 2026 (engine of the generation chain).</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 2 · Why Agents-ize (8 min)</div>
+            <h2>Three Limitations of a Single Session</h2>
+            <ul>
+                <li><strong>Limitation 1: the context keeps growing</strong> — all six steps crammed into one session; long-task context dilution and roles easily "bleed into each other"</li>
+                <li><strong>Limitation 2: multiple roles squeezed into one prompt</strong> — persona switching relies on self-discipline; boundaries have no machine-enforced guarantee</li>
+                <li><strong>Limitation 3: no division-of-labor audit trail</strong> — <code>decisions.md</code> is kept manually by you, and multi-role outputs get mixed together with no way to audit</li>
+                <li><strong>Reference frame</strong>: LiRA itself is a multi-agent architecture — the reference architecture you compared against in W3 is natively in agents form</li>
+                <li><strong>Strategy for this session</strong>: practice the <strong>mechanics</strong> (orchestration / permissions / gates) with the familiar review workflow; gap analysis is a separate system, built from scratch after class per the Session 3 design blueprint</li>
+            </ul>
+            <div class="callout"><strong>skill vs agents in one sentence</strong>: the task needs multi-turn interaction with you (ask while doing, adjust direction on the fly) → skill; the task's roles and process can be pre-split and are too large for a single session to hold → agents. The two are not replacements but an upgrade in division of labor — gates still need humans; mechanical division of labor goes to agents.</div>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 2 · Mapping and Configuration (10 min)</div>
+            <h2>W3 Skill → Agents Version: Role Mapping and Permission Discipline</h2>
+            <table>
+                <thead><tr><th>W3 skill (student = orchestrator)</th><th>agents version (ID)</th><th>Permission discipline</th></tr></thead>
+                <tbody>
+                    <tr><td>Student manually advances the six steps</td><td><code>review-gen/orchestrator</code> (primary)</td><td><strong>Orchestrates only, never generates content</strong></td></tr>
+                    <tr><td>Retrieval/extraction (Researcher)</td><td><code>review-gen/researcher</code></td><td>May call Zotero MCP, read-only</td></tr>
+                    <tr><td>Outline drafting before the G-outline gate</td><td><code>review-gen/outline-drafter</code></td><td>Read-only</td></tr>
+                    <tr><td>Section-by-section generation</td><td><code>review-gen/writer</code></td><td><strong>edit scope locked to the <code>review/</code> draft directory</strong></td></tr>
+                    <tr><td>Polish without changing facts</td><td><code>review-gen/editor</code></td><td>Writes only the draft directory, discipline written into the prompt</td></tr>
+                    <tr><td>Reviewer scores on four criteria</td><td><code>review-gen/reviewer</code></td><td><strong>Read-only, deny edit — a reviewer cannot revise the manuscript</strong></td></tr>
+                    <tr><td>decisions.md manual audit trail</td><td><code>review-gen/audit-scribe</code></td><td><strong>The only role allowed to write <code>memory/</code></strong></td></tr>
+                    <tr><td><strong>G-inclusion / G-outline / G-final review</strong></td><td><strong>Gates retained</strong></td><td>Research-judgment items always stop; detail-verification items are fully checked up front by the Reviewer, with anomalies escalated to human adjudication</td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>The soul of this session</strong>: agents-ization ≠ full automation — <strong>AI does the mechanical work + AI checks each other's details (Reviewer checks up front, only anomalies escalate to humans), humans keep only adjudication rights</strong>, and not a single human-in-the-loop gate is dropped.</div>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 2 · Student Follow-Along (15 min)</div>
+            <h2>Convert Your Own W3 Skill to the Agents Version</h2>
+            <ul>
+                <li><strong>Follow along with Steps 2-4 of <a href="../../materials/week04/agents-lab.md" download>agents-lab.md</a></strong>: the prompt content is ready-made (already written in W3, copied straight from the phase files) — just add frontmatter + permissions</li>
+                <li><strong>3 carefully written</strong>: orchestrator / reviewer / audit-scribe — the samples with the most teaching value in permissions and role boundaries, <strong>finish one, discuss one</strong></li>
+                <li><strong>Rest as fast fill-in</strong>: in class just get them to "runnable"; polish prompt quality after class</li>
+                <li><strong>Warm-up first</strong>: before starting, run the toy agent end to end (<code>echo.md</code>, the theoretical-perspective machine, 5 minutes) — to get the feel of "a file is an agent, a path is an ID"</li>
+                <li><strong>Acceptance criteria</strong>: the agent list has all 7 roles and permission boundaries are correct (e.g., reviewer has no edit permission)</li>
+                <li>💡 <strong>Classroom interaction</strong>: walk around and ask — "why does the reviewer have no edit permission?" "why is audit-scribe the only role that writes memory?"</li>
+            </ul>
+            <div class="callout"><strong>Student operations doc</strong>: <a href="../../materials/week04/agents-lab.md" download>materials/week04/agents-lab.md (MD download)</a> — includes the skill vs agents trade-off table and the mechanics quick reference (primary/subagent, frontmatter, permissions, report return).</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 2 · Demo Run (12 min)</div>
+            <h2>Full End-to-End Run + Verifying the Authenticity of AI-Cited References</h2>
+            <ul>
+                <li><strong>Demo corpus</strong>: run one full end-to-end round of the agents version on a W3 review (fallback: instructor's pre-run archived output)</li>
+                <li><strong>Two things to watch</strong>: ① the live moment a gate <strong>stops mid-run to wait for the user's decision</strong> ② the shape of sub-agents <strong>running in the background → returning reports</strong> (not a live broadcast; waiting for the report is normal)</li>
+                <li><strong>Bait-prompt segment</strong>: demonstrate live how AI fabricates references — titles well-formed, authors plausible, looks real</li>
+                <li><strong>Verification method</strong>: check one by one with websearch / Zotero — this is the point you must re-check during post-class human adjudication</li>
+                <li><strong>Why it matters</strong>: fabricated references are the biggest pitfall of gap analysis — if an "AI-discovered gap" is anchored to fabricated literature, the whole topic selection collapses; this is also <strong>the reason the Gap Verifier role exists</strong> in the gap-hypothesis system</li>
+            </ul>
+            <div class="callout"><strong>Student operations doc</strong>: <a href="../../materials/week04/agents-lab.md" download>materials/week04/agents-lab.md (MD download)</a>, from Step 5 on — polish prompts, test runs, and compare against the instructor's reference implementation to find gaps after class.</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 3 · Gap Six Types (15 min)</div>
+            <h2>A Gap Is Not "I Feel Nobody Has Done This" — the M&K Six Types</h2>
+            <ul>
+                <li><strong>Source of the taxonomy</strong>: Müller-Bloch &amp; Kranz (2015) — six research gaps synthesized from analyzing 40 qualitative reviews (Miles 2017's seven types is a downstream extension; its Empirical gap is the same as the evaluation vacuum)</li>
+            </ul>
+            <table>
+                <thead><tr><th>Type</th><th>Defining characteristics</th><th>Social-science example</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Contradictory evidence</strong></td><td>Multiple credible empirical studies examine <strong>the same question</strong>, reach opposite conclusions, and no one explains the source of the divergence</td><td>4 papers claim remote work boosts individual productivity, 3 claim it lowers team innovation — what moderators drive the split?</td></tr>
+                    <tr><td><strong>Theory-application vacuum</strong></td><td>The theory exists but has never been tested in a new context/phenomenon where it "should apply"</td><td>Institutional theory predicts "formal institutions substitute for informal ones," never tested in digital-platform governance contexts</td></tr>
+                    <tr><td><strong>Evaluation vacuum</strong></td><td>A proposition has been repeatedly discussed but never empirically tested — truth left suspended</td><td>"Platform governance decentralization improves governance efficiency" is repeatedly discussed, with no empirical test</td></tr>
+                    <tr><td><strong>Method conflict</strong></td><td>Question exists, methods fall short — conclusions unreliable or unattainable</td><td>"The impact of the digital economy on employment": many OLS regressions fail to resolve endogeneity → re-examination with causal inference</td></tr>
+                    <tr><td><strong>Knowledge vacuum</strong></td><td>The phenomenon is too new; empirical knowledge does not yet exist</td><td>Generative AI entered classrooms in 2023; empirical data on students' assessment-integrity issues is near zero</td></tr>
+                    <tr><td><strong>Action-knowledge conflict</strong></td><td>Practice leads, theory lags — practical approaches diverge from research knowledge</td><td>Firms widely use LLMs for user research (silicon samples) while methodological research is nearly blank</td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>Teaching tip</strong>: for each type, deliver "defining characteristics → example → why it's an opportunity" — do not read definitions verbatim.</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 3 · Teaching Tips for the Six Types</div>
+            <h2>Strengths Vary: Contradictory Evidence Is Strongest, Knowledge Vacuum Is High-Risk</h2>
+            <ul>
+                <li><strong>Contradictory evidence is the strongest form</strong> — the divergence is anchored in multiple papers, more defensible than "nobody has done it" (matches the m2-1 strategy of "<strong>finding contradictions rather than blanks</strong>")</li>
+                <li><strong>Method conflict is the most common and most operational for social-science PhD students</strong> — endogeneity, mixed methods, panel data: all within your reach</li>
+                <li><strong>Knowledge vacuum is the high-risk type</strong> — one step from a "pseudo-gap": <strong>a vacuum presupposes the phenomenon is genuinely new and important, not that you failed to find it</strong> (use this to introduce the reason the Gap Verifier role exists)</li>
+                <li><strong>Composite gaps get primary/secondary types</strong>: e.g., "causal evaluation of platform-labor policies" = method conflict (primary) + contradictory evidence (secondary)</li>
+                <li><strong>Caliber 1</strong>: data/context dimensions belong to the <strong>feasibility judgment</strong> (Gap Scout's data-dimension scouting), not the taxonomy — "testing theory across contexts" is a theory-application vacuum in M&K, so nothing is lost</li>
+                <li><strong>Caliber 2</strong>: for type labeling, use the <strong>map of research types in Luo Jiade et al. (2026), Chapter 4, "Computational-Social-Science-Driven Research Methods" (in Chinese)</strong> as the coordinate system — beyond classification, also positioning: which cell of the map does this gap fall into, and what kind of research is filling it</li>
+            </ul>
+            <div class="callout"><strong>Required post-class reading</strong>: Luo Jiade et al. (2026), Chapter 4, "Computational-Social-Science-Driven Research Methods" (in Chinese) (map of research types) — the reflection journal must respond to it.</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 3 · Problematization (12 min)</div>
+            <h2>From "Filling Blanks" to "Shifting Perspectives": gap-spotting vs problematization</h2>
+            <ul>
+                <li><strong>The two depths in Sandberg &amp; Alvesson (2011)</strong>: <strong>gap-spotting</strong> (finding gaps: confusion / neglect / application spotting) vs <strong>problematization</strong> (questioning the implicit assumptions of existing research — from "filling blanks" to "shifting perspectives")</li>
+                <li><strong>Social-science example</strong>: institutional theory moving from "institutions constrain behavior" to "institutions are constructed" — questioning the foundational assumptions of an entire field</li>
+                <li><strong>Why PhD dissertations need problematization</strong>: gap-spotting fills gaps, and its contribution ceiling is "one more paper"; problematization overturns foundations, which is the only path to an "interesting" theoretical contribution</li>
+                <li><strong>The two are not mutually exclusive</strong> (explicit in the original): gap identification <strong>grounds</strong> problematization (know first where the assumptions are and whether anyone has challenged them), and problematization <strong>upgrades</strong> gap identification (from "filling gaps" to "overturning foundations")</li>
+                <li><strong>Implementation</strong>: Gap Prober's <strong>two-depth refinement modes</strong> — conditionalized probing (within the gap-spotting frame) / assumption-questioning probing (problematization) — are where this session's thinking lands in the Step 10 architecture</li>
+            </ul>
+            <div class="callout"><strong>The upstream criterion for "interesting"</strong>: Davis (1971) "That's Interesting!" — only papers that challenge the audience's existing assumptions are interesting; good questions challenge rather than confirm existing assumptions.</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 3 · Design Blueprint (15 min)</div>
+            <h2>The gap-hypothesis Multi-Agent: One System, Two Chains</h2>
+            <div class="flow">Identification chain (literature-grounded, verifiable, outputs question sentences — answers "what is worth studying")
+  gap-extractor → gap-verifier → gap-scout → gap-prober
+ ───【Inter-chain gate · must stop】user picks 1-3 questions from the grouped question list ───
+Generation chain (beyond the literature, theoretical conjecture, outputs declarative sentences — answers "what the answer might be")
+  hypothesis-generator → hypothesis-reviewer
+
+orchestrator (primary, orchestrates both chains and three gates)  ·  audit-scribe (full-process audit trail of both chains)</div>
+            <ul>
+                <li><strong>A standalone new system</strong> — not a retrofit of the review agents: the workflow is dictated by the gap methodology, and <strong>every role has a methodological reason for existing</strong></li>
+                <li><strong>The dividing line is the interface discipline</strong>: Gap Prober outputs <strong>question sentences</strong>, Hypothesis Generator outputs <strong>declarative sentences</strong> — guarding against the most common drift: the AI can't help "giving answers" during the "finding questions" stage</li>
+                <li><strong>Quantity funnel</strong>: extract 5-15 gaps → verification and scouting cull batches → 1-3 questions per gap → pick 1-3 questions → 3-5 hypotheses per question → review and rank → human screening keeps 1-2 per question</li>
+                <li><strong>The shape of the funnel</strong>: the first half narrows (15 candidates cut down to a few questions), the second half fans out (one question spawns 3-5 hypotheses, then back to 1-2) — both pinch points are exactly human gates: <strong>what humans manage is precisely "how wide the fan-out and how strict the pinch"</strong></li>
+            </ul>
+            <div class="callout"><strong>Role naming convention</strong>: the identification chain takes the <code>gap-</code> prefix (gap-extractor already carries it naturally), the generation chain takes the <code>hypothesis-</code> prefix — the ID <code>gap-hypothesis/gap-verifier</code> makes chain membership visible at a glance; orchestrator and audit-scribe span both chains and take no prefix.</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 3 · Role Table</div>
+            <h2>8 Files = 1 Main Orchestrator + 7 Specialized Sub-Agents + Audit Trail</h2>
+            <table>
+                <thead><tr><th>Role</th><th>Mode</th><th>Responsibilities</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Main agent</strong> (orchestrator)</td><td>primary</td><td>Orchestrates the two chains and three gates, passing required context (review corpus → gap evidence → selected questions → hypothesis list); <strong>orchestrates only, never generates content</strong></td></tr>
+                    <tr><td>Gap Extractor</td><td>subagent</td><td>Scans the review per M&K localization strategies (limitations / future-work signal words, "however/although" pivot sentences, conclusion-contradiction contrasts), extracts gap candidates, labels them with the six types (composite ones get primary/secondary) + anchors (paper, section, page)</td></tr>
+                    <tr><td>Gap Verifier</td><td>subagent</td><td>Three-level novelty verification: pseudo-gap / adjacent / candidate vacuum; the "adjacent" level lists nearest-neighbor work with item-by-item comparison</td></tr>
+                    <tr><td>Gap Scout</td><td>subagent</td><td>Four-dimension scouting on data, methods, time, and ethics; outputs MVR (minimum viable research) recommendations + a contribution-type pre-judgment (theoretical/empirical/methodological)</td></tr>
+                    <tr><td>Gap Prober</td><td>subagent</td><td>Two-depth refinement: conditionalized probing (gap-spotting) and assumption-questioning probing (problematization) — <strong>output must be question sentences; giving answers is forbidden</strong>; 1-3 questions per gap</td></tr>
+                    <tr><td>Hypothesis Generator</td><td>subagent</td><td>Generates 3-5 hypothesis candidates per question (Co-Scientist style): ① gap evidence anchor ② theoretical mechanism (deductive chain) ③ falsifiable prediction, plus adversarial critique; <strong>no retrieval rights</strong></td></tr>
+                    <tr><td>Hypothesis Reviewer</td><td>subagent</td><td>Independent review (guards against same-model self-bias): scores on three criteria (mechanism strength / falsifiability / novelty and literature grounding) + veto power (missing anchor / overreach / misattribution) + within-group ranking; <strong>holds retrieval rights (read-only)</strong></td></tr>
+                    <tr><td>Audit Scribe</td><td>subagent</td><td>Full-process audit trail of both chains (adjudications, verification logs, human corrections), <strong>the only role allowed to write the working directory</strong></td></tr>
+                </tbody>
+            </table>
+            <div class="callout"><strong>Three self-test questions</strong> (if you can't answer, revisit Steps 8-10): both the verifier and the reviewer verify — why two roles? — verifying gap authenticity lives in the identification chain, verifying hypothesis quality in the generation chain | Why does the generator lack retrieval rights while the reviewer has them? — the generator doesn't retrieve, the retriever doesn't generate (novelty is grounded in prior evidence) | Why must the prober output question sentences? — question sentences → gate → human picks → declarative sentences: the choice belongs to the human.</div>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · Session 3 · Literature Basis and Human Adjudication</div>
+            <h2>Every Design Element Has a Literature Source; Every Gate Is Human Judgment</h2>
+            <table>
+                <thead><tr><th>Design element</th><th>Literature basis</th><th>Original concept</th></tr></thead>
+                <tbody>
+                    <tr><td>Identification-chain workflow (extract → verify → scout → refine)</td><td>M&K 2015</td><td>modus operandi of gap identification — a systematic operating procedure, rigorous and replicable</td></tr>
+                    <tr><td>gap-extractor · six types + localization strategies</td><td>M&K 2015</td><td>six types + localization strategies</td></tr>
+                    <tr><td>gap-verifier · three-level verification</td><td>M&K 2015</td><td>High-risk warning for knowledge vacuums: a vacuum ≠ you failed to find it</td></tr>
+                    <tr><td>gap-prober · two-depth refinement + question-sentence discipline</td><td>S&A 2011</td><td>gap-spotting vs problematization (not mutually exclusive); how the question is constructed determines the theoretical potential</td></tr>
+                    <tr><td>generator's three-piece set + adversarial critique</td><td>Co-Scientist 2026</td><td>Generation: hypotheses come with mechanism deduction and testable predictions; generation is debate</td></tr>
+                    <tr><td>reviewer's independent review with three criteria + retrieval rights</td><td>Co-Scientist 2026</td><td>Reflection guards against same-model self-bias; novelty is grounded in prior evidence</td></tr>
+                    <tr><td>Quantity funnel + within-group ranking</td><td>Co-Scientist 2026</td><td>Batch generation of the hypothesis pool + competitive ranking (a lightweight stand-in for Elo tournaments)</td></tr>
+                    <tr><td>Three gates · question picking and hypothesis screening</td><td>Co-Scientist 2026</td><td>expert-in-the-loop is non-negotiable (the course reinforces it as "humans set the fan-out width")</td></tr>
+                    <tr><td>Gate ① criterion for the "interesting" judgment</td><td>Davis 1971 (upstream of S&A)</td><td>Only what challenges the audience's existing assumptions is interesting</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>Human adjudication = three gates</strong>: ① within the identification chain (Verifier's three levels + Scout's four-dimension anomaly escalation) ② the <strong>inter-chain gate</strong> (question picking: a research judgment between the two contribution forms of gap-spotting and problematization — which one to bet on, how wide the fan-out; classically non-delegable) ③ at the end of the generation chain (hypothesis screening: keep 1-2 per question)</li>
+                <li><strong>The "So What?" test</strong>: contribution type (theoretical/empirical/methodological) + Davis's "interesting" criterion; a social-science hypothesis must be derivable from theory, not fabricated by AI — <strong>AI produces candidates and critiques; the trade-offs are the researcher's judgment</strong></li>
+                <li><strong>Bias self-check</strong>: confirmation bias + verifying the authenticity of AI-cited references (personally verify 2-3 anchor papers)</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W4 · WRAP-UP</div>
+            <h2>Post-Class Assignments · Next-Week Preview</h2>
+            <ul>
+                <li>✅ <strong>Post-class exercise 1</strong>: use the mechanics learned in Session 2 plus the Session 3 design blueprint to <strong>build the gap-hypothesis multi-agent from scratch</strong> (1 main + 7 sub-agents; the 8-file skeleton template pack has been distributed) — write the system prompts yourself: <strong>writing a prompt is the process of thinking through "why this role exists and where its boundaries lie"</strong>; prioritize the three carefully written roles: orchestrator / prober / reviewer (the inter-chain gate, question-sentence discipline, and review + retrieval rights — the three boundaries with the most teaching value)</li>
+                <li>✅ <strong>Post-class exercise 2</strong>: run <strong>at least 1 full round of the pipeline</strong> on your own W3 review as corpus — perform human adjudication on the Verifier's and Scout's outputs and record your corrections; generate and human-screen the hypothesis candidate list</li>
+                <li>✅ <strong>Post-class exercise 3</strong>: produce a <strong>first draft of the research question statement</strong> (including the Gap evidence table and covariate structure, plus a bias self-check record — including a spot-check of AI-cited references' authenticity); topic-selection feasibility self-check (data availability, method fit, dissertation workload)</li>
+                <li>📌 <strong>Methodology reading</strong>: Luo Jiade et al. (2026), Chapter 4, "Computational-Social-Science-Driven Research Methods" (in Chinese) (map of research types) — the reflection journal must respond to it; all three primary references (M&K / S&A / Co-Scientist) are fully readable in the course Zotero library</li>
+                <li>🎯 <strong>Deliverables</strong>: research question statement + Gap evidence table (grading anchor, counted toward Milestone 1, 25%) + hypothesis candidate list + agent configurations (review-gen agents version + gap-hypothesis) + verification logs and human correction points</li>
+                <li><strong>Preview of W5</strong>: research design — this week's Gap evidence table, covariate structure, and hypothesis candidate list are the <strong>direct input to W5</strong></li>
+            </ul>
+            <div class="callout"><strong>Post-class operations docs</strong>: <a href="../../materials/week04/gap-analysis-lab.md" download>materials/week04/gap-analysis-lab.md (MD download)</a> (build-from-scratch guide) · <a href="../../materials/week04/agents-lab.md" download>materials/week04/agents-lab.md (MD download)</a> (mechanics scaffold).<br><strong>Methodological anchoring</strong>: demonstrate the gap-analysis methodology, problematization awareness, the value of the multi-agent pipeline, permission discipline, human adjudication records, Co-Scientist-style hypothesis generation, the "So What?" test, contribution types and the "interesting" criterion, and bias self-checks — these are the methodological competencies assessed in grading.</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week03.html">← W3 Lecture notes</a>
+            <a href="../weekly.html">Back to Weekly Materials</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models · Fall 2026
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-12-01</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 Scroll mode' : '📽️ Slide mode';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>

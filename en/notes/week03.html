@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W3 Lecture Notes — Literature Review: RAG Knowledge Base + AI Synthesis</title>
+    <meta name="description" content="Week 3 lecture notes: library organization with Zotero and direct MCP connection; review-writing conventions and a minimal RAG hands-on; designing a human-in-the-loop AI-assisted review-generation skill. Supports slide-mode projection for class and scroll reading after class.">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../style.css?v=6">
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs · Fall 2026</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">Overview</a></li>
+                <li><a href="../timeline.html">Journey</a></li>
+                <li><a href="../weekly.html" class="active">Materials</a></li>
+                <li><a href="../projects.html">Projects</a></li>
+                <li><a href="../resources.html">Resources</a></li>
+                <li><a href="../papers.html">Papers</a></li>
+                <li><a href="../news.html">News</a></li>
+                <li class="nav-lang"><a href="../../notes/week03.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W3</span>
+            <h1 class="notes-title">Lecture Notes · Literature Review — RAG Knowledge Base + AI Synthesis</h1>
+        </div>
+        <p class="notes-subtitle">Week 3 class outline (3 sessions) · Session 1: library organization and direct Zotero MCP connection · Session 2: review-writing conventions and a minimal RAG hands-on · Session 3: designing a human-in-the-loop AI-assisted review-generation skill. Click "Slide mode" to project slide by slide like a PPT (keyboard ← → to navigate, F for fullscreen); the default scroll mode is good for after-class review.</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ Slide mode</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ Fullscreen</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ Prev</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 13</span>
+                <button class="notes-btn" id="next-btn" type="button">Next ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 1 · OPENING</div>
+            <h2>Opening: From Retrieval to Review — the Bridge</h2>
+            <ul>
+                <li><strong>This week's positioning</strong>: Phase 1 Foundation, Week 3 — the literature review (counts toward Milestone 1). Library organization is the <strong>bridge from retrieval to review</strong></li>
+                <li><strong>Paradigm shift</strong>: Third-party intelligent retrieval tools are changing how we read literature — from "read it all and remember it" to "<strong>retrieve and use</strong>"</li>
+                <li><strong>Core stance</strong>: A review is <strong>structured synthesis</strong>, not a pile of excerpts; AI does the mechanical work, humans make the calls at the gates</li>
+                <li><strong>Connection to W2</strong>: The ≥20-paper pool retrieved last week gets imported into Zotero and cleaned this week, then drives review generation</li>
+            </ul>
+            <div class="callout"><strong>Learning goals</strong>: Manage your literature library in Zotero (import, dedup, tags, normalization, inclusion/exclusion screening) → follow along in class to run a minimal RAG (chunking → embedding → storing → retrieval) → use Zotero MCP for intelligent retrieval and Q&amp;A → design and implement a human-in-the-loop AI-assisted review-generation skill.</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 1 · Library Organization (12 min)</div>
+            <h2>Library Organization and Dedup: Building the Reference Pool</h2>
+            <ul>
+                <li><strong>The goal is not "managing literature"</strong> but building the <strong>reference pool</strong> for the downstream generation workflow</li>
+                <li><strong>AI-assisted dedup (read-only)</strong>: There is no dedicated dedup tool — have AI pull the whole library and group by title / DOI to output suspected duplicates</li>
+                <li><strong>Human merging</strong>: Go back to the Zotero Duplicate Items view, check <strong>which copy carries the PDF and annotations</strong>, then merge</li>
+                <li><strong>Batch tagging</strong>: Try one item first, then batch with <code>zotero_batch_update</code></li>
+            </ul>
+            <div class="callout"><strong>Student lab handout</strong>: <a href="../../materials/week03/zotero-lab.md" download>materials/week03/zotero-lab.md (MD download)</a>, Step 6 — before class you must complete Zotero MCP installation and OpenCode configuration (Steps 1–3) and grant write authorization (Section 6.1, choose Always Allow in the popup).</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 1 · Inclusion/Exclusion (8 min)</div>
+            <h2>Inclusion/Exclusion Criteria: Zotero Governs "What to Trust"</h2>
+            <ul>
+                <li>Use <code>zotero_advanced_search</code> with <code>dateAdded</code> to isolate the W2 import batch, then filter by <strong>time range and methodology type</strong></li>
+                <li><strong>Division of labor, made explicit</strong>: Zotero governs "<strong>what to trust</strong>" (the screening step humans hold); the AI workflow governs "<strong>how to write</strong>"</li>
+                <li>This continues the Inputs stage of W2's Levy &amp; Ellis "input–processing–output" framework: inclusion/exclusion criteria are <strong>set in advance</strong>, not discarded as you go</li>
+            </ul>
+            <div class="callout"><strong>Callback to W2</strong>: The inclusion/exclusion criteria set during W2's retrieval stage (peer-reviewed sources preferred, don't lock into a single database) become the boundaries of the reference pool inside this week's generation workflow.</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 1 · Direct MCP Connection (18 min)</div>
+            <h2>Direct MCP Connection: Find → Read → Annotate · Planting the Seed for Semantic Search</h2>
+            <ul>
+                <li>After verifying the connection (zotero shows connected in <code>/mcps</code>), run the full pipeline: <strong>keyword retrieval → read metadata and abstracts → full text and continued reading → highlight-annotation extraction</strong></li>
+                <li><strong>Three substring-matching rules</strong>: narrow with multiple words, metadata-only by default, auto-degrade on no hits</li>
+                <li>Mention third-party intelligent retrieval tools such as <a href="https://www.aminer.cn/" target="_blank" rel="noopener">AMiner</a> (scholar graphs, conversational retrieval) as a contrasting route — no live demo</li>
+                <li><strong>Last 2 minutes: a first taste of semantic retrieval</strong> (<code>zotero_semantic_search</code>) — planting the seed for Session 2's RAG</li>
+                <li>💡 <strong>Class interaction</strong>: Invite one student to cast their screen and operate their own literature library in natural language</li>
+            </ul>
+            <div class="callout"><strong>Student lab handout</strong>: <a href="../../materials/week03/zotero-lab.md" download>materials/week03/zotero-lab.md (MD download)</a>, Steps 4–5 — the full direct-MCP-connection pipeline.</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 2 · Review-Writing Conventions (10 min)</div>
+            <h2>Reviews Have a Logical Framework, Not Paper-by-Paper Lists</h2>
+            <ul>
+                <li><strong>Logical framework</strong>: Organize literature by <strong>theme / methodology / timeline</strong>, not as "Author A says X, Author B says Y" listing</li>
+                <li><strong>Good review vs bad review</strong>: Organized by concepts vs excerpting paper by paper — a bad review is "prose version of an annotated bibliography"</li>
+                <li><strong>Using Webster &amp; Watson (2002)'s "concept-centric matrix" to show how to organize by concept rather than by paper</strong>: rows = concepts, columns = papers — relations among concepts and research gaps at a glance</li>
+                <li>The methodological reading from W2's retrieval stage (Levy &amp; Ellis 2006, Webster &amp; Watson 2002) <strong>continues into the review-writing stage</strong> — and is the methodological prerequisite for the Session 3 outline gate</li>
+            </ul>
+            <div class="callout"><strong>Takeaway</strong>: The review's "organizing logic" is precisely the core judgment that the G-Outline gate in the Session 3 skill design leaves to human adjudication.</div>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 2 · RAG Principles (8 min)</div>
+            <h2>From "Read It All and Remember" to "Retrieve and Use"</h2>
+            <ul>
+                <li><strong>Explaining RAG</strong>: Retrieval → Augmentation → Generation — first find the relevant passages and stuff them into the prompt, then let the LLM answer based on those passages</li>
+                <li><strong>Connecting to the <code>zotero_semantic_search</code> experience at the end of Session 1</strong> — it is an automated wrapper around the RAG retrieval step</li>
+                <li><strong>LiRA (AAAI 2026) as a case in point</strong>: its Subsection Writer uses FAISS to retrieve literature per subsection, citing full titles as "<strong>semantic anchors</strong>" to suppress hallucination</li>
+                <li><strong>Why retrieval is the core bottleneck</strong>: If retrieval finds nothing, no matter how strong the LLM is, it cannot fabricate a reliable answer — the ceiling on generation quality is set by retrieval quality</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 2 · Minimal RAG Follow-Along (22 min)</div>
+            <h2>Running rag_demo.py: Write Retrieval by Hand</h2>
+            <ul>
+                <li>Follow <code>RAG-lab.md</code> Steps 3–5 so that <strong>everyone runs <code>rag_demo.py</code> end to end</strong> — embed and store → interactive semantic retrieval</li>
+                <li><strong>Default question</strong>: "What kinds of inequalities has digital technology intensified?" — appreciate that <strong>a hit works even without literal overlap</strong> (the words "digital divide" never appear in the question, yet semantic retrieval still finds them)</li>
+                <li>Switch to <strong>your own question</strong> and run repeated retrievals (Enter uses the default question, Enter again exits)</li>
+                <li><strong>Literal-match contrast</strong>: See the difference between semantic and keyword retrieval in the same session</li>
+                <li><strong>Dependencies were installed and models distributed before class — zero downloads in class</strong> — just run it and feel "retrieval is the core bottleneck"</li>
+                <li>💡 <strong>Class interaction</strong>: Pick 1–2 students to cast their screen and demo their own retrieval question and compare results</li>
+            </ul>
+            <div class="callout"><strong>Student lab handout</strong>: <a href="../../materials/week03/RAG-lab.md" download>materials/week03/RAG-lab.md (MD download)</a> — the advanced route (Streamlit retrieval test bench / swapping in a Chinese embedding model / connecting an LLM) is a bonus, pick any after class.</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 2 · Comparison and Summary (5 min)</div>
+            <h2>Three Retrieval Routes Compared</h2>
+            <ul>
+                <li><strong>Who retrieves, and what</strong> — all are "retrieval," but three implementation routes:</li>
+                <li><strong>① Direct MCP connection</strong> (Session 1): Zotero AI retrieves live from the original library — keyword + semantic</li>
+                <li><strong>② Hand-written RAG</strong> (the demo you just ran): Pre-embed, then retrieve semantically — every step built by your own hands</li>
+                <li><strong>③ LiRA's FAISS subsection-level retrieval</strong>: Retrieves per subsection at generation time; citations ≤25% of the reference pool</li>
+                <li><strong>Summary</strong>: The bridge from understanding RAG to AI-assisted review generation — Session 3 assembles these three routes into your own review-generation workflow</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 3 · Workflow Design (10 min)</div>
+            <h2>Decomposing the Review-Writing Process: A LiRA Contrast</h2>
+            <ul>
+                <li><strong>Decompose it yourself first</strong>: Break review writing into subtasks <strong>(retrieve → screen → extract → organize → generate → review)</strong>, specifying each step's inputs, outputs, and knowledge-base configuration</li>
+                <li>Label each subtask "<strong>AI can automate / human must adjudicate</strong>" — then contrast with LiRA's four-agent reference architecture</li>
+                <li><strong>LiRA (AAAI 2026)'s four agents</strong>: Outline Drafter → Subsection Writer → Editor (polish, never alter facts) → Reviewer (four-criteria quality check, at most 3 rounds)</li>
+                <li><strong>Key question</strong>: Which judgments does LiRA automate (the Reviewer loop runs automatically; citations are checked automatically)? <strong>Why does the classroom version take those adjudication rights back?</strong></li>
+            </ul>
+            <div class="callout"><strong>Decision criterion</strong>: Mechanical transformations (formatting, polishing, template-based extraction) can be automated; anything involving research judgment (which literature to trust, by what logic to organize, whether citations hold up, whether the final draft passes) must stay human.</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 3 · Intelligent Retrieval in Practice (15 min)</div>
+            <h2>Hands-On: Intelligent Retrieval Over Your Own Library</h2>
+            <ul>
+                <li><strong>Everyone uses their own library</strong>, retrieved via direct Zotero MCP connection (configured in Session 1): <strong>keyword retrieval is zero-barrier</strong>; those who installed <code>[semantic]</code> can use semantic retrieval</li>
+                <li><strong>Extract the key information a review needs</strong>: research question | theoretical framework | method | core findings | limitations</li>
+                <li>Feel the difference between the two retrieval modes: exact match vs finding by meaning — while <strong>validating your retrieval foundation</strong> for the skill (which search strings work, how good semantic retrieval is)</li>
+                <li>💡 <strong>Class interaction</strong>: Pick 2–3 students to cast their screen and demo the intelligent retrieval process; the whole class discusses strategies and results (3–4 minutes)</li>
+            </ul>
+            <div class="callout"><strong>Student lab handout</strong>: <a href="../../materials/week03/review-gen-lab.md" download>materials/week03/review-gen-lab.md (MD download)</a>, Step 2 — full steps under "Design reference."</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 3 · Skill Skeleton Build (15 min)</div>
+            <h2>The Human-in-the-Loop review-gen Skill: Skeleton and Dry Run</h2>
+            <ul>
+                <li>Turn the workflow design into a skill <strong>skeleton</strong> under <code>.opencode/skills/</code>: stage division, <strong>positions of the human gates</strong>, key rules and output-file conventions per stage (<code>review/</code> directory + audit trail in <code>memory/decisions.md</code>)</li>
+                <li><strong>At least 3 gates</strong>: <strong>G-Inclusion</strong> (review the reference-pool list) · <strong>G-Outline</strong> (adjudicate the candidate outline, usually the heaviest) · <strong>G-Final</strong> (accept this round or run another); recommended extra: <strong>G-Citation</strong> (spot-check 3 citations — an anti-hallucination training point)</li>
+                <li><strong>The retrieval layer is specified to call Zotero MCP</strong> (keyword + semantic retrieval); make explicit which retrieval mode each stage uses and what it retrieves</li>
+                <li><strong>In class: design + skeleton only; implementation is all done after class</strong>; in class, do one single-section dry run — with one prompt, walk through "retrieve → extract → write one section"; this live test becomes the prototype of your Subsection Writer prompt</li>
+                <li>💡 <strong>Class interaction</strong>: Pick 2–3 students to cast their screen and explain their gate design — where the gates sit and why</li>
+            </ul>
+            <div class="callout"><strong>Student lab handout</strong>: <a href="../../materials/week03/review-gen-lab.md" download>materials/week03/review-gen-lab.md (MD download)</a> — gate design, anti-hallucination citation checks, audit-trail checklist; no reference implementation is given in class — the instructor's reference implementation is published after the W4 student sharing.</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · Session 3 · Phase Wrap (5 min)</div>
+            <h2>Phase 1 Complete · Must Finish After Class</h2>
+            <ul>
+                <li><strong>Phase 1 (Foundation) complete</strong>: Review the literature-intelligence module — retrieval (W2) → organization and synthesis (W3) → AI working environment (W1): a three-week closed loop</li>
+                <li><strong>Must finish after class</strong>: Complete the review-gen skill implementation and use it to generate <strong>a first-draft literature review for your own topic direction</strong> — run the full workflow (retrieve → screen → extract → organize → generate → review); from round 2 on, tell OpenCode "revise the review: &lt;feedback&gt;" to iterate and polish</li>
+                <li>⚠️ <strong>In W4, 2–3 students will be randomly picked to share</strong> their self-designed skill and review output — this review also serves as the <strong>corpus input</strong> for W4's gap analysis; doing it seriously directly serves next week's topic selection</li>
+                <li>The instructor's reference implementation will be published after the W4 student sharing for comparison — <strong>have your own design first, then compare the gaps</strong>: learning effect is far better than seeing the answer first</li>
+                <li><strong>Preview of Phase 2</strong>: Topic selection + research design (W4–W5)</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W3 · WRAP-UP</div>
+            <h2>After-Class Tasks · Next Week's Preview</h2>
+            <ul>
+                <li>✅ <strong>After-class exercise</strong>: Organize your Zotero library (dedup, tags, normalization, at least 20 items); complete the review-gen skill implementation and generate an AI-assisted review first draft; submit the skill directory, review manuscript, <code>rag_demo.py</code> with run screenshots, MCP configuration and retrieval-interaction screenshots, and the milestone reflection journal</li>
+                <li>📌 <strong>Deep paper reading (recommended)</strong>: <a href="https://arxiv.org/abs/2510.05138" target="_blank" rel="noopener">Go et al. (2026). "LiRA: A Multi-Agent Framework for Reliable and Readable Literature Review Generation." AAAI 2026</a> — the full text is in the course Zotero library; focus on the workflow-design section and think about "which steps you would not fully entrust to AI"</li>
+                <li>⭐ <strong>Advanced (bonus)</strong>: Pick any RAG extension — Streamlit retrieval test bench / comparison with a Chinese embedding model <code>BAAI/bge-small-zh-v1.5</code> / connecting an LLM to complete the "G" step</li>
+                <li>📚 <strong>Self-study</strong>: RAG principles (<code>knowledge/m1-5-rag.md</code>) · AI-assisted literature review (<code>knowledge/m1-7-ai-literature-review.md</code>) · review-writing conventions (<code>knowledge/m1-8-review-writing.md</code>)</li>
+            </ul>
+            <div class="callout"><strong>Methodological anchoring</strong>: This week demonstrates library-organization logic, understanding of RAG concepts, use of intelligent retrieval tools, review-writing conventions, human-in-the-loop skill design (gate trade-offs), and direct-MCP retrieval with workflow configuration thinking — these are the methodological literacies graded.</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week02.html">← W2 Lecture notes</a>
+            <a href="../weekly.html">Back to Weekly Materials</a>
+            <a href="week04.html">W4 Lecture notes →</a>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models · Fall 2026
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-11-24</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 Scroll mode' : '📽️ Slide mode';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>
