@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W7 Lecture Notes — DeepSeek Harness (dsh): Setup, Plugin Installation, Plugin Development</title>
+    <meta name="description" content="Week 7 lecture notes: DeepSeek Harness (dsh) and the three roles in the plugin ecosystem — user (GUI sessions and Trajectory audits), consumer (profile mechanics and third-party plugin installation self-check), and provider (the plugin triad, ctx.tools.register, and two mini social-simulation plugins, dsh-segregation / dsh-schelling-ui). Supports in-class slide projection and after-class scrolling reading.">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../style.css?v=7">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">Overview</a></li>
+                <li><a href="../timeline.html">Journey</a></li>
+                <li><a href="../weekly.html" class="active">Materials</a></li>
+                <li><a href="../projects.html">Projects</a></li>
+                <li><a href="../resources.html">Resources</a></li>
+                <li><a href="../papers.html">Papers</a></li>
+                <li><a href="../news.html">News</a></li>
+                <li class="nav-lang"><a href="../../notes/week07.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W7</span>
+            <h1 class="notes-title">Lecture Notes · DeepSeek Harness (dsh) — Setup, Plugin Installation, Plugin Development</h1>
+        </div>
+        <p class="notes-subtitle">Week 7 class outline (3 sessions) · Session 1: Meet dsh — User · Session 2: Install plugins — Consumer · Session 3: Write plugins — Provider. Click "Slide mode" to project page by page like a PPT (keyboard ← → to navigate, F for fullscreen); the default scroll mode is suited for after-class review.</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ Slide mode</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ Fullscreen</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ Prev</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 16</span>
+                <button class="notes-btn" id="next-btn" type="button">Next ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 1 · OPENING</div>
+            <h2>Opening: Phase 3 Implementation, Week 2 — From User to Provider</h2>
+            <ul>
+                <li><strong>Where we stand this week</strong>: an AI research tooling special — DeepSeek Harness (dsh), Week 2 of Phase 3: Implementation; paired with opencode for a <strong>dual-harness comparison</strong></li>
+                <li><strong>Main thread: three progressive roles in the plugin ecosystem</strong> — <strong>user</strong> (GUI sessions and Trajectory audits) → <strong>consumer</strong> (installing third-party plugins) → <strong>provider</strong> (writing plugins yourself)</li>
+                <li><strong>The provider role lands on two mini social-simulation plugins</strong>: the host tool <code>dsh-segregation</code> (the tool you write is called by the model inside a session) and the Client-UI workbench <code>dsh-schelling-ui</code> (you develop it yourself and explore parameters in the browser) — "the same model, two implementations"</li>
+                <li><strong>Students watch residential segregation "emerge" from local rules</strong> — how the AI tooling stack extends into social simulation; this week we walk through this first step</li>
+                <li><strong>Quality control is embedded in every verification step</strong>: reproducibility (seeded randomness), convergence cutoff (maxSteps), and supply-chain red lines; this week does not teach econometric modeling separately — the theoretical abstraction lives in the model's rules and interaction design</li>
+            </ul>
+            <div class="callout"><strong>Learning objectives</strong>: explain why the dual-harness comparison matters (a harness is a replaceable category, not a single product) → complete a first task in dsh and inspect the development process step by step with the Trajectory view → use the dictator-game A/B comparison to state what LLM silicon samples require of independence, protocol logging, and persona control → explain profile = plugin-tree recipe and the boundary of "installed ≠ mounted" → state what each of the three plugin files declares → register a tool with <code>ctx.tools.register</code> and verify "installed = mounted" → identify the supply-chain problem created by self-made plugins having the same privileges as first-party plugins.</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 1 · Dual-Harness Comparison (8 min)</div>
+            <h2>Introducing dsh: a Harness Is a Replaceable Category</h2>
+            <ul>
+                <li><strong>Harness (the runtime scaffold)</strong>: the agent runtime built around an LLM — tool invocation, session management, system-prompt assembly, permission approval; the model is the "brain", the harness is the "body"</li>
+                <li><strong>dsh's core claim</strong>: model-agnostic and "everything is a plugin" — models, tools, interfaces, and the agent loop are all hot-swappable plugins</li>
+                <li><strong>Comparison with opencode</strong>: a harness is a replaceable category, not a single product — dual-harness self-awareness is one of this week's methodological anchors</li>
+                <li><strong>Installation discipline</strong>: recommended <code>pip install deepseek-harness-sdk</code> (runtime included); <strong>developer preview — pin versions + disposable workspace</strong>; treat <code>npx @deepseek-ai/dsh web</code> as awareness only, do not follow it</li>
+            </ul>
+            <div class="callout"><strong>Companion documents</strong>: <a href="../../materials/week07/dsh-intro-lab.md" download>dsh-intro-lab.md</a> (Session 1 walk-through guide) · <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness repository</a> · <a href="https://deepseek-harness.github.io/deepseek-harness/" target="_blank" rel="noopener">official documentation</a></div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 1 · First Task A: 30 Plays in One Session (12 min)</div>
+            <h2>Dictator Game A: Have dsh "Play 30 Times in a Row" in a Single Session</h2>
+            <ul>
+                <li><strong>Task format</strong>: have dsh "play 30 rounds" of the dictator game in a single session and transcribe the 30 numbers — experience the basic loop of "task → model request → tool call"</li>
+                <li><strong>The critical question</strong>: why does single-session sampling ≠ 30 independent subjects? — critique it across three dimensions: <strong>independence / protocol logging / persona control</strong></li>
+                <li><strong>Echoing m4-4b silicon samples</strong>: homogenization → spuriously low variance — numbers that look stable may be echoes of the same persona in the same context</li>
+                <li><strong>GUI experience</strong>: when approval is triggered, the GUI asks on the spot — the permission boundary is no longer a black box</li>
+            </ul>
+            <div class="callout">💡 <strong>Teacher pre-run tip</strong>: dsh is an agent harness and may not respond as pure dialogue — if unstable, prepare a rewritten prompt: "play the subject, answer with numbers only, do not use tools".</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 1 · First Task B: Independent API Calls (12 min)</div>
+            <h2>Dictator Game B: 30 Fully Independent API Calls</h2>
+            <ul>
+                <li><strong>Task format</strong>: have dsh write a program that makes 30 fully independent API calls through the school gateway and computes the distribution — each call is a fresh context, with no session-memory contamination</li>
+                <li><strong>A/B distributions on the whiteboard</strong>: 30 numbers from one session vs. the distribution of 30 independent calls — where do they differ, and why</li>
+                <li><strong>Protocol logging</strong>: the Session B writes files + executes + makes 30 gateway calls, so its tool trace is the richest — it is the walk-through object for the Trajectory audit</li>
+            </ul>
+            <div class="callout"><strong>Methodological wrap-up</strong>: LLM silicon samples have explicit requirements for <strong>independence, protocol logging, and persona control</strong> — this is the sampling-protocol extension of W6's algorithmic fidelity calibration.</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 1 · Trajectory Audit Walk-Through (10 min)</div>
+            <h2>Trajectory Audit: Every LLM Call Is Auditable</h2>
+            <ul>
+                <li><strong>Walk-through object</strong>: the Session B conversation (file writes + execution + 30 gateway calls) — what the model said at each step, which tools it called, where tokens went, and how long each step took</li>
+                <li><strong>In class, complete items 2, 4, and 6 of the six-item checklist</strong>: tool calls / most expensive token step / suspicious step; the JSONL statistics and the remaining items are done after class and count toward the deliverables</li>
+                <li><strong>The core move of auditing</strong>: not checking whether it finished, but checking <strong>why it did it that way</strong></li>
+                <li><strong>Conversational self-audit (if time allows)</strong>: open a new session, have dsh read the log and answer the checklist itself, then cross-check its account against the log — <strong>self-auditing is not evidence; when auditing AI output, the auditor has no exemption</strong></li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 1 · SDK Script Route Preview (5 min)</div>
+            <h2>SDK Script Route: Reproducible, Batch-Runnable, Programmatically Statable</h2>
+            <ul>
+                <li><strong>Tasks that fit</strong>: reproducible, batch-runnable, programmatically statable tasks go the SDK script route — <code>dsh-task1.py</code>, 15 lines of Python, task: read the game-result JSON and produce a statistical summary</li>
+                <li><strong>Profile and discipline</strong>: the <code>sdk-minimal</code> profile and a disposable workspace — script experiments also pin versions and stay auditable</li>
+                <li><strong>Division of labor with the GUI main line</strong>: the GUI suits exploration and approval experiences; the SDK suits batching and statistics — both routes embody "a harness is replaceable"</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 2 · The Profile Mechanism (10 min)</div>
+            <h2>Profile = a Named Recipe for the Plugin Tree</h2>
+            <ul>
+                <li><strong>One-sentence definition</strong>: a profile is a named recipe for a plugin tree — the dsh runtime itself contains no functionality; every capability is a plugin; a profile is the list of "which plugins to mount at startup, with what configuration"</li>
+                <li><strong>The boundary between profile and home</strong>: profiles live at <code>$DSH_HOME/profiles/&lt;name&gt;/</code>; the <code>profile="sdk-minimal"</code> argument in SDK scripts and the <code>dsh web</code> command are both essentially "which list do we pick"</li>
+                <li><strong>Inspect the recipe yourself</strong>: <code>--dump-config</code> shows the layer structure of the plugin tree — plugins are not magic, they are an inspectable tree</li>
+                <li><strong>Why web is another profile</strong>: the GUI session needs a different plugin combination (Web UI, approval dialogs, Trajectory views) from SDK scripts</li>
+            </ul>
+            <div class="callout"><strong>Companion document</strong>: <a href="../../materials/week07/dsh-plugin-install-lab.md" download>dsh-plugin-install-lab.md</a> (Session 2 walk-through guide)</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 2 · Installing a Third-Party Plugin (12 min)</div>
+            <h2>Installing dsh-cite: the Four-Step Black Box of <code>dsh plugin add</code></h2>
+            <ul>
+                <li><strong>The essence of installation</strong>: <code>dsh plugin add</code> = pnpm package installation + manifest registration, touching only three disk locations — plugin installation has no black box</li>
+                <li><strong>The four steps</strong>: resolve dependencies → download the package → write the manifest → merge into the plugin tree; every step leaves evidence on disk and in the configuration</li>
+                <li><strong>Three observation points for "installed ≠ mounted"</strong>: a new layer appears in the plugin tree, startup prints the mount information, and the feature is visible in the browser — only when all three pass is it "installed = mounted"</li>
+                <li><strong>Live exercise</strong>: install dsh-cite on the <code>web</code> (GUI) profile and see its effect in the browser</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 2 · Plugin Discovery and Self-Check (10 min)</div>
+            <h2>Plugin Discovery and Self-Check Workflow: Run It Once, Count It Toward the Deliverables</h2>
+            <ul>
+                <li><strong>Discovery channels</strong>: official docs, repository READMEs, community lists — <strong>existence verification</strong> before installation is mandatory; nonexistent plugin names are a common supply-chain attack entry point</li>
+                <li><strong>Self-check workflow</strong>: verify the source → inspect the permission declarations → pin the version → install → verify with the three observation points → clean up with the unified checklist</li>
+                <li><strong>After-class requirement</strong>: run the plugin discovery and self-check workflow once and record it in the "plugin installation and self-check record"</li>
+            </ul>
+            <div class="callout"><strong>Verification awareness</strong>: the boundary of "installed ≠ mounted" is this session's dividing line — <strong>an installation without observation points only writes files to disk</strong>.</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 2 · Mechanism Summary and Security Red Lines (8 min)</div>
+            <h2>Plugin Permission Model and Supply-Chain Red Lines</h2>
+            <ul>
+                <li><strong>Plugin permission model</strong>: plugins have the same privileges as first-party code inside dsh — they can read and write files, execute commands, and access the network</li>
+                <li><strong>Supply-chain risk</strong>: self-made plugins have the same privileges as first-party plugins, which means <strong>the trust boundary must be drawn by yourself</strong>; plugins of unknown provenance with excessive permissions are the highest-risk category</li>
+                <li><strong>Unified cleanup checklist</strong>: uninstall plugins and restore the profile after the lab — a continuation of the disposable-workspace discipline</li>
+            </ul>
+            <div class="callout"><strong>Security red lines</strong>: never install plugins of unknown provenance; never run unaudited plugins in directories containing sensitive data; clean up uniformly after the lab.</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 3 · The Plugin Triad and the Minimal Case (10 min)</div>
+            <h2>The Plugin Triad: manifest / Patch Layer / Code Body</h2>
+            <ul>
+                <li><strong><code>package.json</code> manifest</strong>: declares "who I am and what I declare" — name, version, entry point, and plugin declarations</li>
+                <li><strong><code>cordis.patch.yml</code> patch layer</strong>: declares "where to mount me in the plugin tree at startup" — every dsh startup merges each package's patch layer into one plugin tree in list order</li>
+                <li><strong><code>index.js</code> code body</strong>: the part that actually runs — use <code>ctx.tools.register</code> to register a tool for the model</li>
+                <li><strong>Hard constraint</strong>: dsh 0.3.0rc2 requires <code>output: { schema, render }</code> — omitting it raises <code>must declare output</code> and the entry fails to activate; <strong>errors are information too</strong></li>
+            </ul>
+            <div class="callout"><strong>The dsh-mini-hello case</strong>: give only the prompt and let the agent generate the plugin live (no code given; it is different every time), ask "what files did you create", echo the files one by one against the triad table — experience the plugin development mode of <strong>"describe the requirement → accept the output"</strong>.</div>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 3 · Mini Schelling Simulator Lab (12 min)</div>
+            <h2>dsh-segregation: Watch Segregation "Emerge" from Local Rules</h2>
+            <ul>
+                <li><strong>Workflow</strong>: instruct the agent to write the triad to disk → install the self-made plugin in link mode → verify "installed = mounted" with the three observation points → have the agent call the <code>run_schelling</code> tool in the GUI session</li>
+                <li><strong>Core observation</strong>: how residential segregation emerges from the local rule "move if dissatisfied" — nobody ever ordered segregation; feel how "mild individual preferences are enough to produce strong group segregation" (Schelling 1971)</li>
+                <li><strong>Engineering point ① seeded randomness</strong>: the same seed reproduces the same result — the auditable baseline</li>
+                <li><strong>Engineering point ② convergence cutoff</strong>: maxSteps reports "not converged" honestly — an engineering necessity; do not pretend to be perfect</li>
+            </ul>
+            <div class="callout"><strong>Companion document</strong>: <a href="../../materials/week07/dsh-plug-dev-lab.md" download>dsh-plug-dev-lab.md</a> (Session 3 walk-through guide)</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Session 3 · Workbench Development and Experiment Route (12 min)</div>
+            <h2>dsh-schelling-ui: Develop Your Own Second Plugin</h2>
+            <ul>
+                <li><strong>The functional spec is course-locked</strong>: a Client-UI interactive workbench for parameter exploration in the browser; a minimal mountable skeleton guarantees "it installs", and after class you instruct the agent to implement item by item and pass the acceptance checklist</li>
+                <li><strong>The E1–E5 tiered experiment route</strong>: E1 baseline → parameter exploration → density and total exploration → pre-registered verification → cross-comparison; complete at least E1 baseline, one parameter exploration, and E5 cross-comparison</li>
+                <li><strong>Student exercise</strong>: change each step so only one dissatisfied agent makes a choice (simultaneous update → sequential update) — the teacher's measured reference case converges in 3 steps vs. 31 steps, and <strong>the qualitative conclusion does not change</strong></li>
+                <li><strong>The same model, two implementations</strong>: why the qualitative conclusions on both sides should agree, why word-for-word agreement is not promised, and where differences may come from</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Deliverables</div>
+            <h2>This Week's Deliverables: dsh Usage Record + Plugin Installation Record + Self-Made Plugins and Experiment Records</h2>
+            <ul>
+                <li><strong>① dsh usage record</strong> (grading anchor, corresponding to milestones §3.2): version number (<code>pip show</code> output) + Trajectory audit summary (turns, steps, model time, tool time, and token usage of the Session B conversation) + dictator-game A/B comparison (the 30 numbers from Session A + comparison observations) + one critical paragraph (playing 30 times in one session ≠ 30 independent subjects) + one "suspicious step" explanation + one sentence explaining why dsh dares to promise plugin hot-swapping (Cordis's two mechanisms)</li>
+                <li><strong>② Plugin installation and self-check record</strong>: the three observation points for dsh-cite installation verification + one run of the plugin discovery and self-check workflow</li>
+                <li><strong>③ Two self-made plugins and experiment records</strong>: dsh-segregation — triad source code + verification output (new plugin-tree layer, startup print, and the full return text of the agent calling the tool); dsh-schelling-ui workbench — acceptance checklist passed + E1–E5 experiment records (at least E1 baseline, one parameter exploration, and E5 cross-comparison) + the run comparison of the Step 7 student exercise</li>
+            </ul>
+            <div class="callout"><strong>Methodological anchoring</strong>: dual-harness self-awareness (a harness is a category, not a product); every LLM call is auditable; verification awareness of "installed ≠ mounted"; the reproducibility discipline of seeded randomness and convergence cutoff; plugin supply-chain security red lines; the "describe the requirement → accept the output" plugin development mode and the cross-validation of the same model's two implementations; the self-awareness that "doing it right" matters more than "getting it to run".</div>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · Self-Study</div>
+            <h2>Self-Study: Three Lab Documents + Two Readings</h2>
+            <ul>
+                <li><strong>Lab documents (after-class extension)</strong>: <a href="../../materials/week07/dsh-intro-lab.md" download>dsh-intro-lab.md</a> (Session 1) · <a href="../../materials/week07/dsh-plugin-install-lab.md" download>dsh-plugin-install-lab.md</a> (Session 2) · <a href="../../materials/week07/dsh-plug-dev-lab.md" download>dsh-plug-dev-lab.md</a> (Session 3, including dsh-schelling-ui workbench development, the E1–E5 experiments, and the student exercise)</li>
+                <li><strong>Model reading</strong>: Schelling, T.C. (1971). "Dynamic models of segregation." <i>Journal of Mathematical Sociology</i>, 1(2), 143-186 (<a href="https://doi.org/10.1080/0022250X.1971.9989794" target="_blank" rel="noopener">DOI</a>; already in the course Zotero library) — anchor: the original paper behind the dev-lab Schelling simulator; the "mild individual preferences → strong group segregation" conclusion observed in E1–E3 and the tipping analysis both come from it; read the abstract and the critical-point section</li>
+                <li><strong>Methodology reading (the reflection journal must respond)</strong>: Lazer, D. et al. (2020). "Computational social science: Obstacles and opportunities." <i>Science</i>, 369(6507), 1060-1062 (<a href="https://gking.harvard.edu/files/1060.full_.pdf" target="_blank" rel="noopener">full-text PDF</a>) — anchors: data quality, ethics, reproducibility; this week's seeded randomness and Trajectory audit are two concrete applications of the reproducibility discipline</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 16 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W7 · WRAP-UP</div>
+            <h2>After-Class Tasks · Next Week Preview</h2>
+            <ul>
+                <li>✅ <strong>Complete the self-study</strong>: after-class extensions of the three lab documents · Schelling 1971 (read the abstract and critical-point section) · Lazer 2020 (respond in the reflection journal)</li>
+                <li>🎯 <strong>Deliverables</strong>: dsh usage record + plugin installation and self-check record + two self-made plugins and experiment records — grading anchors, corresponding to milestones §3.2</li>
+                <li>🔮 <strong>Next week preview (W8)</strong>: LLM agent design and applications — with LangGraph</li>
+            </ul>
+            <div class="callout"><strong>Methodological anchoring</strong>: a harness is a replaceable category, not a single product; every LLM call is auditable; verification awareness of "installed ≠ mounted"; the reproducibility discipline of seeded randomness and convergence cutoff; plugin supply-chain security red lines — these are the methodological competencies we look for when grading.</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week06.html">← W6 Lecture notes</a>
+            <a href="../weekly.html">Back to Weekly Materials</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-12-18</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 Scroll mode' : '📽️ Slide mode';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>

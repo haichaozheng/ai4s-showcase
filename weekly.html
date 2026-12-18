@@ -617,35 +617,54 @@
                 <div class="week-head">
                     <span class="week-num">W7</span>
                     <div class="week-info">
-                        <div class="week-title">仿真（DeepSeek Harness + Mesa + LLM 智能体）</div>
-                        <div class="week-deliverable">本周交付：研究实施结果（Mesa 基线模型 + Mesa-LLM 仿真结果 + LLM 调用日志 + 验证报告 + 分析 Skill + dsh 使用记录）</div>
+                        <div class="week-title">AI研究工具+仿真：DeepSeek Harness（dsh）</div>
+                        <div class="week-deliverable">本周交付：dsh 使用记录（版本号 + Trajectory 留痕摘要 + 独裁者游戏 A/B 对比与批判）+ 插件安装与自查记录（dsh-cite 三观察点）+ 自制两个插件与实验记录（dsh-segregation 与 dsh-schelling-ui 工作台）</div>
                     </div>
-                    <span class="badge badge-progress">待发布</span>
+                    <span class="badge badge-live">已发布</span>
                 </div>
                 <div class="week-body">
                     <div class="material-group">
                         <div class="material-group-title">授课要点</div>
                         <div class="material-list">
-                            <div class="material-item is-pending">
+                            <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name">授课要点：仿真方法与 LLM 智能体</div>
-                                    <div class="material-meta">网页讲义 · 待发布</div>
+                                    <div class="material-name"><a class="material-name" href="notes/week07.html" target="_blank" rel="noopener">授课要点：DeepSeek Harness（dsh）——安装、插件安装、插件开发</a></div>
+                                    <div class="material-meta">网页讲义 · 已发布</div>
                                 </div>
-                                <span class="material-status">待发布</span>
+                                <a class="material-link" href="notes/week07.html" target="_blank" rel="noopener">查看</a>
                             </div>
                         </div>
                     </div>
                     <div class="material-group">
                         <div class="material-group-title">实验文档</div>
                         <div class="material-list">
-                            <div class="material-item is-pending">
+                            <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name">实验指导书：Mesa 基线模型开发（dsh 为 AI 辅助编程工具）→ Mesa-LLM 接入 → 规则驱动 vs LLM 驱动对比</div>
-                                    <div class="material-meta">PDF · 含 Trajectory 留痕与 LLM 调用日志规范</div>
+                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-intro-lab.md" download>dsh 入门实验：使用者——独裁者游戏 A/B 与 Trajectory 审计</a></div>
+                                    <div class="material-meta">MD 下载 · 31.1 KB · 第1节配套 · 安装配置与锁版本 → 独裁者游戏（单会话连玩 30 次 vs 30 次独立 API 调用）→ Trajectory 审计 → SDK 脚本路线</div>
                                 </div>
-                                <span class="material-status">待发布</span>
+                                <a class="material-link" href="materials/week07/dsh-intro-lab.md" download>下载</a>
+                                <a class="material-link" href="materials/week07/dsh-intro-lab.en.md" download>EN</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-plugin-install-lab.md" download>dsh 插件安装实验：消费者——profile 机制与 dsh-cite 安装自查</a></div>
+                                    <div class="material-meta">MD 下载 · 31.3 KB · 第2节配套 · profile 插件树配方 → dsh plugin add 四步暗箱 → “装了 ≠ 挂上”三个观察点 → 插件发现自查与安全红线</div>
+                                </div>
+                                <a class="material-link" href="materials/week07/dsh-plugin-install-lab.md" download>下载</a>
+                                <a class="material-link" href="materials/week07/dsh-plugin-install-lab.en.md" download>EN</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-plug-dev-lab.md" download>dsh 插件开发实验：提供者——迷你谢林模拟器与 dsh-schelling-ui 工作台</a></div>
+                                    <div class="material-meta">MD 下载 · 57.0 KB · 第3节配套 · 插件三件套与 ctx.tools.register → dsh-segregation 工具注册与调用 → dsh-schelling-ui 工作台开发与 E1–E5 分级实验</div>
+                                </div>
+                                <a class="material-link" href="materials/week07/dsh-plug-dev-lab.md" download>下载</a>
+                                <a class="material-link" href="materials/week07/dsh-plug-dev-lab.en.md" download>EN</a>
                             </div>
                         </div>
                     </div>
@@ -655,18 +674,34 @@
                             <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name"><a class="material-name" href="https://www.science.org/doi/10.1126/science.aaz8172" target="_blank" rel="noopener">Lazer, D. et al. (2020). "Computational social science: Obstacles and opportunities." <i>Science</i>, 369(6507), 1060-1062</a></div>
-                                    <div class="material-meta">必读 · 范式十年反思：数据质量、伦理、可复现性</div>
+                                    <div class="material-name"><a class="material-name" href="https://doi.org/10.1080/0022250X.1971.9989794" target="_blank" rel="noopener">Schelling, T.C. (1971). "Dynamic models of segregation." <i>Journal of Mathematical Sociology</i>, 1(2), 143-186</a></div>
+                                    <div class="material-meta">必读 · 模型阅读 · Zotero 可阅读——谢林模拟器的原始文献：“温和的个体偏好 → 强烈的群体隔离”与 tipping 分析，读摘要与临界点部分</div>
                                 </div>
-                                <a class="material-link" href="https://www.science.org/doi/10.1126/science.aaz8172" target="_blank" rel="noopener">原文</a>
+                                <a class="material-link" href="https://doi.org/10.1080/0022250X.1971.9989794" target="_blank" rel="noopener">原文</a>
                             </div>
                             <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name"><a class="material-name" href="https://jasss.surrey.ac.uk/11/4/12.html" target="_blank" rel="noopener">Epstein, J.M. (2008). "Why Model?" <i>JASSS</i>, 11(4)</a></div>
-                                    <div class="material-meta">选读 · 仿真的认识论价值</div>
+                                    <div class="material-name"><a class="material-name" href="https://gking.harvard.edu/files/1060.full_.pdf" target="_blank" rel="noopener">Lazer, D. et al. (2020). "Computational social science: Obstacles and opportunities." <i>Science</i>, 369(6507), 1060-1062</a></div>
+                                    <div class="material-meta">必读 · 方法论阅读（反思日志须回应）——数据质量、伦理、可复现性：本周的种子随机与 Trajectory 审计是这一纪律的两次落地</div>
                                 </div>
-                                <a class="material-link" href="https://jasss.surrey.ac.uk/11/4/12.html" target="_blank" rel="noopener">原文</a>
+                                <a class="material-link" href="https://gking.harvard.edu/files/1060.full_.pdf" target="_blank" rel="noopener">原文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness（dsh）开源仓库</a></div>
+                                    <div class="material-meta">选读 · 理念与插件生态——harness 是可替换的类别；developer preview，锁版本 + 一次性工作区</div>
+                                </div>
+                                <a class="material-link" href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">GitHub</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://deepseek-harness.github.io/deepseek-harness/" target="_blank" rel="noopener">DeepSeek Harness 官方文档</a></div>
+                                    <div class="material-meta">选读 · 安装、profile、插件与开发文档入口</div>
+                                </div>
+                                <a class="material-link" href="https://deepseek-harness.github.io/deepseek-harness/" target="_blank" rel="noopener">文档</a>
                             </div>
                         </div>
                     </div>
@@ -677,7 +712,7 @@
                 <div class="week-head">
                     <span class="week-num">W8</span>
                     <div class="week-info">
-                        <div class="week-title">大模型智能体设计 — 基于 LangGraph</div>
+                        <div class="week-title">大模型智能体设计及其应用：基于 LangGraph</div>
                         <div class="week-deliverable">本周交付：科研智能体设计方案 + 运行记录（LangGraph 图定义 + interrupt 断点设计说明）+ 阶段反思日志（回应 ReAct 阅读）+ 个人科研工具栈汇总（阶段成果二，15%）</div>
                     </div>
                     <span class="badge badge-progress">待发布</span>
