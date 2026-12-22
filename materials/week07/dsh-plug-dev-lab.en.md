@@ -1,146 +1,156 @@
-# Week 07 · dsh Plugin Development Lab: Write Your Own Social Simulation Tool Plugin (dsh-plug-dev-lab)
+# Week 07 · dsh Plugin-Development Lab: write your own social-simulation tool plugin (dsh-plug-dev-lab)
 
-> This document is the **development half (the provider side)** of the plugin lab: in `dsh-plugin-install-lab.md` you were the plugin's **consumer** (installing the third-party plugin dsh-cite into the `web` profile); in this one you take on the role of a **provider** — directing the agent in a dsh web session to create a mini social-simulation tool plugin, dsh-segregation (a Schelling segregation dynamics simulator), registering one tool for the model, and having the agent call it in a GUI session. **All experiments are performed on the `web` (GUI) profile.**
+> This document is the **development volume (the provider's side)** of the plugin lab: in `dsh-plugin-install-lab.md` you were a plugin **consumer** (installing the third-party plugin dsh-cite into the `web` profile); in this one you become a **provider** — you direct the agent in a dsh web session to create a mini social-simulation tool plugin dsh-segregation (a Schelling segregation dynamics simulator), register a tool for the model, and have the agent call it in a GUI session. **All experiments run on the `web` (GUI) profile.**
 >
-> **How you work**: the instructor presents and demos on the projector; students complete every task **inside a dsh web (deepseek harness) session on their own machine** — creating files, installing plugins, and invoking tools are all done by directing the agent in the session; no external editor is needed. The division of labor in one sentence: **you are responsible for the instructions, the acceptance checks, and the understanding; the agent is responsible for the typing; and the restart right is always in your own hands** (see the restart warning in Step 2).
+> *Translator's note: all code blocks in this document are the teacher-verified verbatim source and are intentionally kept byte-identical to the Chinese edition (including Chinese comments and strings), because the lab discipline is "write it verbatim, change nothing" — do not retype or "clean up" the code.*
 
 ## Lab objectives
 
-- Be able to state what each of the three files of the dsh plugin triad (`package.json` manifest / `cordis.patch.yml` / `index.js`) declares to dsh
-- Be able to state where the two kinds of dsh plugins (host tools / Client-UI) run and whom they serve, as well as the division of labor and the relationship between the two plugins in this lab
-- Be able to direct the agent in a dsh web session through the full plugin lifecycle — creation, installation, invocation, and uninstallation — and to verify the files it writes to disk
-- Be able to read the `ctx.tools.register` code that registers a tool for the model, including the `output: { schema, render }` declaration that dsh 0.3.0rc2 requires
-- Be able to install a plugin from a local path (link mode) and verify the three observation points that prove "installed = mounted"
-- Be able to have the agent call the tool you registered inside a GUI session
-- Be able to develop a second plugin yourself (the dsh-schelling-ui workbench): direct the agent to implement an interactive workbench from a functional spec, do parameter exploration, and cross-check against the host tool
-- Be able to explain "the same model, two implementations": why the qualitative conclusions should agree, why verbatim agreement is not promised, and where differences may come from
-- Be able to understand the dynamic evolution of the Schelling model: dissatisfied agents move one by one, and residential segregation "emerges" from the interaction rules — no one ever issued an order to segregate
-- Be able to understand two engineering essentials of simulation: seeded randomness (same seed → reproducible results) and convergence cutoff (maxSteps, reporting "not converged" honestly)
+- Be able to say what each of the three dsh plugin files (`package.json` manifest / `cordis.patch.yml` / `index.js`) declares to dsh
+- Be able to say where dsh's two plugin types (host tool / Client-UI) run and whom they serve, plus the division of labor and relationship between this lab's two plugins
+- Be able to direct the agent in a dsh web session through the full create → install → invoke → uninstall loop of a plugin, and accept the on-disk results
+- Be able to read the `ctx.tools.register` way of registering a tool for the model, including the `output: { schema, render }` declaration required by dsh 0.3.0rc2
+- Know how to install a plugin from a local path (link mode) and verify "installed = mounted" at three observation points
+- Be able to make the agent call your registered tool in a GUI session
+- Be able to develop a second plugin yourself (the dsh-schelling-ui workbench): direct the agent to implement an interactive workbench to a functional spec, do parameter exploration, and cross-check against the host tool
+- Be able to explain "two implementations of the same model": why the qualitative conclusions on both sides should agree, why verbatim agreement is not promised, and where differences may come from
+- Be able to understand the dynamic evolution of the Schelling model: unhappy agents move step by step, and residential segregation "emerges" from the interaction rules — nobody ever gave an order to segregate
+- Be able to understand two engineering points of simulation: seeded randomness (same seed → reproducible results) and convergence truncation (maxSteps, honestly reporting "not converged")
 
 ## Prerequisites (three)
 
-1. You have read Section 1 (the profile mechanism) and Section 2 of `dsh-plugin-install-lab.md`; deepseek-harness is installed **on your own machine** (the `dsh` in the venv works), and you have agreed on `$env:DSH_HOME="C:\dsh-work\dsh-home-w7"` — the path differs from person to person but the name is the same, so every command in this document works verbatim
-2. You know that the agent in a dsh web session can write files and run commands for you — in this lab the "hands-on work" is done by it, while you are responsible for the instructions, the acceptance checks, and the understanding (VS Code / Cursor are optional, for browsing and cross-checking files; for why UTF-8 without BOM matters so much, see the pit at the end of this document)
-3. The course repository is already local and you know where `ai4s/weeks/week07/` is — the repository also contains the course-version workbench `dsh-schelling-ui` and its test script, for comparison in the "advanced reading" of Step 7 only (this lab does not install it)
+1. You have read Sections 1 and 2 of `dsh-plugin-install-lab.md` (the profile mechanism); on **your own machine** deepseek-harness is installed (the `dsh` command works inside the venv), and you have agreed on `$env:DSH_HOME="C:\dsh-work\dsh-home-w7"` — machines differ but the path name is the same, so every command in this document works as-is
+2. You know that the agent in a dsh web session can write files and run commands for you — the "hands-on" part of this lab is done by it; you are responsible for instructions, acceptance and understanding (VS Code / Cursor optional, for browsing and checking files; for why UTF-8 without BOM matters so much, see the pit at the end of this document)
+3. The course repository is local and you know where `ai4s/weeks/week07/` is — the repo also contains the course-version workbench `dsh-schelling-ui` and its test script, for comparison in the "advanced reading" of Step 7 only (this lab does not install it)
 
 ---
 
-## Section 1 · What a dsh plugin is: essence and composition
+## Section 1 · What is a dsh plugin: essence and composition
 
-**The essence in one sentence**: a dsh plugin is simply **a package that declares itself to dsh** — the manifest declares "who I am and what I declare", the patch layer declares "where to hook me into the plugin tree at startup", and the code body is the thing that actually runs. At every startup dsh composes the patch layers of all packages, in manifest order, into one plugin tree; plugins are mounted and activated on this tree. In `dsh-plugin-install-lab.md` you were the consumer (installing a third-party plugin into a profile); in this document you switch to the provider's identity: build one yourself.
+**The essence in one sentence**: a dsh plugin is a **package that declares itself to dsh** — the manifest declares "who I am, what I declare", the patch layer declares "where to mount me in the plugin tree at startup", and the code body is what actually runs. Every dsh startup synthesizes the patch layers of all packages, in list order, into a plugin tree, on which plugins are mounted and activated. In `dsh-plugin-install-lab.md` you were the consumer (installing a third-party plugin into a profile); in this document you switch to the provider's identity: build one yourself.
 
-**Composition: the plugin triad** (the official tutorial structure; the host plugin ① of this lab is exactly these three files; the Client-UI workbench ② is a two-sided variant of the triad — four files, see Step 5):
+**Composition: the three-file kit** (the official tutorial structure; host plugin ① of this lab is exactly these three; the Client-UI workbench ② is a two-sided variant of the trio — four files, see Step 5):
 
 | File | Role | What it declares to dsh |
 |---|---|---|
-| `package.json` | the manifest, the identity declaration | package name/version/entry; `dsh.bundle.patch` points at the patch file — **the passport that makes "installed = mountable" work** |
-| `cordis.patch.yml` | the patch layer, the mounting blueprint | which entries to insert into the plugin tree at startup (the syntax is exactly the same as the profile's patch file) |
-| `index.js` | the code body | the `apply(ctx)` that is invoked at startup — this is where you contribute services to dsh (e.g., registering a tool for the model) |
+| `package.json` | manifest, the identity declaration | Package name/version/entry; `dsh.bundle.patch` points at the patch file — **the passport for "installed and mountable"** |
+| `cordis.patch.yml` | patch layer, the mounting blueprint | Which entries to insert into the plugin tree at startup (syntax identical to the profile's patch file) |
+| `index.js` | the code body | The `apply(ctx)` called at startup — this is where you contribute services to dsh (e.g. register a tool for the model) |
 
-**The two plugin kinds** — this is why this lab builds two plugins (expanded in Section 4):
+**Two plugin types** — this is why this lab builds two plugins (expanded in Section 4):
 
-| Type | Where it runs | Whom it serves | How it is declared | In this lab |
+| Type | Where it runs | Whom it serves | How it's declared | Corresponds to in this lab |
 |---|---|---|---|---|
-| **Host plugin** | the dsh server process | the model | injected services such as `ctx.tools.register` | ① dsh-segregation (you develop it) |
-| **Client-UI plugin** | the browser | the human | the `dsh.client` declaration in `package.json` names a browser bundle | ② dsh-schelling-ui (you develop it) |
+| **Host plugin** | The dsh server process | The model | Injects services via `ctx.tools.register` etc. | ① dsh-segregation (you develop it) |
+| **Client-UI plugin** | The browser | The human | The `dsh.client` declaration in `package.json` declares the browser bundle | ② dsh-schelling-ui (you develop it) |
+
+The `ctx.tools.register` on the host-plugin row is the plugin's entry point for handing a tool to the model: once registered inside `apply(ctx)`, the model in the chat can see it and call it — the plugin's capability is thereby wired into the deepseek harness (unpacked in Section 3 and Step 1).
 
 ## Section 2 · The Schelling segregation model: from the 1971 paper to this lab
 
-**The model**: on a residential grid, two kinds of agents (denoted `"A"` and `"B"` in this lab) coexist with empty cells. Each agent looks only at its four neighbors (up/down/left/right, the von Neumann neighborhood): if the share of same-kind neighbors falls below a tolerance threshold, the agent is "unhappy"; unhappy agents move one by one to an empty cell where "they would be happy after the move", until everyone is satisfied (convergence) or the step limit maxSteps is reached and the run is cut off. That is the entire rule set to implement — simple enough to fit on one page, yet enough to let "segregation" grow on its own. The tool (`run_schelling`) returns the initial/final grid snapshots, the step-by-step trace, and an interpretation.
+**The model**: on a residential grid, two types of agent (denoted `"A"` and `"B"` in this lab) coexist with empty cells. Each agent looks only at its own four-neighbors (up/down/left/right, the von Neumann neighborhood): if the share of same-type neighbors among occupied ones falls below a tolerance threshold, the agent is "unhappy"; unhappy agents one by one move to an empty cell where they "would be happy after moving", until everyone is happy (converged) or a step limit maxSteps truncates the run. That is the entire rule set to implement — simple enough to explain on one page, yet enough to let "segregation" grow by itself. The tool (`run_schelling`) returns initial/final grid snapshots, a step-by-step trace and an interpretation.
 
-**The paper**: Thomas C. Schelling, "Dynamic Models of Segregation", *Journal of Mathematical Sociology*, 1971, 1(2): 143–186. Research from his Harvard years, funded by RAND (first issued in 1969 as report RM-6014-RC), cited about 5,000 times. The core conclusion is stated in the abstract more starkly than in most textbooks:
+**The paper**: Thomas C. Schelling, "Dynamic Models of Segregation", *Journal of Mathematical Sociology*, 1971, 1(2): 143–186. Research from his Harvard years, funded by RAND (first issued in 1969 as report RM-6014-RC), cited about 5,000 times. The abstract of the core conclusion says it more forcefully than most textbooks:
 
 > "The systemic effects are found to be overwhelming: there is no simple correspondence of individual incentive to collective results. Exaggerated separation and patterning result from the dynamics of movement."
+> (The systemic effects are overwhelming: there is no simple correspondence between individual incentives and collective results. Exaggerated separation and patterning arise from the dynamics of movement.)
 
-Two points are particularly worth the attention of social-science doctoral students: first, the paper's analysis is "abstract enough" — the A/B dichotomy can be filled with any identifiable dichotomy (race, income, language, teacher–student…), and the model structure stays unchanged; second, the paper also provides the "neighborhood tipping point" analysis, and the tipping concept thereby entered urban segregation research and has been cited repeatedly since.
+Two points especially worth the attention of social-science PhD students: first, the paper's analysis is "abstract enough" — the A/B dichotomy can be substituted with any identifiable dichotomy (race, income, language, teacher–student...), leaving the model structure unchanged; second, the paper also provides a "tipping point" analysis for neighbors, and the tipping concept thereby entered urban segregation research and has been cited repeatedly.
 
-**The man**: Thomas C. Schelling (1921–2016). Economist; undergraduate at UC Berkeley, PhD at Harvard; served the Marshall Plan and the Truman White House and was a RAND consultant; joined the Harvard economics department in 1958 and helped found the Harvard Kennedy School of Government (one of its "founding fathers"); moved to the University of Maryland in 1990 and taught until retirement. He received the 2005 Nobel Memorial Prize in Economic Sciences (shared with Robert Aumann, "for having enhanced our understanding of conflict and cooperation through game-theory analysis"). His *The Strategy of Conflict* (1960), written against the backdrop of the nuclear arms race, turned game theory into an overarching framework for the social sciences, leaving behind counterintuitive insights such as "the power of commitment" and "voluntarily burning your own bridges can strengthen your negotiating position"; *Micromotives and Macrobehavior* (1978) made "deriving macro social patterns from individual micro-motives" a consistent method. The 1971 paper is widely regarded as the earliest prototype of agent-based modeling (ABM) in the social sciences — decades before the very word "ABM" appeared. He was known for arguing in "plain yet elegant English" and for refusing to pile up mathematics.
+**The person**: Thomas C. Schelling (1921–2016). Economist; BA from UC Berkeley, PhD from Harvard; served the Marshall Plan and the Truman White House; a RAND consultant; joined the Harvard Economics Department in 1958 and helped found the Harvard Kennedy School (one of its "founding fathers"); moved to the University of Maryland in 1990, teaching until retirement. Awarded the Nobel Memorial Prize in Economic Sciences in 2005 (shared with Robert Aumann, citation: "for having enhanced our understanding of conflict and cooperation through game-theory analysis"). His *The Strategy of Conflict* (1960), written against the backdrop of nuclear arms competition, turned game theory into a full-framework book for social science, leaving counter-intuitive insights like "the power of commitment" and "cutting off your own options can strengthen your negotiating position"; *Micromotives and Macrobehavior* (1978) made "deriving macro social patterns from individual micro motives" a consistent method. This 1971 paper is widely regarded as the earliest prototype of agent-based modeling (ABM) in the social sciences — decades before the word "ABM" appeared. He was known for arguing in "plain and elegant English" and rejecting mathematical piling-on.
 
-**Why we chose it for the course lab**: it is the most classic micro-model of social simulation, and one experiment gives you three things —
+**Why we chose it as a course experiment**: it is the most classic micro-model of social simulation, and one experiment gives you three things —
 
-1. **Emergence**: starting from a mixed layout, after a few steps A and B each form their own clusters — no one ever issued an order to "segregate"; segregation is the collective consequence of the single local rule "move if unhappy"
-2. **Schelling's core conclusion**: when the tolerance threshold is mild (e.g., 0.4: satisfied with only 40% same-kind neighbors), strong segregation still emerges — an individual's mild preference ≠ a mild collective outcome
-3. **Reproducibility**: with a fixed random seed, two runs of the same simulation are byte-for-byte identical — this is the baseline that makes simulation results auditable
+1. **Emergence**: starting from a mixed layout, a few steps later A and B each form contiguous patches — nobody gave the order to "segregate"; segregation is the group-level consequence of the local rule "move if unhappy"
+2. **Schelling's core conclusion**: when the tolerance threshold is mild (e.g. 0.4: 40% same-type neighbors is enough to be happy), strong segregation still emerges — mild individual preference ≠ mild group outcome
+3. **Reproducibility**: fix the random seed and two runs of the same simulation are byte-for-byte identical — the bottom line for auditable simulation results
 
-These three correspond exactly to the three fundamental skills of social-simulation research: mechanism design, interpretation of conclusions, and auditing of results.
+These three map exactly onto the three fundamental skills of social-simulation research: mechanism design, conclusion interpretation, and result auditing.
 
-## Section 3 · A minimal plugin example: one complete, working plugin
+## Section 3 · The minimal plugin case: one complete, running plugin
 
-Before you start building, let's first make a **minimal complete plugin**. This time no code is given — only a prompt: paste the instruction below into a dsh web session and let the agent create it for you. It has nothing to do with the Schelling model; its only purpose is to let you see the complete shape of a plugin clearly: the triad table from Section 1 is fulfilled item by item here.
+Before building anything, first make a **minimal complete plugin**. This time no code is given — only a prompt: paste the instruction below into a dsh web session and let the agent create it for you. It has nothing to do with the Schelling model; its only job is to show you the complete shape of a plugin clearly: the three-file-kit table of Section 1 is redeemed one row at a time here.
 
-The plugin lands under this lab's working directory `C:\dsh-work\dsh-segregation-demo\` (the ① of Steps 1–4 below and the ② of Step 5 all land in its subdirectories):
+The plugin lands under this lab's working directory `C:\dsh-work\dsh-segregation-demo\` (the ① of Steps 1–4 and the ② of Step 5 all land in its subdirectories):
 
-> Please build me a minimal dsh plugin whose function is to greet a specified person in chat: use the triad structure and create it under `C:\dsh-work\dsh-segregation-demo\dsh-mini-hello\`. The plugin should register a tool called `say_hello` — it has one `name` parameter (the name of the person to greet), passed in at call time, and it returns a friendly greeting to that person (e.g., "Hello, Zhang San!"). Once it is built, when I say "say hello to Zhang San" in the dsh web chat, the agent should be able to recognize that "Zhang San" is the person to greet, call `say_hello`, and return the greeting to me. After you finish creating it, show me the files you made.
+> 帮我做一个最小的 dsh 插件，功能是在聊天里跟指定的人打招呼：用三件套结构创建在 `C:\dsh-work\dsh-segregation-demo\dsh-mini-hello\` 目录下。插件要注册一个叫 `say_hello` 的工具——它有一个 `name` 参数（要打招呼的人的名字），调用时传入，它返回一句对这个人的友好问候（比如「你好，张三！」）。做好之后，我在 dsh web 聊天里说「跟张三打个招呼」，agent 应该能认出「张三」是要打招呼的人、调 `say_hello` 把问候回给我。创建完把做出来的文件给我看看。
 
-The agent will generate the plugin on the spot. Note: **the code the agent generates is different every time** — that is fine. What you should take away from this step is not "that piece of code" but "that structure".
+(English gloss of the prompt — in class the Chinese original above is what you send: "Make me a minimal dsh plugin whose function is to greet a specified person in chat: create it with the three-file structure under `C:\dsh-work\dsh-segregation-demo\dsh-mini-hello\`. The plugin must register a tool called `say_hello` — it takes one `name` parameter (the name of the person to greet), passed at call time, and returns a friendly greeting to that person (e.g. 'Hello, Zhang San!'). Afterwards, when I say 'say hello to Zhang San' in dsh web chat, the agent should recognize 'Zhang San' as the person to greet, call `say_hello`, and give me the greeting back. When done, show me the files you created.")
 
-### After it is done, do three things
+The agent will generate the plugin on the spot. Note: **the code the agent generates is different every time** — that's fine; what you need from this step is not "that piece of code" but "that structure".
 
-**First, ask what files it created.** Send in the session:
+### After it's done, do three things
 
-> Which files did you just create? List every path for me.
+**One. Ask what files it created.** Send in the session:
 
-Check against the triad table in Section 1 — a minimal complete plugin should have exactly three files, no more and no fewer.
+> 你刚才创建了哪些文件？把所有路径列给我。
 
-**Second, have the agent echo each file back, and read along yourself.** Send:
+("Which files did you just create? List me all the paths.")
 
-> Show me the complete content of each file, and in one sentence for each, explain what it declares to dsh.
+Check against the three-file-kit table of Section 1 — a minimal complete plugin should have exactly three files, no more, no less.
+
+**Two. Have the agent echo each file, and read along yourself.** Send:
+
+> 把每个文件的完整内容显示给我，并各用一句话说明它向 dsh 声明了什么。
+
+("Show me the complete content of each file, and explain in one sentence each what it declares to dsh.")
 
 Read along and check three places (corresponding to the three rows of the Section 1 table):
 
-- **`package.json`**: find the `"dsh": { "bundle": ... }` declaration — the passport that makes "installed = mountable" work
-- **`cordis.patch.yml`**: which entry it inserts into the plugin tree — what the id is and which package it points at
-- **`index.js`**: the three elements `export const name` / `export const inject` / `export function apply(ctx)`; how `ctx.tools.register` is written inside apply — `parameters` is the JSON Schema the model reads (the model uses it to decide how to pass arguments), and `output: { schema, render }` is required in dsh 0.3.0rc2
+- `package.json`: you can find the `"dsh": { "bundle": ... }` declaration — the passport for "installed and mountable"
+- `cordis.patch.yml`: which entry it inserted into the plugin tree — what the id is, which package it points at
+- `index.js`: the three elements `export const name` / `export const inject` / `export function apply(ctx)`; how `ctx.tools.register` is written inside apply — `parameters` is the JSON Schema the model reads (the model uses it to decide how to pass arguments), and `output: { schema, render }` is mandatory in dsh 0.3.0rc2
 
-**Third, install it and run it.** The same single command as in Step 2 — first walk through the complete flow on the mini plugin:
+**Three. Install it and run it.** Same command as Step 2; run the full flow once on the mini plugin first:
 
 1. Send in the session:
+   > 请执行 `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-mini-hello`，把命令输出原样给我。
 
-   > Please run `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-mini-hello` and give me the command output verbatim.
+   ("Please run `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-mini-hello` and give me the command output verbatim.")
+2. **You restart `dsh web` yourself in the terminal** (the plugin tree is synthesized at process start, no hot reload — the restart warning of Step 2). After restarting, first ask the agent "which line of the startup log is your load message", then compare with the startup log to confirm the plugin was really loaded.
+3. Say in chat "**say hello to Zhang San**" — the agent should call `say_hello`, and you should see a greeting in the reply. That is "it runs": the model sees the tool → calls it → `execute` returns data → `output.render` renders it into text.
 
-2. **Restart `dsh web` yourself in the terminal** (the plugin tree is composed at process startup; there is no hot reload — see the restart warning in Step 2). After the restart, first ask the agent "which line in your load log is it", then compare against the startup log to confirm the plugin really loaded.
-
-3. Say "**say hello to Zhang San**" in the chat — the agent should call `say_hello`, and you should see a greeting in the reply. That is "it works": the model sees the tool → calls it → `execute` returns data → `output.render` renders it into text.
-
-If it does not run (no log line, the tool cannot be invoked), send the symptoms back to the agent and have it check and fix against the three places above — that in itself is an exercise in "directing an agent to debug". When you are done playing, have the agent remove it as in Step 8; do not leave it in the profile.
+If it doesn't run (no log, tool not callable), send the symptom back to the agent and have it check and fix against the three places above — this is itself a practice in "directing an agent to debug". When done, have the agent remove it per Step 8; don't leave it in the profile.
 
 ### Startup sequence (tying the three files together)
 
-dsh starts → reads `package.json` (finds the patch file) → the patch layer is composed into the plugin tree (inserts one entry) → `apply(ctx)` is invoked → the `say_hello` tool is registered → from then on the model can call it in chat ("say hello to Zhang San") → `execute` returns the data object → `output.render` renders it into text for the model to read.
+dsh starts → reads `package.json` (finds the patch file) → the patch layer is synthesized into the plugin tree (inserting one entry) → `apply(ctx)` is called → the `say_hello` tool is registered → from then on the model can call it in chat ("say hello to Zhang San") → `execute` returns a data object → `output.render` renders it into text for the model to see.
 
-**Comparison with the real plugin**: the dsh-segregation you build in Steps 1–4 has exactly the same triad structure and `apply(ctx)` shape as here — the only differences are that the tool name changes from `say_hello` to `run_schelling`, `execute` changes from "returning a greeting" to "running a simulation", and the code body grows from a few lines to over 200. Read the structure first and run it once; what grows later is only "filling in the details".
+**Contrast with the real plugin**: the dsh-segregation you build in Steps 1–4 has exactly the same three-file structure and `apply(ctx)` shape as here — the only differences are the tool name changing from `say_hello` to `run_schelling`, `execute` changing from "return a greeting" to "run a simulation", and the code body growing from a few lines to 200+. Read the structure first and run it once; the long version is just "filling in the details".
 
-## Section 4 · The two plugins of this lab: division of labor and relationship
+## Section 4 · This lab's two plugins: division of labor and relationship
 
-In this lab you will direct the agent to develop **two plugins** (corresponding to the two plugin kinds of Section 1):
+In this lab you direct the agent to develop **two plugins** (corresponding to the two plugin types of Section 1):
 
 | | ① dsh-segregation | ② dsh-schelling-ui |
 |---|---|---|
 | Type | host tool plugin | Client-UI plugin |
-| How you develop it | **You**: direct the agent to write the triad and write it to disk (Steps 1–4) | **You**: direct the agent to develop the workbench from a functional spec (Step 5) |
-| Where it runs | the dsh server process | the browser |
-| Whom it serves | **the model**: registers the `run_schelling` tool, which the agent calls in chat | **the human**: an interactive workbench with adjustable parameters and clickable controls |
-| Positioning | **the audit tool**: arbitrary grid (≤40×40), fixed seed, JSON input/output, structured results | **the exploration workbench**: large grids, rich parameters, watching emergence |
+| How to develop | **You**: direct the agent to write the three-file kit and land it on disk (Steps 1–4) | **You**: direct the agent to develop the workbench to spec (Step 5) |
+| Where it runs | The dsh server process | The browser |
+| Whom it serves | **The model**: registers the `run_schelling` tool, called by the agent in chat | **You**: an interactive workbench with adjustable parameters and clickables |
+| Positioning | **Audit tool**: arbitrary grids (≤40×40), fixed seed, JSON in/out, structured results | **Exploration workbench**: big grids, rich parameters, watch emergence |
 
-**Why two, and not one**: the two plugin kinds run in different places and serve different audiences, and learning this model happens to require both perspectives — the model needs a pair of "hands" (a tool: pass in a JSON grid, get structured results back, do audit checks), and the human needs a pair of "eyes and sliders" (a workbench: drag the threshold, adjust the density, watch thousands of individuals cluster on their own).
+**Why two, not one**: the two plugin types run in different places and serve different objects, and learning this model requires exactly two perspectives — the model needs a pair of "hands" (a tool: pass a JSON grid, get structured results, do audit checks), and the human needs a pair of "eyes and sliders" (a workbench: drag the threshold, adjust density, watch thousands of individuals self-organize into patches).
 
-**The relationship between the two: the same model, two implementations.** They implement the same set of Schelling rules from Section 2, but independently: ① comes with a seed, accepts arbitrary JSON grids, and returns structured results for audit checks; ② initializes randomly by density and has rich parameters for intuitive exploration. This relationship determines the methodology of the Step 6 experiments —
+**The relationship: two implementations of the same model**. They implement the same Schelling rules of Section 2, but independently: ① is seeded, accepts any JSON grid, returns structured results, for audit review; ② initializes randomly by density, has rich parameters, for intuitive exploration. This relationship determines the methodology of Step 6's experiments —
 
-- **Qualitative conclusions should agree**: run the same parameters once on a small grid (≤40×40); both sides should show segregation emerge and both should converge — if they do not match, one side has a bug
-- **Verbatim agreement is not promised**: the two implementations may differ in rng usage, move ordering, and initial-grid generation, so the traces need not be step-for-step identical — the differences themselves are discussion material
-- The course repository also contains an **engineering-grade reference implementation** of ②: an isomorphic port of the host CORE + 18 assertions in port-test, locking "same seed, same trace" down to verbatim cross-validation (see "advanced reading" in Step 7). This lab does not require you to achieve that, but it shows how far "two implementations" can be locked down
+- **Qualitative conclusions should agree**: on small grids (≤40×40) with the same parameters, both sides should show emergent segregation and both should converge — if they don't match, one side has a bug
+- **Verbatim agreement is not promised**: the two implementations' rng usage, moving order and initial-grid generation may differ, so traces need not be step-identical — the differences themselves are discussion material
+- The course repository has an **engineering-grade reference implementation** of ②: an isomorphic port of the host CORE + 18 port-test assertions, locking "same seed, same trace" down to verbatim cross-verification (see "advanced reading" in Step 7). This lab does not require it, but it shows how far "two implementations" can be locked down
 
-**The division of labor in one sentence**: **the GUI is responsible for fast exploration and intuition; the agent tool is responsible for auditing and arbitrary grids.**
+**Division of labor in one sentence**: **the GUI is responsible for fast exploration and intuition; the agent tool is responsible for auditing and arbitrary grids.**
 
-## Step 1 · Create the plugin triad
+## Step 1 · Create the three-file kit
 
-Create three files under `C:\dsh-work\dsh-segregation-demo\dsh-segregation\`. You do not need to type the code yourself — paste the following three pieces of **verified canonical source code** into the dsh web session and have the agent write them to disk verbatim. Send this instruction first:
+Create three files under `C:\dsh-work\dsh-segregation-demo\dsh-segregation\`. You don't need to type code yourself — paste the following three pieces of **verified source code** into a dsh web session and have the agent write them to disk verbatim. Send this instruction first:
 
-> Please create three files under `C:\dsh-work\dsh-segregation-demo\dsh-segregation\`: `package.json`, `cordis.patch.yml`, and `index.js`. The content is exactly the code I will paste next — **write it in verbatim, not one character changed**, saved as UTF-8 without BOM. After all three files are written, echo the complete content of each file back to me so I can check.
+> 请在 `C:\dsh-work\dsh-segregation-demo\dsh-segregation\` 目录下创建三个文件：`package.json`、`cordis.patch.yml`、`index.js`。内容以我接下来贴给你的代码为准，**一字不改、原样写入**，保存为 UTF-8 无 BOM。三个文件都写完后，把每个文件的完整内容回显给我核对。
 
-Then paste in the three code blocks in order (prefacing each with "this is the content of xxx"):
+("Create three files under `C:\dsh-work\dsh-segregation-demo\dsh-segregation\`: `package.json`, `cordis.patch.yml`, `index.js`. The content is defined by the code I paste next — **write it verbatim, change nothing**, save as UTF-8 without BOM. After all three files are written, echo the complete content of each file back to me for checking.")
 
-`package.json` — the manifest declaring `dsh.bundle`, the passport that makes "installed = mountable" work:
+Then paste the three code blocks in order (prefacing each with "this is the content of xxx"):
+
+`package.json` — the manifest declares `dsh.bundle`, the passport for "installed and mountable":
 
 ```json
 {
@@ -153,7 +163,7 @@ Then paste in the three code blocks in order (prefacing each with "this is the c
 }
 ```
 
-`cordis.patch.yml` — the patch layer this package contributes: inserting one entry into the plugin tree (the syntax is exactly the same as the profile's `cordis.patch.yml`; see Section 1 of `dsh-plugin-install-lab.md`):
+`cordis.patch.yml` — the patch layer this package contributes: insert one entry into the plugin tree (syntax identical to the profile's `cordis.patch.yml`, see `dsh-plugin-install-lab.md` Section 1):
 
 ```yaml
 - insert:
@@ -161,7 +171,7 @@ Then paste in the three code blocks in order (prefacing each with "this is the c
       name: dsh-segregation
 ```
 
-`index.js` — the plugin code body (the instructor has tested it line by line, 2026-12-17):
+`index.js` — the plugin code body (line-by-line tested by the teacher, 2026-12-17):
 
 ```js
 // dsh-segregation —— 迷你社会仿真工具插件：谢林隔离模型 · 迷你动态模拟器
@@ -202,7 +212,7 @@ function sameRatioAt(grid, r, c, rows, cols) {
   const cell = grid[r][c]
   let same = 0
   let total = 0
-  for (const [dr, dc] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) {
+  for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
     const nr = r + dr
     const nc = c + dc
     if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue
@@ -403,41 +413,43 @@ export function apply(ctx) {
 }
 ```
 
-**Acceptance and understanding** (mandatory after the agent writes the files to disk — the learning objective is here, not in the typing):
+**Acceptance and understanding** (must-do after the agent lands the files — the learning goal is here, not in the keyboard work):
 
-1. **Cross-check**: the three files the agent echoed back must match the code you pasted character for character, and there must be no extra files in the directory (if it wrote the files with PowerShell, watch out for the BOM — see the pit at the end of this document)
-2. **Recite**: close the document and say what each of the three files declares to dsh — `package.json` = the identity declaration and the `dsh.bundle` passport; `cordis.patch.yml` = the mounting blueprint that inserts an entry into the plugin tree; `index.js` = the code body, whose `apply(ctx)` is invoked at startup to register a tool for the model. If you cannot say it, go back to the walkthrough below and read again
+1. **Check**: the three files the agent echoed match the code you pasted character for character, and the directory has no extra files (if it wrote them with PowerShell, watch for BOM — see the pit at the end)
+2. **Recite**: close the document and say what each of the three files declares to dsh — `package.json` = the identity declaration and the `dsh.bundle` passport; `cordis.patch.yml` = the mounting blueprint that inserts an entry into the plugin tree; `index.js` = the code body, whose `apply(ctx)` is called at startup to register a tool for the model. If you can't say it, re-read the guide below
 
-**Code-structure walkthrough** (understand each piece before moving on):
+**Code structure guide** (understand each part before moving on):
 
-- `export const name` / `export const inject = ['tools']` / `export function apply(ctx)` — the three elements of a cordis plugin: declare the name, declare which services to inject, and be invoked at startup
-- **Seeded randomness** `mulberry32(seed)`: the classic seeded pseudo-random number generator. "Random" is therefore no longer a black box — same seed, same trace; this is the baseline that makes simulation results auditable
-- **Per-frame metrics** `segregationIndex()`: computes the "health report" of one frame (same-kind ratio, happy/unhappy counts); a pure function that can be unit-tested independently of dsh; the main loop calls it at every step to record the trace. The instructor tested it with 14 assertions: an all-same grid converges in 0 steps, a mixed grid converges with the agent count conserved, same seed is byte-for-byte identical, different seeds give different traces, a full checkerboard is cut off by maxSteps, 6 kinds of illegal input raise errors — all passed
-- **Single-step evolution** `step()`: find the unhappy agents → seeded random shuffle (deciding who moves first) → move one by one. Note the "probe-and-retract" technique: temporarily place the agent in an empty cell, check whether it would be happy there, then retract, collecting all cells where "the move would bring satisfaction" and picking one at random
-- **Main loop** `runSchelling()`: loop `step` until "no one is unhappy" (convergence) or `maxSteps` cuts the run off, recording the trace of every step
-- **The tool-registration part** `ctx.tools.register({...})`: `parameters` is the JSON Schema the model reads (it relies on this description to decide how to pass arguments); **`output` is required in dsh 0.3.0rc2** — `execute` returns a structured data object, and `output.render` is responsible for rendering the data into text for the model to read (this shape follows the dsh-cite source `lib/tools.js`). The instructor's first version omitted `output` and the measured error looked like `tool "<your registered tool name>" must declare output { schema, render, presentationMeta? }`, with the plugin entry failing to activate (`1 entry did not activate` in stderr) — an error message is also information; record it in your deliverable
+- `export const name` / `export const inject = ['tools']` / `export function apply(ctx)` — the three elements of a cordis plugin: declare the name, declare which services to inject, get called at startup
+- **Seeded randomness** `mulberry32(seed)`: a classic seeded pseudo-random number generator. "Randomness" is therefore no longer a black box — same seed, same trace; this is the bottom line of auditable simulation results
+- **Per-frame metrics** `segregationIndex()`: computes a "health report" for one frame (same-type ratio, happy/unhappy counts); a pure function that can be unit-tested independently of dsh; the main loop calls it every step to record the trace. The teacher's tests came with 14 assertions: an all-same grid converges in 0 steps, a mixed grid converges with agent count conserved, same seed is byte-identical, different seeds diverge, a full checkerboard is truncated by maxSteps, 6 kinds of illegal input raise errors — all passing
+- **Single-step evolution** `step()`: find unhappy agents → seeded shuffle (decides who moves first) → move one by one. Note the "probe-and-retract" writing: tentatively place the agent in an empty cell, compute whether moving there would be happy, retract, collect all "happy-after-moving" candidate cells and pick one at random
+- **Main loop** `runSchelling()`: loop `step` until "nobody is unhappy" (converged) or `maxSteps` truncates, recording the trace of each step
+- **The tool-registration part** `ctx.tools.register({...})`: `parameters` is the JSON Schema the model reads (it uses this description to decide how to pass arguments); `output` is **mandatory in dsh 0.3.0rc2** — `execute` returns a structured data object, and `output.render` renders the data into text for the model to see (this shape follows the dsh-cite source `lib/tools.js`). The teacher's first version missed `output` and got an error of the form `tool "<your registered tool name>" must declare output { schema, render, presentationMeta? }`, with the plugin entry failing to activate (`1 entry did not activate` in stderr) — an error is also information; record it in your deliverables
 
 ## Step 2 · Install (link mode)
 
-The same single command as in Section 3 of `dsh-plugin-install-lab.md`, except the package is now a local path. Send in the dsh web session:
+Same command as Section 3 of `dsh-plugin-install-lab.md`, only the package is replaced with a local path. Send in a dsh web session:
 
-> Please run `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-segregation` and give me the command output verbatim.
+> 请执行 `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-segregation`，把命令输出原样给我。
 
-The agent runs the command for you while you watch the execution output — it is a live teaching case of the "four-step black box". The command still walks through the four steps explained there in secret, with one difference: the package source is a local path rather than npm — pnpm neither downloads nor copies the source; instead it places a **directory junction in `node_modules\dsh-segregation` pointing at your source directory** (measured: `LinkType: Junction`). The manifest is your own source file: change the code, restart dsh, and it takes effect — this is the standard posture for plugin development.
+("Please run `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-segregation` and give me the command output verbatim.")
 
-> **Restart warning (the single most important discipline of this lab)**: after installing a plugin you must restart `dsh web` for it to take effect (the plugin tree is composed at startup; there is no hot reload). **The restart can only be done by you, yourself, in the terminal**: go to the terminal window running `dsh web`, stop it with Ctrl+C, and run the startup command again. **Never let the agent restart it for you** — what it would restart is this very service you are connected to, and your session will drop on the spot (a drop is not a malfunction; for how to handle it, see "Stuck" at the end of this document).
+The agent runs the command for you while you watch the execution output — that is the living teaching material for the "four-step black box" of install-lab Section 3. The command still walks the four steps described there behind the scenes, with one difference: the package source is a local path rather than npm — pnpm doesn't download or copy the source, but places a **directory junction pointing at your source directory** in `node_modules\dsh-segregation` (measured `LinkType: Junction`). The manifest is your own source file: change the code, restart dsh, and it takes effect — the standard posture for plugin development.
 
-## Step 3 · Verify (three observation points, all measured in practice)
+> **The restart warning (the most important discipline of this lab)**: after installing a plugin you must restart `dsh web` for it to take effect (the plugin tree is synthesized at startup, no hot reload). **The restart can only be done by you in the terminal**: go to the terminal window running `dsh web`, Ctrl+C to stop, and re-run the startup command. **Never let the agent restart it for you** — what it restarts is the very service you are connected to, and your session will drop on the spot (a drop is not a failure; see "Stuck?" at the end for handling).
 
-1. `profiles\web\package.json`: `link:C:/dsh-work/dsh-segregation-demo/dsh-segregation` appears in dependencies, and bundles is likewise automatically appended (because the manifest declares `dsh.bundle`)
-2. **A new layer appears in the plugin tree**: send in the GUI session — "Run `<your-venv>\Scripts\dsh.exe --profile web --dump-config` and list every layer heading in the output that starts with `# == `" (replace the venv path with the one on your own machine; same phrasing as evidence point 2 in Section 3 of `dsh-plugin-install-lab.md`, where the three components of the command are also broken down). You should see `# == dsh-segregation`, with the `- id: segregation` entry inserted by the patch underneath
-3. **The plugin really runs**: restart `dsh web` (**do it yourself in the terminal**; see the restart warning in Step 2); the startup terminal should print `[segregation] plugin loaded!` — this is direct evidence that the code you directed the agent to write to disk executes at dsh startup (measured: clean startup, zero errors in stderr)
+## Step 3 · Verify (three observation points, all measured)
+
+1. `profiles\web\package.json`: dependencies shows `link:C:/dsh-work/dsh-segregation-demo/dsh-segregation`, and bundles was likewise auto-appended (because the manifest declares `dsh.bundle`)
+2. **A new layer in the plugin tree**: send in a GUI session — "Run `<your-venv>\Scripts\dsh.exe --profile web --dump-config` and list me every layer title in the output that starts with `# ==`" (replace the venv path with the one on your own machine; same question as evidence point 2 of `dsh-plugin-install-lab.md` Section 3, and the three-part command breakdown is there too). You should see `# == dsh-segregation`, with the patch-inserted `- id: segregation` entry below it
+3. **The plugin really ran**: restart `dsh web` (**you do it in the terminal**, see the restart warning of Step 2); the startup terminal should print `[segregation] plugin loaded!` — direct evidence that the code you directed the agent to write to disk executes at dsh startup (measured: clean startup, zero errors in stderr)
 
 ## Step 4 · Have the agent call your tool
 
-Send in the GUI session (a 10-row × 9-column grid, with 33 empty cells):
+Send in a GUI session (a 10-row × 9-column grid with 33 empty cells):
 
-> Please use the run_schelling tool to simulate the segregation dynamics of this grid, with tolerance 0.4 and seed 42:
+> 请用 run_schelling 工具模拟这个网格的隔离演化，tolerance 用 0.4，seed 用 42：
 > [["A","A","B",".",".","B","B","A","."],
 > ["A","B",".","B","A",".","A","B","."],
 > [".","B","A","A","B",".","B","A","."],
@@ -449,7 +461,9 @@ Send in the GUI session (a 10-row × 9-column grid, with 33 empty cells):
 > ["A",".","B","B",".","A",".","B","."],
 > ["B","B",".","A",".",".","B","A","B"]]
 
-The agent will call the tool you registered; the returned text is (the execute→render pipeline output measured by the instructor, 2026-12-17):
+(English gloss: "Please use the run_schelling tool to simulate the segregation dynamics of this grid, with tolerance 0.4 and seed 42: [...]")
+
+The agent will call the tool you registered; the returned text is (the execute→render pipeline output measured by the teacher, 2026-12-17):
 
 ```
 容忍阈值 0.4，随机种子 42：演化 3 步，已收敛（全员满意）
@@ -483,52 +497,56 @@ BB.BBB.BB
 解读：演化已收敛——没有 agent 还想搬家。注意：即使阈值很温和，居住隔离也会自己涌现出来，这正是谢林模型的核心结论。
 ```
 
-Look at three things: ① the trace `0:40 → 1:10 → 2:1 → 3:0` — 40 unhappy agents at the start, zeroed out in 3 steps; ② compare the two grids: initially mixed, in the end the top half clusters into an A patch and the bottom half into a B patch — **no one ordered "segregation"; segregation is the collective consequence of the local rule "move if unhappy"**; ③ tolerance is only 0.4 (satisfied with 40% same-kind neighbors), yet the final average same-kind ratio reaches 85.1% — this is exactly Schelling's original 1971 argument: **mild individual preferences are sufficient to produce strong collective segregation**.
+(English gloss of the output: "Tolerance 0.4, seed 42: evolved 3 steps, converged (everyone happy). Initial grid: [...] Final grid: [...] Final: average same-type neighbor ratio 85.1%; happy 57, unhappy 0 (isolated 0). Trace (step:unhappy): 0:40 → 1:10 → 2:1 → 3:0. Interpretation: the evolution has converged — no agent wants to move any more. Note: even with a mild threshold, residential segregation emerges by itself — this is the core conclusion of the Schelling model.")
 
-(Verification status note: plugin registration, the startup print, and the tool's returned content were all measured by the instructor (calling the execute→render pipeline directly with node); if the agent does not call the tool as prompted, first restart `dsh web` and then check the grid format — see "Stuck" at the end of this document.)
+Look at three places: ① the trace `0:40 → 1:10 → 2:1 → 3:0` — 40 unhappy at the start, zeroed in 3 steps; ② compare the two grids: initially mixed, at the end the top half clusters into an A patch and the bottom half into a B patch — **nobody ordered "segregation"; segregation is the group-level consequence of the local rule "move if unhappy"**; ③ tolerance is only 0.4 (40% same-type neighbors is enough to be happy), yet the final average same-type ratio reaches 85.1% — this is exactly Schelling's 1971 original thesis: **mild individual preferences are enough to produce strong group segregation**.
 
-**(Bridge)** The model you just had the agent run does not live only in the chat — Step 5 introduces a second plugin: an **interactive workbench you develop yourself**, turning it into a parameter-adjustable, clickable browser panel. You develop it in Step 5 and use it for the tiered experiments E1–E5 in Step 6.
+(Verification status note: plugin registration, the startup print, and the tool's returned content are all teacher-tested (execute→render pipeline called directly from node); if the agent doesn't call the tool as prompted, first restart `dsh web` and check the grid format — see "Stuck?" at the end.)
+
+**(Bridge)** The model you just had the agent run doesn't only live in the chat — Step 5 introduces a second plugin, an **interactive workbench you develop yourself**, turning it into an adjustable, clickable browser panel. Develop it in Step 5, and use it for the graded E1–E5 experiments in Step 6.
 
 ## Step 5 · The interactive workbench: develop your own second plugin (dsh-schelling-ui)
 
-The triad from Steps 1–4 is the **host tool** you directed the agent to write to disk (for the model to call in chat). This step develops the second plugin mentioned in Section 4 — the **interactive workbench**: a dsh Client-UI plugin, package name `dsh-schelling-ui`, written to disk under `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\`. It runs in the browser and serves you, not the model.
+The three-file kit of Steps 1–4 is the **host tool** you directed the agent to write to disk (for the model to call in chat). This step develops the second plugin mentioned in Section 4 — the **interactive workbench**: a dsh Client-UI plugin, package name `dsh-schelling-ui`, landing in `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\`. It runs in the browser and serves you, not the model.
 
 ### 5.1 Functional spec: what the workbench should look like
 
-Before you start, look at two public reference implementations (open them in the browser and play with each for 5 minutes):
+Before building, look at two public reference implementations (open in the browser, play with each for 5 minutes):
 
-- **elysiatools "Schelling segregation model"**: https://elysiatools.com/zh/visualizations/schelling-segregation — a large-scale interactive visualization (thousands of individuals); look at its **statistics panel**: step count / total moves / isolation index / satisfied fraction / unhappy count / total population (example: total population 4172, isolation index 87.5%, satisfied fraction 100.0%)
+- **elysiatools "Schelling Segregation"**: https://elysiatools.com/zh/visualizations/schelling-segregation — large-scale interactive visualization (thousands of individuals); look at its **stats panel**: steps / total moves / segregation index / happy ratio / unhappy count / total individuals (example: 4172 total individuals, segregation index 87.5%, happy ratio 100.0%)
 - **Nifty School (McCown) classroom version**: https://nifty.stanford.edu/2014/mccown-schelling-model-segregation/ — the classic teaching implementation; look at its **parameter design** (similarity threshold, red/blue ratio, empty-cell ratio, grid size, animation delay) and the organization of the Reset / Start buttons
 
 Combining the two, your workbench must implement the following spec:
 
 | Category | Item | Requirement |
 |---|---|---|
-| Parameters | grid size | adjustable (e.g., 20×20 / 50×50 / 100×100 presets, or free input) |
-| Parameters | similarity tolerance threshold | 0–1, slider or input box |
-| Parameters | population density | the fraction of occupied cells (the rest empty), adjustable |
-| Parameters | steps per frame | animation speed: how many steps to advance per frame (or the delay between frames) |
-| Parameters | random seed | integer; same seed → same initial layout — the baseline of reproducibility |
-| Controls | reset distribution | regenerate a random mixed layout from the current density and seed |
-| Controls | start simulation | start / pause; if you have energy left, add "run to convergence" |
-| Statistics | statistics panel | six items: step count / total moves / isolation index / satisfied fraction / unhappy count / total population |
+| Parameters | Grid size | Adjustable (e.g. 20×20 / 50×50 / 100×100 presets, or free input) |
+| Parameters | Similarity tolerance threshold | 0–1, slider or input box |
+| Parameters | Population density | The fraction of occupied cells (the rest empty), adjustable |
+| Parameters | Steps per frame | Animation speed: how many steps per frame advance (or inter-frame delay) |
+| Parameters | Random seed | Integer; same seed → same initial layout — the bottom line of reproducibility |
+| Controls | Reset distribution | Regenerate a random mixed layout by current density and seed |
+| Controls | Start simulation | Start / pause; if you have capacity, add "Run to convergence" |
+| Stats | Stats panel | Six items: steps / total moves / segregation index / happy ratio / unhappy count / total individuals |
 
-Two convention agreements (so the two sides match up in the E5 cross-check):
+Two convention agreements (so the two sides line up in the E5 cross-check):
 
-- **Isolation index** = average same-kind neighbor ratio — the same definition as `avgRatio` in ① (see `segregationIndex()` in the Step 1 code)
-- **Satisfied fraction** = number satisfied / total population
+- **Segregation index** = average same-type neighbor ratio — same measure as ①'s `avgRatio` (see `segregationIndex()` in the Step 1 code)
+- **Happy ratio** = happy count / total individuals
 
-### 5.2 First make it installable: a minimal mountable skeleton
+### 5.2 First make it installable: the minimal mountable skeleton
 
-The mounting contract of a dsh Client-UI plugin is hard — the `dsh.client` declaration in `package.json`, the `window.__ModuleLoader__.load` contract in `lib/client.js`, React injected by the runtime, `ctx.slots.inject` slot registration — get one of them wrong and it will not install. So this step first gives you a **minimal skeleton** (four files): it has nothing to do with the Schelling model and proves only one thing — **this package installs, mounts, and the React interaction path is alive**.
+The mounting contract of a dsh Client-UI plugin is hard — the `dsh.client` declaration in `package.json`, the `window.__ModuleLoader__.load` contract in `lib/client.js`, React injected by the runtime, `ctx.slots.inject` slot registration — get one wrong and it won't install. So this step gives you a **minimal skeleton** (four files) first. It has nothing to do with the Schelling model and proves only one thing — **this package installs, mounts, and the React interaction path is alive**.
 
-Direct the agent to write the following four files **verbatim, not one character changed**, into `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\` (UTF-8 without BOM; note the `lib\` subdirectory). Send this instruction first:
+Direct the agent to write the following four files **verbatim, change nothing** into `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\` (UTF-8 without BOM; note the `lib\` subdirectory). Send this instruction first:
 
-> Please create four files under `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\`: `package.json`, `cordis.patch.yml`, `lib\index.js`, and `lib\client.js`. The content is exactly the code I will paste next — **write it in verbatim, not one character changed**, saved as UTF-8 without BOM. After all four files are written, echo the complete content of each file back to me so I can check.
+> 请在 `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\` 目录下创建四个文件：`package.json`、`cordis.patch.yml`、`lib\index.js`、`lib\client.js`。内容以我接下来贴给你的代码为准，**一字不改、原样写入**，保存为 UTF-8 无 BOM。四个文件都写完后，把每个文件的完整内容回显给我核对。
 
-Then paste in the four code blocks in order (prefacing each with "this is the content of xxx"):
+("Create four files under `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\`: `package.json`, `cordis.patch.yml`, `lib\index.js`, `lib\client.js`. The content is defined by the code I paste next — **write it verbatim, change nothing**, save as UTF-8 without BOM. After all four files are written, echo the complete content of each file back to me for checking.")
 
-`package.json` — note the `dsh.client` declaration: this is the Client-UI plugin's passport; without it the browser side cannot discover this package:
+Then paste the four code blocks in order (prefacing each with "this is the content of xxx"):
+
+`package.json` — note the `dsh.client` declaration: this is the Client-UI plugin's passport; without it the browser side can't discover the package:
 
 ```json
 {
@@ -563,7 +581,7 @@ Then paste in the four code blocks in order (prefacing each with "this is the co
 }
 ```
 
-`cordis.patch.yml` — the same shape as ①'s patch layer:
+`cordis.patch.yml` — same shape as ①'s patch layer:
 
 ```yaml
 - insert:
@@ -571,7 +589,7 @@ Then paste in the four code blocks in order (prefacing each with "this is the co
       name: 'dsh-schelling-ui'
 ```
 
-`lib\index.js` — the host-side half-body, a no-op:
+`lib\index.js` — the host-side half, a no-op:
 
 ```js
 // dsh-schelling-ui —— host 侧半身：no-op，只打一行日志。
@@ -584,7 +602,7 @@ export function apply(ctx) {
 }
 ```
 
-`lib\client.js` — the browser-side bundle: a minimal panel (just one counter button, proving that both the React path and the slot mounting are alive):
+`lib\client.js` — the browser-side bundle: minimal panel (just a counter button, proving the React path and slot mounting are both alive):
 
 ```js
 // dsh-schelling-ui —— 浏览器侧 bundle（骨架版）。
@@ -660,85 +678,88 @@ export function apply(ctx) {
 })()
 ```
 
-Install (the same single command as in Step 2, only the package changes):
+Install (same command as Step 2, only the package changes):
 
-> Please run `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui` and give me the command output verbatim.
+> 请执行 `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui`，把命令输出原样给我。
 
-**Restart `dsh web`** (do it yourself in the terminal; see the restart warning in Step 2), then verify the three observation points (same as Step 3):
+("Please run `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui` and give me the command output verbatim.")
 
-1. `profiles\web\package.json`: `link:C:/dsh-work/dsh-segregation-demo/dsh-schelling-ui` appears in dependencies, and bundles is likewise appended
+**Restart** `dsh web` (you do it in the terminal; the restart warning of Step 2), then verify the three observation points (same as Step 3):
+
+1. `profiles\web\package.json`: dependencies shows `link:C:/dsh-work/dsh-segregation-demo/dsh-schelling-ui`, and bundles was likewise appended
 2. `--dump-config` shows the `# == dsh-schelling-ui` layer
-3. The startup log prints `[dsh-schelling-ui] host plugin loaded!`; a **red square "S" icon** labeled "**谢林模型**" appears in the GUI sidebar; clicking it opens a panel titled "谢林隔离模型 · 交互工作台", and the "点击了 n 次" button is clickable and counts — **the React interaction is alive**
+3. The startup log prints `[dsh-schelling-ui] host plugin loaded!`; in the GUI sidebar a **red square "S" icon** appears, labeled "**谢林模型**" (Schelling Model); clicking it opens a panel titled "Schelling Segregation · Interactive Workbench" (skeleton version), and the "Clicked n times" button is clickable and counts — **React interaction is alive**
 
-If all three pass, the "installable" checkpoint is passed. The point of the skeleton: the mounting contract has been verified and locked down by the course, so all of your development energy goes into **the feature implementation**.
+If all three pass, the "can it install" gate is cleared. The point of the skeleton: the mounting contract has been validated by the course and locked down, so all your development energy goes into **functional implementation**.
 
-### 5.3 Then build it out: direct the agent to implement the spec
+### 5.3 Then make it: direct the agent to implement the spec
 
-On top of the skeleton, have the agent implement the 5.1 spec item by item. A reference instruction template (send in the dsh web session):
+On top of the skeleton, have the agent implement the 5.1 spec item by item. Reference instruction template (send in a dsh web session):
 
-> On the existing plugin at `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\`, implement the Schelling segregation interactive workbench. Port the simulation rules from the host CORE of `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` (mulberry32 / validateGrid / sameRatioAt / step / runSchelling, the same four-neighbor rules as ①). Functional spec: [paste the 5.1 spec table here]. Keep the existing mounting contract (`dsh.client` declaration, ModuleLoader contract, slot registration) unchanged. After each change, write the files to disk and echo the complete content of what you changed.
+> 在现有 `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\` 插件上，实现谢林隔离模型交互工作台。仿真规则从 `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` 的 host CORE 移植（mulberry32 / validateGrid / sameRatioAt / step / runSchelling，与 ① 相同的四邻域规则）。功能规格：[paste the 5.1 spec table here]。保持现有挂载契约（`dsh.client` 声明、ModuleLoader 契约、槽位注册）不变。每次改动后把文件落盘，并回显你改动的完整内容。
+
+(English gloss: "On the existing `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui\` plugin, implement the Schelling segregation interactive workbench. Port the simulation rules from the host CORE of `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` (mulberry32 / validateGrid / sameRatioAt / step / runSchelling, the same four-neighborhood rules as ①). Functional spec: [...]. Keep the existing mounting contract (`dsh.client` declaration, ModuleLoader contract, slot registration) unchanged. After each change, write the files to disk and echo the complete changed content back to me.")
 
 Three key points in the instruction (acceptance discipline):
 
-1. **The mounting contract must not be touched**: the `dsh.client` in `package.json`, the `window.__ModuleLoader__.load` shape in `lib\client.js`, the slot registration — touch them and it will not install (see "Stuck" at the end of this document)
-2. **Model reuse**: have the agent port from ①'s CORE — the two implementations share a source, which is what makes the E5 cross-check meaningful
-3. **One feature at a time**: first the parameter controls, then the simulation loop, then the statistics panel; for each feature added, **restart yourself**, verify in the browser, then propose the next — this is the normal rhythm of "directing an agent to develop", not a one-shot generation
+1. **The mounting contract must not be touched**: the `dsh.client` in `package.json`, the `window.__ModuleLoader__.load` shape in `lib\client.js`, the slot registration — touch them and it won't install (see "Stuck?" at the end)
+2. **Reuse the model**: have the agent read and port ①'s CORE — the two implementations share a source, which is what makes the E5 cross-check meaningful
+3. **One feature at a time**: parameter controls first, then the simulation loop, then the stats panel; for each feature added, **you restart yourself**, verify in the browser, then propose the next — this is the normal rhythm of "directing agent development", not one-shot generation
 
 ### 5.4 Acceptance checklist
 
-Your workbench counts as finished for Step 5 when it reaches the following state:
+When your workbench reaches the following state, Step 5 is complete:
 
-- [ ] All the parameter items from 5.1 are adjustable; "reset distribution" regenerates the layout from density + seed
-- [ ] The "start simulation" button: click to start the evolution, click again to pause; the grid is visible and updates frame by frame
-- [ ] The statistics panel has all six items: step count / total moves / isolation index / satisfied fraction / unhappy count / total population
-- [ ] With a fixed seed, clicking "reset distribution" produces exactly the same initial layout (reproducible)
-- [ ] With default parameters it runs to convergence: A and B each form their own clusters (emergence)
+- [ ] All 5.1 parameter items are adjustable; "Reset distribution" regenerates the layout by density + seed
+- [ ] The "Start simulation" button: click to start evolving, click again to pause; the grid is visible and updates frame by frame
+- [ ] The stats panel has all six items: steps / total moves / segregation index / happy ratio / unhappy count / total individuals
+- [ ] With a fixed seed, "Reset distribution" produces exactly the same initial layout (reproducible)
+- [ ] Default parameters run to convergence: A and B each form patches (emergence)
 
-(You do not have to get everything right in one pass — using this checklist to direct the agent to fill in the gaps is itself a legitimate acceptance loop.)
+(You don't have to get everything right in one pass — using this checklist to direct the agent to fill gaps is itself a legitimate acceptance loop.)
 
-## Step 6 · Tiered experiment route (E1–E5)
+## Step 6 · The graded experiment route (E1–E5)
 
-Design principle: **from following along to designing yourself** — E1 is follow-along (the baseline run), E2–E3 are parameter exploration, E4 is predict-then-verify (the chat tool), and E5 is the cross-check of the two implementations. Each experiment proceeds as "action → observation → record (write it into your own deliverable)"; for E2–E5 only observation questions are given — you produce the answers by running them.
+Design principle: **from following along to designing your own** — E1 follow along (baseline run), E2–E3 parameter exploration, E4 predict-then-verify (chat tool), E5 cross-check of two implementations. Each proceeds as "operate → observe → record (write into your own deliverables)"; E2–E5 give only observation questions — you run the answers yourself.
 
-### E1 · Baseline run (about 5 minutes)
+### E1 · Baseline run (~5 minutes)
 
-Action: open the workbench → use the default parameters (or a set of your own, just record them clearly) → click "start simulation" → watch the evolution until it converges (or for enough steps).
+Operate: open the workbench → use default parameters (or a set you define yourself, but write them down clearly) → click "Start simulation" → watch the evolution until convergence (or enough steps).
 
-Record the six statistics-panel items: step count / total moves / isolation index / satisfied fraction / unhappy count / total population.
+Record the six stats-panel items: steps / total moves / segregation index / happy ratio / unhappy count / total individuals.
 
 Observation questions:
 
-- Starting from a mixed layout, after how many steps do A and B begin to form their own clusters?
-- What is the final satisfied fraction? Does the final isolation index support Schelling's "mild preferences → strong segregation" conclusion?
-- Total moves vs. total population: on average, how many times did each individual move?
+- Starting from a mixed layout, after how many steps do A/B begin to form same-color patches?
+- What is the final happy ratio? Does the final segregation index support the Schelling conclusion "mild preference → strong segregation"?
+- Total moves vs total individuals: on average, how many times did each individual move?
 
 ### E2 · Threshold exploration
 
-Action: leave the other parameters untouched; run once with the threshold lowered (e.g., 0.3) and once with it raised (e.g., 0.6) (change parameters → reset distribution → start simulation).
+Operate: leave other parameters untouched; lower the threshold (e.g. 0.3) and run once, raise it (e.g. 0.6) and run again (change parameters → reset distribution → start simulation).
 
 Observation questions:
 
-- How many steps did each take to converge? Which threshold converges faster?
-- Which final isolation index is higher?
-- "A mild individual preference ≠ a mild collective outcome" — under which threshold is the segregation more "extreme"?
+- How many steps to converge in each case? Which threshold converges faster?
+- Which threshold ends with a higher segregation index?
+- "Mild individual preference ≠ mild group outcome" — under which threshold is segregation more "extreme"?
 
 ### E3 · Density and scale exploration
 
-Action: raise the population density to near full (e.g., 0.9), set the grid size to the large preset (on the order of thousands of individuals), and run once; then lower the density (e.g., 0.5) and run once more.
+Operate: raise the population density close to full (e.g. 0.9), open the grid size to the large preset (thousands of individuals), and run once; then lower the density (e.g. 0.5) and run again.
 
 Observation questions:
 
-- As density rises, how does the number of steps to convergence change? What happens when empty cells are scarce (hint: recall ①'s checkerboard case — what happens when there is nowhere to move)?
-- As scale grows from dozens to thousands, does the time to emergence and the final pattern change?
-- This is a scale the workbench can handle but ① (≤40×40) cannot — what does that tell you about the division of labor between the two plugins?
+- As density rises, how do convergence steps change? What happens when empty cells are scarce (hint: recall ①'s checkerboard case — what happens when there is nowhere to move)?
+- From dozens to thousands in scale, do the time-to-emerge and the final pattern change?
+- This is the scale the workbench can carry but ① (≤40×40) cannot — what does that say about the division of labor between the two plugins?
 
-### E4 · Prediction before verification (done in chat, using ①'s tool)
+### E4 · Prediction before verification (done in chat, with tool ①)
 
-The workbench is responsible for exploration; the chat tool is responsible for verification. **This is the use case for "arbitrary grids"**: the `grid` parameter of run_schelling accepts any "array of arrays" no larger than 40×40 (each cell `"A"`/`"B"`/`"."`) — just write it into the chat prompt —
+The workbench is for exploration; the chat tool is for verification. **This is the use of "arbitrary grids"**: run_schelling's `grid` parameter accepts any "array of arrays" up to 40×40 (each cell `"A"`/`"B"`/`"."`) — just write it into the chat prompt —
 
-1. **The checkerboard does not converge**: first **write down** your prediction — what will happen to the following full 6×6 checkerboard (A/B alternating, no empty cells) with tolerance 0.8? Then send the grid to run_schelling to verify empirically:
-
-   > Please use the run_schelling tool to simulate this grid, with tolerance 0.8 and seed 42:
+1. **The checkerboard doesn't converge**: first **write down your prediction** — what happens to this 6×6 full checkerboard (A/B alternating, no empty cells) + tolerance 0.8? Then send the grid to run_schelling to verify:
+   > 请用 run_schelling 工具模拟这个网格，tolerance 用 0.8，seed 用 42：
    > [["A","B","A","B","A","B"],
    > ["B","A","B","A","B","A"],
    > ["A","B","A","B","A","B"],
@@ -746,97 +767,100 @@ The workbench is responsible for exploration; the chat tool is responsible for v
    > ["A","B","A","B","A","B"],
    > ["B","A","B","A","B","A"]]
 
-   Observation: with no empty cells, no one can move anywhere → it reports "reached maxSteps without converging" and cuts off honestly.
-2. **maxSteps=1 cutoff**: rerun the mixed grid from Step 4 with maxSteps=1 and read the "not converged" report and interpretation.
+   ("Please use the run_schelling tool to simulate this grid, with tolerance 0.8 and seed 42: [...]")
 
-Observation question: what information does the "not converged" report give the user that a "silent freeze" cannot? (Why should a simulation have a patience limit, and why should it report honestly.)
+   Observe: no empty cells, nobody can move anywhere → it reports "reached maxSteps without converging", truncated honestly.
+2. **maxSteps=1 truncation**: rerun the Step 4 mixed grid with maxSteps=1 and read the "not converged" report and interpretation.
 
-### E5 · Cross-check of the two implementations
+Observation question: what information does the "not converged" report give users that a "silent freeze" cannot? (Why simulation needs a patience limit and why it must report honestly.)
 
-Action: pick a small grid (≤40×40, e.g., the 10×9 grid from Step 4 or one of your own), fixing the same tolerance and seed:
+### E5 · Cross-check of two implementations
 
-1. Write the grid as JSON and send it to run_schelling in chat; record the trace and the final statistics
-2. Reproduce the same layout in the workbench (enter it by hand, or have the agent add an "import JSON grid" feature), run with the same parameters, and record the six statistics-panel items
+Operate: pick a small grid (≤40×40, e.g. the Step 4 10×9 grid or one of your own), fix the same tolerance and seed:
+
+1. Write the grid as JSON and send it to run_schelling in chat; record the trace and final statistics
+2. Reproduce the same layout in the workbench (click it in manually, or have the agent add an "Import JSON grid" feature), run with the same parameters, and record the six stats-panel items
 
 Judgment criteria (note: **verbatim agreement is not required**):
 
-- **Qualitative conclusions should agree**: both sides should show segregation emerge and both should converge (or both fail to converge)
-- **Step-for-step different traces are expected**: the two implementations may differ in rng usage, move ordering, and initial-grid generation — write into your deliverable which implementation differences you think cause the traces to diverge
-- **If one side has a bug** (e.g., ① clearly converges while the workbench never converges): first check whether the parameters are aligned, then check the rules ported into the workbench
+- **Qualitative conclusions should agree**: both sides should show emergent segregation and both should converge (or both fail to converge)
+- **Step-by-step divergent traces are expected**: the two implementations' rng usage, moving order and initial-grid generation may differ — write "which implementation differences you think cause the trace to diverge" into your deliverables
+- **If one side has a bug** (e.g. ① clearly converges while the workbench never does): first check whether parameters are aligned, then check the workbench's ported rules
 
-The lesson: "the same model, two implementations" is a feature, not a defect — independent implementations cross-validating qualitative conclusions is the norm in social-simulation research; the engineering-grade reference implementation in the course repository (Step 7) is the kind that locks "same seed, same trace" down to verbatim agreement.
+What you learn: "two implementations of the same model" is a feature, not a bug — independent implementations cross-verifying qualitative conclusions is the norm in social-simulation research; the engineering-grade reference implementation in the course repository (Step 7) is the one that locks "same seed, same trace" down to verbatim agreement.
 
 ## Step 7 · Extensions and challenges
 
-In link mode, after changing the code **a restart is enough for it to take effect** — no reinstall needed.
+In link mode, change code → restart → it takes effect; no reinstall needed.
 
-- **Student exercise · allow only 1 unhappy agent to choose per step** (change "parallel update" to "sequential update"): in the `step()` of Step 1, all the agents judged unhappy at the start of the step each make one "move or stay" choice in random order — this is a variant of "parallel update"; real-world individual decisions are often sequential: at any moment only a few people (or even one) are moving. Direct the agent to modify ①'s `step()`:
+- **Student exercise · only 1 unhappy agent may choose per step** (change "parallel update" to "sequential update"): in Step 1's `step()`, all agents judged unhappy at the start of the step each make one "move or not" choice in random order — this is a variant of "parallel update"; real-world individual decisions are often sequential: at any moment only a few (even one) person is moving. Direct the agent to change ①'s `step()`:
+   > 请把 `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` 里 `step()` 的规则改成：每一步只允许 1 个不满意者做选择——从本步的不满意者里随机挑一个，把它搬到一个"搬后会满意"的空格，其余不满意者本步不动；其余规则（四邻域、阈值判定、试探-撤回、种子随机、maxSteps 截断）全部保持不变。改完把 `step()` 的完整代码回显给我。
 
-   > Please change the rule in `step()` in `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` so that only 1 unhappy agent is allowed to choose per step — pick one of this step's unhappy agents at random, move it to an empty cell where "the move would bring satisfaction", and leave the other unhappy agents put for this step; all other rules (four neighbors, threshold check, probe-and-retract, seeded randomness, maxSteps cutoff) stay exactly the same. After the change, echo the complete code of `step()` back to me.
+   ("Change the rule in `step()` in `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` as follows: each step allows only 1 unhappy agent to make a choice — randomly pick one of this step's unhappy agents and move it to an empty cell where it 'would be happy after moving'; the other unhappy agents stay put this step; all other rules (four-neighborhood, threshold judgment, probe-and-retract, seeded randomness, maxSteps truncation) remain unchanged. After the change, echo the complete `step()` code back to me.")
 
-   After the change, **restart `dsh web` yourself** and rerun the Step 4 gold standard (tolerance 0.4, seed 42, the same grid), comparing against the instructor's measured run (2026-12-18):
+   After the change, **restart `dsh web` yourself**, rerun the Step 4 gold standard (tolerance 0.4, seed 42, the same grid), and compare against the teacher's measurements (2026-12-18):
 
-   | | Original rule: every unhappy agent moves once | New rule: only 1 unhappy agent moves per step |
+   | | Old rule: every unhappy agent moves once | New rule: only 1 unhappy agent moves per step |
    |---|---|---|
-   | Trace | 0:40 → 1:10 → 2:1 → 3:0 | 0:40 → 1:38 → … → 31:0 (long and slow, with back-and-forth along the way) |
-   | Steps to converge | 3 steps | 31 steps |
-   | Final isolation index | 85.1% | 88.8% |
+   | Trace | 0:40 → 1:10 → 2:1 → 3:0 | 0:40 → 1:38 → … → 31:0 (long and slow, with back-and-forth in between) |
+   | Steps to converge | 3 | 31 |
+   | Final segregation index | 85.1% | 88.8% |
 
-   (Also tested with tolerance 0.3/0.6 and different seeds: the original rule converges in 2–5 steps, the new rule in 19–50 steps, and the final isolation index is high on both sides — **the qualitative conclusion does not change; only the process changes**.)
+   (Also tested with tolerance 0.3/0.6 and other seeds: the old rule converges in 2–5 steps, the new rule in 19–50 steps, and the final segregation index is high on both sides — **the qualitative conclusion is unchanged; only the process changes**.)
 
-   Observation questions (write into your deliverable):
-   - Did convergence get faster or slower? By how much? Why?
-   - Did the shape of the unhappy-count decline curve change? The new rule has setbacks (e.g., at step 9 the unhappy count rises back from 26 to 27) — why can a "well-intentioned" move make the situation briefly worse?
-   - Did the final segregation pattern change? Does this exercise change the "process" or the "outcome"?
-   - Which social-simulation concept does this correspond to? (Hint: parallel update vs. sequential/asynchronous update — the time scale of individual decisions)
+   Observation questions (write into your deliverables):
+  - Does convergence get faster or slower? By how much? Why?
+  - Did the shape of the unhappy-count decline curve change? The new rule has reversals (e.g. at step 9 the unhappy count climbs back from 26 to 27) — why can "well-intentioned" moves temporarily make things worse?
+  - Did the final segregation pattern change? Does this exercise change the "process" or the "outcome"?
+  - Which social-simulation concept does this correspond to? (Hint: parallel vs sequential/asynchronous update — the time scale of individual decisions.)
 
-   When you are done, do not forget: ② the workbench is an independent implementation and will not change along with ① — which is exactly the "same model, two implementations" of Section 4. If you later want to do an E5-style comparison, first revert ① to the original rule, or make sure both sides use the same conventions explicitly.
-- **Free exploration · the "create your own plugin" button** (instructor-tested 2026-12-17): the dsh web sidebar has a "create your own plugin" entry — clicking it pre-fills the chat input with the prompt "创建一个带左侧栏入口的 DSH 插件。" ("Create a DSH plugin with a left sidebar entry."), and after you send it the agent in the session takes over and freely generates the plugin code. Note the contrast with the formal path: the code the agent freely generates **is different every time**, and whether the mounting contract is correct is pure luck — so it is suitable for after-class free exploration (seeing what structures the agent can still assemble, and whether they install or not); **the formal lab still follows the "skeleton + spec" route**. Controlled reproduction vs. free generation — the division of labor between the two is exactly what this lab wants you to appreciate
-- **Advanced reading · the course-version workbench** (course repository `ai4s\weeks\week07\dsh-schelling-ui\`, an engineering-grade reference implementation, not installed by this lab): if you want to see how far "the same model, two implementations" can be locked down, read it —
-   - The two-sided structure: `lib/index.js`, the host-side half-body (a no-op that prints one log line, proving this package is loaded as a Loader entry — its key role is to let the client-modules scan discover this package in the plugin tree at startup and then mount the browser bundle according to the `dsh.client` declaration in `package.json`); `lib/client.js`, the browser-side bundle
-   - Its CORE is an **isomorphic port** of ①'s CORE (the same four-neighbor rules, the same Fisher–Yates ordering, the same rng consumption order), with a built-in `runSelfCheck()` self-check (automatically cross-checks against the Step 4 gold standard at load time) — achieving verbatim cross-validation of "same seed, same trace"
-   - `port-test.mjs`: a Node-side differential test — it materializes the bundle in a stub environment (a fake `window.__ModuleLoader__` + React stubs), then compares the outputs of the browser CORE and the host CORE: deep comparison over 7 grids, the single-step interaction path, reproducibility/divergence, verbatim-identical error messages, and a component-rendering smoke test — 18 assertions in total. Send in the dsh web session: > Please run `node <course-repo-path>\ai4s\weeks\week07\dsh-schelling-ui\port-test.mjs` and give me the output verbatim (the host path defaults to your `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js`, so no argument is needed). Have the agent run it once and appreciate "how porting fidelity is locked down by a machine"
+   When done, don't forget: ② the workbench is an independent implementation and won't follow ①'s change — this verifies Section 4's "two implementations of the same model" exactly. If you later do an E5-type comparison, first restore ① to the original rule, or make sure the two sides use the same measure.
+- **Free exploration · the "Create your plugin" button** (teacher-tested 2026-12-17): the dsh web sidebar has a "Create your plugin" entry — clicking it presets the prompt "创建一个带左侧栏入口的 DSH 插件。" ("Create a DSH plugin with a sidebar entry.") in the chat input; sending it hands over to the session's agent, which freely generates plugin code. Note the contrast with the formal path: code freely generated by the agent **is different every time**, and whether the mounting contract is right is up to luck — so it suits after-class free exploration (see what other structures the agent comes up with, whether it installs or not), while **the formal experiments still go the "skeleton + spec" route**. Controlled reproduction vs free generation — the division of labor between the two is exactly what this lab wants you to feel
+- **Advanced reading · the course-version workbench** (course repository `ai4s\weeks\week07\dsh-schelling-ui\`, an engineering-grade reference implementation, not installed by this lab): to see how far "two implementations of the same model" can be locked down, read it —
+  - The two-sided structure: `lib/index.js`, the host-side half (a no-op that prints one log line, proving the package is loaded as a Loader entry — its key role is to let the client-modules scan discover the package in the plugin tree at startup, which then mounts the browser bundle per the `package.json` `dsh.client` declaration); `lib/client.js`, the browser-side bundle
+  - Its CORE is an **isomorphic port** of ①'s CORE (same four-neighborhood, same Fisher–Yates order, same rng consumption order), with a built-in `runSelfCheck()` (auto-runs the Step 4 gold-standard comparison at load) — achieving verbatim cross-verification of "same seed, same trace"
+  - `port-test.mjs`: a Node-side comparison test — it materializes the bundle in a stub environment (fake `window.__ModuleLoader__` + React stub), then compares the browser CORE's output against the host CORE's: 7 grids deep-compared, single-step interaction paths, reproducibility/divergence, error messages verbatim-identical, component-render smoke tests — 18 assertions in total. Send in a dsh web session: > Please run `node <course-repo-path>\ai4s\weeks\week07\dsh-schelling-ui\port-test.mjs` and give me the output verbatim (the host path defaults to your `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js`; no arguments needed). Have the agent run it once and experience "how port fidelity is locked down by machine"
 
 ## Step 8 · Uninstall and cleanup
 
-In the dsh web session, have the agent run:
+Have the agent execute in a dsh web session:
 
 ```powershell
 dsh plugin --profile web remove dsh-segregation
 dsh plugin --profile web remove dsh-schelling-ui
 ```
 
-(Students who never installed the workbench can skip the second line.) After uninstalling, likewise **you yourself must restart `dsh web` in the terminal** for it to take effect. Do **not delete** the web profile directory itself (it is the GUI recipe the course uses; this lab only installs and unloads packages within it — see the unified cleanup checklist at the end of Section 5 of `dsh-plugin-install-lab.md`).
+(Students who never installed the workbench can skip the second one.) After uninstalling, **you restart `dsh web` yourself in the terminal** for it to take effect. The web profile directory itself is **not deleted** (it is the course's web profile; this lab only installs/uninstalls packages inside it; the unified cleanup list is at the end of Section 5 of `dsh-plugin-install-lab.md`).
 
-> **The BOM pit for writing JSON/YAML** (stepped on in practice, 2026-12): PowerShell's `Set-Content -Encoding UTF8` writes a BOM header, and dsh then reports `SyntaxError: Unexpected token` when parsing the manifest and rejects the installation. When having the agent write files to disk, the instruction must state "UTF-8 without BOM" (the instruction template in Step 1 already includes it); if you write files manually with PowerShell, use `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))`.
+> **The BOM pit when writing JSON/YAML** (stepped on in 2026-12 testing): PowerShell's `Set-Content -Encoding UTF8` writes a BOM header, and dsh's manifest parsing reports `SyntaxError: Unexpected token`, rejecting the installation. When having the agent write files, the instruction must state "UTF-8 without BOM" (the Step 1 instruction template already includes it); if writing files manually with PowerShell, use `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))`.
 
-## Mechanism summary (dev-oriented)
+## Mechanics summary (development side)
 
-- **The roles of the triad**: the manifest (`package.json`) = the identity declaration, whose `dsh.bundle` field is the passport that makes "installed = mountable" work; `cordis.patch.yml` = the mounting blueprint, whose `insert` puts an entry into the plugin tree; `index.js` = the code body, whose `apply(ctx)` is invoked at startup to register a tool for the model
-- The four-step black box of `dsh plugin add` applies equally to your own package (see Section 3 of `dsh-plugin-install-lab.md`); the only difference is that a local path goes through a junction — change the source, restart, and it takes effect, with no reinstall
-- `ctx.tools.register` requires `output: { schema, render }`: `execute` returns a structured data object and `render` renders it into text for the model to read (a hard constraint of dsh 0.3.0rc2; omit it and you get `must declare output` and the entry fails to activate)
-- **Seeded randomness is the baseline of an auditable simulation**: `mulberry32(seed)` makes "random" reproducible — same seed, same trace. In writing a simulation, fix the seed first, then talk about results
-- **The convergence cutoff is an engineering necessity**: the Schelling model does not guarantee convergence in finitely many steps (a full checkerboard never converges); `maxSteps` is the patience limit, and "not converged" must be reported honestly — this is also the embryo of "embedding quality control into the simulation"
-- **The same model, two implementations**: ① the host tool (feeding the model: seeded randomness, arbitrary JSON grids ≤40×40, structured results) and ② the browser workbench (feeding the human: large grids, initialization by density, rich parameters) are two independent implementations of the same rules — qualitative conclusions should agree, verbatim agreement is not promised (rng usage / move ordering / initial grid are all legitimate reasons for differences). The course repository's reference implementation shows the other end: an isomorphic port + 18 port-test assertions lock the "two implementations" into "one core", achieving verbatim cross-validation of same seed, same trace
-- **The division-of-labor principle**: the GUI is responsible for fast exploration and intuition (dragging sliders, adjusting density, watching thousands of individuals emerge), the agent tool is responsible for auditing and arbitrary grids (≤40×40); the two implementations cross-validate qualitative conclusions on small grids (E5)
-- **The agent as executor**: file creation, installation, and uninstallation are all done by the agent in the dsh web session, while you are responsible for the instructions, the acceptance checks, and the understanding; but **the restart right is always in your own hands** — the agent restarting dsh web = killing your own session (a drop is expected behavior, not a malfunction)
-- The plugin you write has **the same permissions as a first-party plugin** — if you share/publish it to others, the installing side faces the same supply-chain issues (the red lines in Section 5 of `dsh-plugin-install-lab.md`); when publishing, remember to declare the compatible dsh version range with `engines.dsh`
+- **The roles of the three-file kit**: manifest (`package.json`) = the identity declaration, the `dsh.bundle` field is the "installed and mountable" passport; `cordis.patch.yml` = the mounting blueprint, `insert` puts an entry into the plugin tree; `index.js` = the code body, whose `apply(ctx)` is called at startup to register a tool for the model
+- The four-step black box of `dsh plugin add` holds equally for self-made packages (see `dsh-plugin-install-lab.md` Section 3); the only difference is that a local path goes through a junction — change the source, restart, done, no reinstall
+- `ctx.tools.register` requires `output: { schema, render }`: `execute` returns a structured data object, `render` renders it into text for the model (a hard constraint of dsh 0.3.0rc2; missing it reports `must declare output` and the entry fails to activate)
+- **Seeded randomness is the bottom line of auditable simulation**: `mulberry32(seed)` makes "randomness" reproducible — same seed, same trace. In simulation writing, fix the seed first, then talk about results
+- **Convergence truncation is an engineering necessity**: the Schelling model does not guarantee convergence in finite steps (a full checkerboard never converges); `maxSteps` is the patience limit, and "not converged" must be reported honestly — this is also the embryo of "quality control embedded in simulation"
+- **Two implementations of the same model**: ① the host tool (feeding the model: seeded randomness, arbitrary JSON grids ≤40×40, structured results) and ② the browser workbench (feeding the human: big grids, density-based initialization, rich parameters) are two independent implementations of the same rules — qualitative conclusions should agree, verbatim agreement is not promised (rng usage / moving order / initial grid are all legitimate reasons for difference). The course repository's reference implementation shows the other end: an isomorphic port + 18 port-test assertions lock "two implementations" into "one core", achieving verbatim cross-verification of same seed, same trace
+- **The division-of-labor principle**: the GUI is responsible for fast exploration and intuition (drag sliders, adjust density, watch thousands of individuals emerge), the agent tool for auditing and arbitrary grids (≤40×40); the two implementations cross-verify qualitative conclusions on small grids (E5)
+- **The agent as executor**: creating files, installing, uninstalling are all done by the agent in the dsh web session; you are responsible for instructions, acceptance and understanding; but **the restart right is always in your own hands** — an agent restarting dsh web = killing the session you are connected to (a drop is expected behavior, not a failure)
+- The plugin you wrote has **the same permissions as a first-party plugin** — if you share/publish it to others, the installer faces the same supply-chain issues (the red lines of `dsh-plugin-install-lab.md` Section 5); when publishing, remember to declare the compatible dsh version range with `engines.dsh`
 
-## Stuck (dev-oriented)
+## Stuck? (development side)
 
-- **Tool registration fails with `must declare output { schema, render, presentationMeta? }`** → `ctx.tools.register` in dsh 0.3.0rc2 requires `output`: `execute` returns a structured data object and `output.render` renders it into text (the skeleton in Step 1 already has this shape; you will see `1 entry did not activate` in stderr)
-- **The agent says it cannot find the run_schelling tool** → ① restart `dsh web` (the plugin tree is composed at startup; no hot reload); ② confirm the `# == dsh-segregation` layer exists in `--dump-config`; ③ check that the grid you gave is an "array of arrays" with cells only `"A"`/`"B"`/`"."`
-- **The sidebar has no "谢林模型"** → ① restart `dsh web` (the plugin tree is composed at startup; no hot reload); ② confirm the `# == dsh-schelling-ui` layer exists in `--dump-config`; ③ confirm the installation path is `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui` (the one you developed yourself)
-- **The panel will not open / opens blank / there is a sidebar icon but no panel** → the host half-body loaded but the browser bundle did not mount: check three things — whether the `dsh.client` declaration is in `package.json`, whether the `window.__ModuleLoader__.load` contract in `lib\client.js` matches the skeleton (id, factory(require), returning { inject, apply }), and whether you restarted after the change. Compare paragraph by paragraph against the course repository reference implementation (`ai4s\weeks\week07\dsh-schelling-ui\lib\client.js`)
-- **The GUI and the chat results do not match** → ① first check whether the parameters match: grid, threshold, seed, density; ② parameters match but results differ — this is expected: the two plugins are two implementations of the same model (rng usage / move ordering / initial-grid generation may differ); verbatim agreement is not promised — what should agree is the qualitative conclusions (segregation emerges, converged or not) — write the differences into your deliverable (E5); ③ only the chat side requires reproducibility for the same grid + same seed; if it cannot reproduce, check whether the seed is fixed
-- **Every run gives a different result** → the seed is not fixed: confirm the prompt includes a seed (or use the code's default seed=42); the same seed necessarily gives the same trace — that is the design purpose of `mulberry32`
-- **The report says "reached maxSteps without converging"** → not necessarily a bug: when the grid is full with no empty cells, no one can move (see the E4 checkerboard experiment in Step 6); or the tolerance is too high. Increase maxSteps, lower tolerance, and retry
-- **The grid is too large / the trace is too long** → the grid limit is 40×40; when the trace exceeds 12 steps, render automatically omits the middle (showing the first 8 steps and the last 3)
-- **Changed the code but it does not take effect** → in link mode you must **restart** `dsh web` (the plugin tree is composed at startup; no hot reload); confirm you edited the source directory `C:\dsh-work\dsh-segregation-demo\dsh-segregation\` (host) or `...\dsh-schelling-ui\` (the workbench) — the two entries in node_modules are junctions pointing at them, not copies
-- **Installation rejected with `Cannot validate installed package ... SyntaxError`** → a BOM header (see the pit above); rewrite the file without BOM
-- **The files the agent wrote to disk will not install / report `SyntaxError`** → most likely the encoding went wrong (a BOM header) or characters were altered: have the agent re-save as UTF-8 without BOM and cross-check character by character against the canonical source code you pasted
-- **The session suddenly drops / the page cannot connect** → you let the agent restart `dsh web` — what it restarted is this very service you are connected to. Expected behavior: go back to the terminal, run the startup command again, refresh the browser, and log in again
-- Installation-type problems (`'pnpm' 不是内部或外部命令`, compression conflicts, port already in use, etc.) → see "Stuck" at the end of `dsh-plugin-install-lab.md`
-- Stuck → ask an AI (attach the error) → help each other → raise your hand to the instructor
+- **Tool registration fails** `must declare output { schema, render, presentationMeta? }` → `ctx.tools.register` in dsh 0.3.0rc2 requires `output`: `execute` returns a structured data object, `output.render` renders it into text for the model (the Step 1 skeleton already has this shape; you'll see `1 entry did not activate` in stderr)
+- **The agent says it can't find the run_schelling tool** → ① restart `dsh web` (the plugin tree is synthesized at startup, no hot reload); ② confirm the `# == dsh-segregation` layer exists in `--dump-config`; ③ check that the grid you gave is an "array of arrays" with cells only `"A"`, `"B"`, `"."`
+- **No "Schelling Model" in the sidebar** → ① restart `dsh web` (the plugin tree is synthesized at startup, no hot reload); ② confirm the `# == dsh-schelling-ui` layer exists in `--dump-config`; ③ confirm the install path is `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui` (the one you developed yourself)
+- **The panel won't open / opens blank / has a sidebar icon but no panel** → the host half loaded but the browser bundle didn't mount: check three things — is the `dsh.client` declaration in `package.json` there, does the `window.__ModuleLoader__.load` contract in `lib\client.js` match the skeleton (id, factory(require), returning { inject, apply }), and did you restart after changes. Compare segment by segment against the course repository reference implementation (`ai4s\weeks\week07\dsh-schelling-ui\lib\client.js`)
+- **GUI and chat results don't match** → ① first check whether parameters are consistent: grid, threshold, seed, density; ② parameters consistent but results differ — expected: the two plugins are two implementations of the same model (rng usage / moving order / initial-grid generation may differ); verbatim agreement is not promised; what should agree is the qualitative conclusions (segregation emerges, converged or not) — write the differences into your deliverables (E5); ③ only the chat side with the same grid + same seed requires reproducibility — if it can't be reproduced, check whether the seed is fixed
+- **Every run gives a different result** → the seed isn't fixed: confirm you gave a seed in the prompt (or the code default seed=42); same seed necessarily means same trace — that is `mulberry32`'s design purpose
+- **Reports "reached maxSteps without converging"** → not necessarily a bug: when the grid is full with no empty cells nobody can move (see the E4 checkerboard experiment in Step 6); or the tolerance is too high. Increase maxSteps, lower tolerance, and retry
+- **Grid too big / trace too long** → grid limit is 40×40; when the trace exceeds 12 steps, render automatically omits the middle (showing the first 8 and the last 3)
+- **Changed the code but it doesn't take effect** → in link mode you must **restart** `dsh web` (the plugin tree is synthesized at startup, no hot reload); confirm you edited the source directory `C:\dsh-work\dsh-segregation-demo\dsh-segregation\` (host) or `...\dsh-schelling-ui\` (workbench) — the ones in node_modules are junctions pointing at them, not copies
+- **Install rejected** `Cannot validate installed package ... SyntaxError` → BOM header (see the pit above); rewrite the file without BOM
+- **The files the agent wrote to disk won't install / report** `SyntaxError` → most likely the encoding went wrong (BOM header) or characters were altered: have the agent re-save as UTF-8 without BOM and check character by character against the verified source you pasted
+- **The session suddenly drops / the page can't connect** → you had the agent restart `dsh web` — what it restarted is the very service you are connected to. Expected behavior: go back to the terminal, re-run the startup command, refresh the browser and log in again
+- Installation-type problems (`'pnpm' 不是内部或外部命令`, compression conflicts, port occupied, etc.) → see "Stuck?" at the end of `dsh-plugin-install-lab.md`
+- Stuck → ask AI (attach the error) → help each other → raise your hand for the teacher
 
-**Completion marker**: you have seen with your own eyes the `console.log` of the code you directed the agent to write to disk printed at dsh startup; you have seen your registered tool called by the agent in a GUI session; you can point at the triad and say what each file declares to dsh; you can direct the agent in a dsh web session through the full create→install→invoke→uninstall flow; **the workbench is one you developed yourself**: parameters adjustable (grid size / threshold / density / steps per frame / seed), "start simulation" runs, the statistics panel has all six items; you can independently complete E1–E5; you can state the division of labor between the two plugins, and why "the same model, two implementations" does not promise verbatim agreement.
+**Completion check**: you have seen with your own eyes the `console.log` you directed the agent to write to disk printed at dsh startup; you have seen your registered tool called by the agent in a GUI session; you can point at the three-file kit and say what each file declares to dsh; you can independently direct the agent in a dsh web session through the full create → install → invoke → uninstall loop; **the workbench is one you developed yourself**: parameters adjustable (grid size / threshold / density / steps per frame / seed), "Start simulation" runs, the stats panel has all six items; you can independently complete E1–E5; you can state the division of labor between the two plugins, and "why two implementations of the same model don't promise verbatim agreement".

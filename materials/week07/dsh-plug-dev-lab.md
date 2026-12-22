@@ -1,8 +1,6 @@
 # Week 07 · dsh 插件开发实验：亲手写一个社会仿真工具插件（dsh-plug-dev-lab）
 
-> 本文档是插件实验的**开发篇（提供者篇）**：在 `dsh-plugin-install-lab.md` 里你是插件的**消费者**（把第三方插件 dsh-cite 装进 `web` profile），这一份你当一次**提供者**——指挥 dsh web 会话里的 agent 创建迷你社会仿真工具插件 dsh-segregation（谢林隔离动态模拟器），给模型注册一个工具，并让 agent 在 GUI 会话里调用它。**全部实验都在 `web`（GUI）profile 上进行**。
->
-> **工作方式**：教师投屏讲解演示；学生全程在**自己机器的 dsh web（deepseek harness）会话里**完成任务——创建文件、安装插件、调用工具都通过指挥会话里的 agent 完成，不需要外部编辑器。分工一句话：**你负责指令、验收与理解，agent 负责敲键盘；重启权永远在你自己手里**（见第二步的重启警告）。
+> 本文档是插件实验的**开发篇（提供者篇）**：在 `dsh-plugin-install-lab.md` 里你是插件的**消费者**（把第三方插件 dsh-cite 装进 `web` profile），这一份你当一次**提供者**——指挥 dsh web 会话里的 agent 创建迷你社会仿真工具插件 dsh-segregation（谢林隔离动态模拟器），给模型注册一个工具，并让 agent 在 GUI 会话里调用它。**全部实验都在** `web`**（GUI）profile 上进行**。
 
 ## 实验目标
 
@@ -43,6 +41,8 @@
 |---|---|---|---|---|
 | **host 插件** | dsh 服务器进程 | 模型 | `ctx.tools.register` 等注入服务 | ① dsh-segregation（你开发） |
 | **Client-UI 插件** | 浏览器 | 人 | `package.json` 的 `dsh.client` 声明浏览器 bundle | ② dsh-schelling-ui（你开发） |
+
+其中 host 插件那行的 `ctx.tools.register`，是插件把工具递给模型的入口：在 `apply(ctx)` 里注册之后，聊天里的模型才看得见、调得动它——插件的能力由此接进 deepseek harness（第3节与第一步会拆开讲）。
 
 ## 第2节 · 谢林隔离模型：从 1971 年的论文到本实验
 
@@ -89,18 +89,15 @@ agent 会现场生成插件。注意：**agent 生成的代码每次都不一样
 
 跟着读，核对三处（对应第1节表格的三行）：
 
-- **`package.json`**：找得到 `"dsh": { "bundle": ... }` 声明——“装了能挂上”的通行证
-- **`cordis.patch.yml`**：往插件树插入了哪个条目——id 是什么、指向哪个包
-- **`index.js`**：`export const name` / `export const inject` / `export function apply(ctx)` 三要素；apply 里 `ctx.tools.register` 怎么写的——`parameters` 是给模型看的 JSON Schema（模型靠它决定怎么传参），`output: { schema, render }` 是 dsh 0.3.0rc2 的必填项
+- `package.json`：找得到 `"dsh": { "bundle": ... }` 声明——“装了能挂上”的通行证
+- `cordis.patch.yml`：往插件树插入了哪个条目——id 是什么、指向哪个包
+- index`.js`：`export const name` / `export const inject` / `export function apply(ctx)` 三要素；apply 里 `ctx.tools.register` 怎么写的——`parameters` 是给模型看的 JSON Schema（模型靠它决定怎么传参），`output: { schema, render }` 是 dsh 0.3.0rc2 的必填项
 
 **三、装上它，跑一把。** 与第二步同一条命令，先在迷你插件上走一遍完整流程：
 
 1. 在会话里发：
-
    > 请执行 `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-mini-hello`，把命令输出原样给我。
-
 2. **你自己在终端重启** `dsh web`（插件树在进程启动时合成，无热重载——第二步的重启警告）。重启后先问 agent“你写的加载日志是哪一行”，再对照启动日志，确认插件真的被加载。
-
 3. 在聊天里说“**跟张三打个招呼**”——agent 应当调用 `say_hello`，你在回复里看到一句问候。这就是“能跑”：模型看见工具 → 调用 → `execute` 返回数据 → `output.render` 渲染成文本。
 
 跑不通（日志没有、工具调不动）就把现象发回给 agent，让它对照上面三处核对修正——这本身就是一次“指挥 agent 调试”的练习。玩完按第八步让 agent remove 掉，不要留在 profile 里。
@@ -416,7 +413,7 @@ export function apply(ctx) {
 - **单帧指标** `segregationIndex()`：算某一帧的"体检报告"（同类比例、满意/不满意计数），纯函数、可脱离 dsh 独立单测；主循环每一步都调用它记录轨迹。教师实测配了 14 条断言：全同网格 0 步收敛、混居网格收敛且 agent 数守恒、同 seed 逐字节一致、不同 seed 轨迹不同、满棋盘格被 maxSteps 截断、6 种非法输入报错——全部通过
 - **单步演化** `step()`：找出不满意 agent → 种子随机洗牌（决定谁先搬）→ 逐个搬迁。注意"试探-撤回"的写法：把 agent 临时放进空格、算搬过去是否满意、再撤回，收集所有"搬后会满意"的候选格随机挑一个
 - **主循环** `runSchelling()`：循环 `step` 直到"无人不满意"（收敛）或 `maxSteps` 截断，记录每一步轨迹
-- **工具注册部分** `ctx.tools.register({...})`：`parameters` 是给模型看的 JSON Schema（它靠这段描述决定怎么传参）；**`output` 是 dsh 0.3.0rc2 的必填项**——`execute` 返回结构化数据对象，`output.render` 负责把数据渲染成给模型看的文本（这个形态参照 dsh-cite 源码 `lib/tools.js`）。教师第一版漏了 `output`，实测报错形如 `tool "<你注册的工具名>" must declare output { schema, render, presentationMeta? }`、插件条目激活失败（stderr 里 `1 entry did not activate`）——报错也是信息，记入交付物
+- **工具注册部分** `ctx.tools.register({...})`：`parameters` 是给模型看的 JSON Schema（它靠这段描述决定怎么传参）；`output` **是 dsh 0.3.0rc2 的必填项**——`execute` 返回结构化数据对象，`output.render` 负责把数据渲染成给模型看的文本（这个形态参照 dsh-cite 源码 `lib/tools.js`）。教师第一版漏了 `output`，实测报错形如 `tool "<你注册的工具名>" must declare output { schema, render, presentationMeta? }`、插件条目激活失败（stderr 里 `1 entry did not activate`）——报错也是信息，记入交付物
 
 ## 第二步 · 安装（link 模式）
 
@@ -431,7 +428,7 @@ agent 替你跑命令，你盯着执行输出看——那就是"四步暗箱"的
 ## 第三步 · 验证（三个观察点，全部实测）
 
 1. `profiles\web\package.json`：dependencies 出现 `link:C:/dsh-work/dsh-segregation-demo/dsh-segregation`，bundles 同样被自动追加（因为 manifest 声明了 `dsh.bundle`）
-2. **插件树里出现新层**：在 GUI 会话里发——"运行 `<你的venv>\Scripts\dsh.exe --profile web --dump-config`，把输出里所有以 `# == ` 开头的层标题列给我"（venv 路径换成你自己机器上的；与 `dsh-plugin-install-lab.md` 第3节证据点 2 同一条问法，命令三部件拆解也在那里）。应看到 `# == dsh-segregation`，下面是 patch 插入的 `- id: segregation` 条目
+2. **插件树里出现新层**：在 GUI 会话里发——"运行 `<你的venv>\Scripts\dsh.exe --profile web --dump-config`，把输出里所有以 `# ==`  开头的层标题列给我"（venv 路径换成你自己机器上的；与 `dsh-plugin-install-lab.md` 第3节证据点 2 同一条问法，命令三部件拆解也在那里）。应看到 `# == dsh-segregation`，下面是 patch 插入的 `- id: segregation` 条目
 3. **插件真的跑了**：重启 `dsh web`（**你自己在终端做**，见第二步的重启警告），启动终端应打印 `[segregation] plugin loaded!`——这是你指挥 agent 落盘的代码在 dsh 启动时执行的直接证据（实测：启动干净、stderr 零错误）
 
 ## 第四步 · 让 agent 调用你的工具
@@ -665,7 +662,7 @@ export function apply(ctx) {
 
 > 请执行 `dsh plugin --profile web add C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui`，把命令输出原样给我。
 
-**重启 `dsh web`**（你自己在终端做，第二步的重启警告），然后验证三个观察点（同第三步）：
+**重启** `dsh web`（你自己在终端做，第二步的重启警告），然后验证三个观察点（同第三步）：
 
 1. `profiles\web\package.json`：dependencies 出现 `link:C:/dsh-work/dsh-segregation-demo/dsh-schelling-ui`，bundles 同样被追加
 2. `--dump-config` 出现 `# == dsh-schelling-ui` 层
@@ -738,7 +735,6 @@ export function apply(ctx) {
 工作台负责探索，聊天工具负责验证。**这就是"任意网格"的用法**：run_schelling 的 `grid` 参数接受任何不超过 40×40 的"数组的数组"（每格 `"A"`/`"B"`/`"."`），把它写进聊天提示就行——
 
 1. **棋盘格不收敛**：先把你的预测**写下来**——下面这个 6×6 满棋盘格（A/B 交替、无空格）+ tolerance 0.8 会发生什么？再把网格发给 run_schelling 实测验证：
-
    > 请用 run_schelling 工具模拟这个网格，tolerance 用 0.8，seed 用 42：
    > [["A","B","A","B","A","B"],
    > ["B","A","B","A","B","A"],
@@ -772,11 +768,9 @@ export function apply(ctx) {
 link 模式下改完代码**重启即生效**，无需重装。
 
 - **学生练习 · 每步只允许 1 个不满意者做选择**（把"同步更新"改成"序贯更新"）：第一步的 `step()` 里，本步开始时判定的全部不满意者会按随机顺序各做一次"搬或不搬"的选择——这是"同步更新"（parallel update）的变体；现实里的个体决策往往是序贯的：一个时刻只有少数人（甚至一个人）在搬家。指挥 agent 改 ① 的 `step()`：
-
-   > 请把 `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` 里 `step()` 的规则改成：每一步只允许 1 个不满意者做选择——从本步的不满意者里随机挑一个，把它搬到一个"搬后会满意"的空格，其余不满意者本步不动；其余规则（四邻域、阈值判定、试探-撤回、种子随机、maxSteps 截断）全部保持不变。改完把 `step()` 的完整代码回显给我。
+  > 请把 `C:\dsh-work\dsh-segregation-demo\dsh-segregation\index.js` 里 `step()` 的规则改成：每一步只允许 1 个不满意者做选择——从本步的不满意者里随机挑一个，把它搬到一个"搬后会满意"的空格，其余不满意者本步不动；其余规则（四邻域、阈值判定、试探-撤回、种子随机、maxSteps 截断）全部保持不变。改完把 `step()` 的完整代码回显给我。
 
    改完**自己重启** `dsh web`，重跑第四步金标准（tolerance 0.4、seed 42、同一张网格），对照教师实测（2026-12-18）：
-
    | | 原规则：全部不满意者各动一次 | 新规则：每步只允许 1 个不满意者动 |
    |---|---|---|
    | 轨迹 | 0:40 → 1:10 → 2:1 → 3:0 | 0:40 → 1:38 → … → 31:0（长而慢，中间有反复） |
@@ -786,10 +780,10 @@ link 模式下改完代码**重启即生效**，无需重装。
    （换 tolerance 0.3/0.6、换 seed 也测过：原规则 2–5 步收敛、新规则 19–50 步收敛，终局隔离指数两边都高——**定性结论不变，变的只是过程**。）
 
    观察问句（写进交付物）：
-   - 收敛变快还是变慢？慢了多少？为什么？
-   - 不满意数的下降曲线形状变了吗？新规则里有反复（如第 9 步不满意数从 26 回升到 27）——为什么"好意"的搬迁可能让局面短暂变糟？
-   - 终局隔离格局变了吗？这条练习改的是"过程"还是"结果"？
-   - 这对应社会仿真的哪个概念？（提示：同步更新 vs 序贯/异步更新——个体决策的时间尺度）
+  - 收敛变快还是变慢？慢了多少？为什么？
+  - 不满意数的下降曲线形状变了吗？新规则里有反复（如第 9 步不满意数从 26 回升到 27）——为什么"好意"的搬迁可能让局面短暂变糟？
+  - 终局隔离格局变了吗？这条练习改的是"过程"还是"结果"？
+  - 这对应社会仿真的哪个概念？（提示：同步更新 vs 序贯/异步更新——个体决策的时间尺度）
 
    做完别忘了：② 工作台是独立实现，不会跟着 ① 变——这正验证第4节"同一模型的两套实现"。之后若要做 E5 类对照，先把 ① 改回原规则，或明确两边口径一致。
 - **自由探索 · 「创建你的插件」按钮**（教师实测 2026-12-17）：dsh web 侧栏有「创建你的插件」入口——点击后聊天输入框会预置一句提示词「创建一个带左侧栏入口的 DSH 插件。」，发送后由会话里的 agent 接管、自由生成插件代码。注意与正式路径的对照：agent 自由生成的代码**每次都不一样**，挂载契约对不对也全靠运气——所以它适合课后自由探索（看看 agent 还会搭出什么结构、装得上装不上），**正式实验仍走"骨架 + 规格"这条路**。受控复现 vs 自由生成，两种方式的分工正是本实验想让你体会的
@@ -807,7 +801,7 @@ dsh plugin --profile web remove dsh-segregation
 dsh plugin --profile web remove dsh-schelling-ui
 ```
 
-（没装过工作台的同学第二条可省。）卸完同样要**你自己在终端重启** `dsh web` 才生效。web profile 目录本身**不删**（它是课程在用的 GUI 配方；本实验只在其内装卸包，`dsh-plugin-install-lab.md` 第5节末尾有统一清理清单）。
+（没装过工作台的同学第二条可省。）卸完同样要**你自己在终端重启** `dsh web` 才生效。web profile 目录本身**不删**（它是课程在用的 web profile；本实验只在其内装卸包，`dsh-plugin-install-lab.md` 第5节末尾有统一清理清单）。
 
 > **写 JSON/YAML 的 BOM 坑**（2026-12 实测踩过）：PowerShell 的 `Set-Content -Encoding UTF8` 会写入 BOM 头，dsh 解析 manifest 时报 `SyntaxError: Unexpected token`、安装被拒绝。让 agent 落盘时，指令里要注明「UTF-8 无 BOM」（第一步的指令模板已含）；若用 PowerShell 手工写，用 `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))`。
 
@@ -825,7 +819,7 @@ dsh plugin --profile web remove dsh-schelling-ui
 
 ## 卡住了（开发向）
 
-- **工具注册失败 `must declare output { schema, render, presentationMeta? }`** → dsh 0.3.0rc2 的 `ctx.tools.register` 必填 `output`：`execute` 返回结构化数据对象、`output.render` 渲染成文本（第一步的骨架即此形态；stderr 里会看到 `1 entry did not activate`）
+- **工具注册失败** `must declare output { schema, render, presentationMeta? }` → dsh 0.3.0rc2 的 `ctx.tools.register` 必填 `output`：`execute` 返回结构化数据对象、`output.render` 渲染成文本（第一步的骨架即此形态；stderr 里会看到 `1 entry did not activate`）
 - **agent 说找不到 run_schelling 工具** → ① 重启 `dsh web`（插件树启动时合成，无热重载）；② `--dump-config` 里确认有 `# == dsh-segregation` 层；③ 检查给你的网格是"数组的数组"、格子只取 `"A"`/`"B"`/`"."`
 - **侧栏没有「谢林模型」** → ① 重启 `dsh web`（插件树启动时合成，无热重载）；② `--dump-config` 里确认有 `# == dsh-schelling-ui` 层；③ 确认安装路径是 `C:\dsh-work\dsh-segregation-demo\dsh-schelling-ui`（你自己开发的那个）
 - **面板打不开 / 打开是空白 / 有侧栏图标但没面板** → host 半身加载了、浏览器 bundle 没挂上：核对三件事——`package.json` 的 `dsh.client` 声明在不在、`lib\client.js` 的 `window.__ModuleLoader__.load` 契约是否与骨架一致（id、factory(require)、返回 { inject, apply }）、改完是否重启过。对照课程仓库参考实现（`ai4s\weeks\week07\dsh-schelling-ui\lib\client.js`）逐段比
@@ -834,8 +828,8 @@ dsh plugin --profile web remove dsh-schelling-ui
 - **报告"达到 maxSteps 仍未收敛"** → 不一定是 bug：网格满员无空格时谁也想不动（见第六步 E4 棋盘格实验）；或 tolerance 太高。加大 maxSteps、调低 tolerance 再试
 - **网格太大 / 轨迹太长** → 网格上限 40×40；轨迹超过 12 步时 render 会自动省略中段（显示前 8 步与后 3 步）
 - **改了代码不生效** → link 模式下必须**重启** `dsh web`（插件树启动时合成，无热重载）；确认你改的是源目录 `C:\dsh-work\dsh-segregation-demo\dsh-segregation\`（host）或 `...\dsh-schelling-ui\`（工作台）——node_modules 里那两个是指向它们的 junction，不是副本
-- **安装被拒 `Cannot validate installed package ... SyntaxError`** → BOM 头（见上面的坑）；用无 BOM 方式重写文件
-- **agent 落盘的文件装不上 / 报 `SyntaxError`** → 多半是编码走了样（BOM 头）或字符被改动：让 agent 重新以 UTF-8 无 BOM 保存，并与你贴的正源代码逐字符核对
+- **安装被拒** `Cannot validate installed package ... SyntaxError` → BOM 头（见上面的坑）；用无 BOM 方式重写文件
+- **agent 落盘的文件装不上 / 报** `SyntaxError` → 多半是编码走了样（BOM 头）或字符被改动：让 agent 重新以 UTF-8 无 BOM 保存，并与你贴的正源代码逐字符核对
 - **会话突然断线 / 页面连不上了** → 你让 agent 重启了 `dsh web`——它重启的就是你自己连着的这个服务。预期行为：回到终端重新运行启动命令、刷新浏览器重新登录即可
 - 安装类问题（`'pnpm' 不是内部或外部命令`、compression 冲突、端口被占用等）→ 见 `dsh-plugin-install-lab.md` 文末"卡住了"
 - 卡住 → 问 AI（附报错）→ 同学互助 → 举手教师

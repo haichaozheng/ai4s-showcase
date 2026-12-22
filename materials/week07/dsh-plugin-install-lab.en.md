@@ -1,304 +1,340 @@
-# Week 07 · dsh Plugin Installation Lab: the profile Concept, Installing a Third-Party Plugin into web, Discovery and Self-Check (dsh-plugin-install-lab)
+# Week 07 · dsh Plugin-Installation Lab: the profile concept, installing third-party plugins into web, discovery and self-check (dsh-plugin-install-lab)
 
-> This document is the **installation half** of the Week 07 plugin lab: Section 1 covers the concepts (what a profile is, how the plugin tree is composed); Section 2 covers prerequisite checks and the essence of installing a plugin; Section 3 installs a third-party plugin into the `web` profile used by the course and shows, in the browser, all the evidence that "installed = mounted"; Section 4 gives the after-class plugin discovery and self-check workflow; Section 5 wraps up the mechanics and the security red lines. **All hands-on work is done on the `web` (GUI) profile** — plugin effects appear directly in the browser, with the terminal evidence points serving as "unboxing inspection". We recommend covering Section 1 in class and demonstrating Section 3, then treating the remaining sections as after-class extended exercises.
+> This document is the **installation volume** of the Week 07 plugin lab: Section 1 covers the concepts (what a profile is, how the plugin tree is synthesized), Section 2 the prerequisite checks and the essence of installing a plugin, Section 3 installs a third-party plugin into the course's `web` profile and shows you, in the browser, all the evidence that "installed = mounted", Section 4 gives the plugin-discovery and pre-install verification workflow and closes with an in-class exercise installing and trying dsh-ai4scholar, and Section 5 closes with the mechanics summary and security red lines. **All experiments run on the `web` (GUI) profile** — plugin effects appear directly in the browser, with terminal evidence points as "open-the-box checks". In class we plan to lecture Section 1, demonstrate Section 3, and do the Section 4 installation exercise live; the remaining sections are after-class extension experiments.
 >
-> All commands and error outputs in this document were verified on 2026-12-17 in the course environment (dsh 0.3.0rc2 / Windows).
+> All commands and error messages in this document were tested on 2026-12-17 in the course environment (dsh 0.3.0rc2 / Windows).
 
-## Lab Objectives
+## Lab objectives
 
 **Concepts**:
 
-- Be able to explain dsh's "everything is a plugin" architecture in your own words: a profile is a named recipe for a plugin tree
-- Be able to state the essence of plugin installation: `dsh plugin add` = pnpm package installation + manifest registration, touching only three places on disk in the whole process
+- Be able to explain in your own words dsh's "everything is a plugin" architecture: a profile is a named configuration of a plugin tree
+- Be able to state the essence of plugin installation: `dsh plugin add` = pnpm installing a package + manifest registration, touching only three places on disk throughout
 - Be able to explain "why web is a separate profile"
-- Understand the security boundaries of plugin installation: supply-chain risk, build authorization, version gating
+- Understand the security boundary of plugin installation: supply-chain risk, build authorization, version gating
 
 **Hands-on**:
 
-- Install/uninstall a third-party plugin (dsh-cite), be able to point out the three evidence points that "installed = mounted", and find its effect in the browser
-- Master the plugin discovery channels and the pre-installation existence-verification workflow
+- Install/uninstall a third-party plugin (dsh-cite), point out the three evidence points of "installed = mounted", and find its effect in the browser
+- Master the plugin discovery channels and the pre-install existence-verification workflow, and independently complete the full verify → install → accept → try loop on a real package (dsh-ai4scholar) (Section 4 exercise)
 
 ---
 
-## Section 1 · Conceptual Foundations: The Plugin Mechanism
+## Section 1 · Conceptual foundation: the plugin mechanism
 
-### The profile mechanism: a named recipe for the plugin tree
+### The profile mechanism: a named configuration of a plugin tree
 
-**One-sentence definition**: a profile = a named recipe for a plugin tree. The dsh runtime itself contains no functionality at all — all capability comes from plugins; a profile is simply the list that says "which plugins are mounted at startup, and with what configuration". The `profile="sdk-minimal"` parameter in SDK scripts and the `dsh web` command both essentially amount to **choosing which list to use**.
+**One-sentence definition**: profile = a named configuration of a plugin tree. The dsh runtime itself contains no functionality; all capabilities are plugins; a profile is simply the list of "which plugins to mount at startup, each with what configuration". The `profile="sdk-minimal"` parameter in an SDK script and the `dsh web` command are, in essence, both **choosing which list to use**.
 
-**Physical structure** (auto-generated on first startup by the home initialization, located at `$DSH_HOME/profiles/<name>/`):
+**Physical structure** (auto-generated by home initialization after the first dsh start, at `$DSH_HOME/profiles/<name>/`):
 
 ```
 C:\dsh-work\dsh-home-w7\profiles\
-├── sdk\               ← 默认标准组合
-├── sdk-minimal\       ← 课程用的极简配方（SDK 脚本路线用的就是它）
-│   ├── package.json           ← 声明用哪些插件包（配方原料）
-│   ├── cordis.yml             ← 根条目列表（空，注释明说"别改我"）
-│   ├── cordis.patch.yml       ← 用户补丁层：覆盖/禁用/插入插件条目
-│   └── pnpm-workspace.yaml    ← 插件依赖解析
-└── web\               ← dsh web 用的配方（GUI 全家桶；本实验的安装目标）
+├── sdk\               ← default standard combination
+├── sdk-minimal\       ← the course's minimal profile (the SDK script route uses this)
+│   ├── package.json           ← declares which plugin packages (raw material of the plugin tree)
+│   ├── cordis.yml             ← root entry list (empty; the comment says "don't touch me")
+│   ├── cordis.patch.yml       ← user patch layer: override / disable / insert plugin entries
+│   └── pnpm-workspace.yaml    ← plugin dependency resolution
+└── web\               ← the profile used by dsh web (the full GUI bundle; the installation target of this lab)
 ```
 
-**Composition order** (later layers override earlier ones; four layers verified on 0.3.0rc2):
+**Synthesis order** (later layers override earlier ones; four layers measured on 0.3.0rc2):
 
 ```
-bundle 层（package.json 的 dsh.profile.bundles 按序列出的各组合包，默认配置）
-   ↓ 被覆盖
-profile 用户层（profiles/<名字>/cordis.patch.yml）
-   ↓ 被覆盖
-home 级层（$DSH_HOME/cordis.patch.yml——各 profile 共享的机器偏好；实测存在，
-            文件写坏会直接报 "failed to parse patches"）
-   ↓ 被覆盖
-CLI 层（dsh --patch <文件>，命令行临时叠加，可重复、按参数顺序）
+bundle layer (in the order of the dsh.profile.bundles list in package.json, stacking each
+            combination package's own cordis.patch.yml — an instruction file written by the
+            package author declaring "which entries to insert into the plugin tree,
+            each with what default config"; the stack is the plugin tree's "factory default")
+   ↓ overridden by
+profile user layer (profiles/<name>/cordis.patch.yml)
+   ↓ overridden by
+home-level layer ($DSH_HOME/cordis.patch.yml — machine preferences shared by all profiles;
+            optional layer: the course home currently has no such file, so this layer is
+            empty; if you create it and write it badly, you get a direct "failed to parse patches" error)
+   ↓ overridden by
+CLI layer (dsh --patch <file>, stacked temporarily on the command line, repeatable, applied in argument order)
    ↓
-最终插件树（启动那一刻合成进内存）
+final plugin tree (synthesized into memory at the moment of startup)
 ```
 
-**How to read a patch file**: `cordis.patch.yml` is a list at the top level, and each entry is one "modification instruction" for the plugin tree — there are only three kinds of instruction:
+**What a combination package is**: an npm package that carries its own "mounting manual" (the `cordis.patch.yml` referred to above). The difference from an ordinary npm package: installing an ordinary package only puts code into `node_modules` and does not enter the plugin tree; only a combination package gets its manual read by dsh at startup, hanging its plugins onto the tree — this is the watershed of "installed ≠ mounted" (see Section 3's four-step breakdown for the identification mechanism).
+
+**How to read a patch file**: the top level of a `cordis.patch.yml` is a list; each item is one "modification instruction" to the plugin tree — and there are only three kinds of instructions:
 
 | Instruction | What it does | Intuition |
 |---|---|---|
-| **Modify by id** | Finds the existing plugin with the given `id` and replaces its `config` | Changing one line in the recipe |
-| **Disable** | Writes `disabled: true` for the given `id`; that plugin is not mounted | Skip this dish for now |
-| **insert** | Inserts a brand-new entry into the tree (this is exactly what the `cordis.patch.yml` contributed by a self-made plugin uses: under `- insert:` come the two lines `- id: segregation` and `name: dsh-segregation`) | Adding a new line to the recipe |
+| **Modify by id** | Find the existing plugin with the given `id` and replace its `config` | Change one line in the profile |
+| **Disable** | Write `disabled: true` for a given `id`; that plugin is not mounted | Skip this dish for now |
+| **insert** | Insert a brand-new entry into the tree (this is exactly what a self-made plugin's contributed `cordis.patch.yml` uses: under `- insert:` hang the two lines `- id: segregation` and `name: dsh-segregation`) | Add a new line to the profile |
 
-Take the first entry of the course home's web profile patch (pinning the session log to uncompressed — see the "Troubleshooting" entry at the end for what conflict you would hit without this patch) as an example:
+Take the first item of the course home's web profile patch (pinning session logs to uncompressed — see the "Stuck?" section at the end for the conflict you'd hit without it) as an example:
 
 ```yaml
-- id: session-persistence-jsonl          # 改谁：这个 id 对应的插件
-  config:                                # 新配置——整体替换而非深合并（坑 1）
-    root: !!js dshHomePath('sessions')   # 生成 sessions 目录的实际路径
-    compression: none                    # 不压缩，日志可直接打开审计
+- id: session-persistence-jsonl          # modify whom: the plugin with this id
+  config:                                # new config — whole replacement, not deep merge
+    root: !!js dshHomePath('sessions')   # generates the actual path of the sessions directory
+    compression: none                    # no compression, so logs can be opened and audited directly
 ```
 
-Two pitfalls, both actually hit in the course:
+**Patches do not cross profiles**: modifying by id only changes **this entry in this tree**; to change the same plugin in another profile, you must write it again in that profile's patch file (or write a home-level shared patch, see the synthesis order above). For example, `session-persistence-jsonl` exists in all three trees (web/sdk/sdk-minimal), and the course's `compression: none` is written into the patch files of web and sdk separately (sdk-minimal's default is already none, no pinning needed). The same plugin may even have different ids in different profiles' trees (measured: the web tree calls it `session-persistence-jsonl`, the sdk-minimal tree calls it `sessions`).
 
-1. **config is replaced wholesale, not deep-merged**: the config you write **entirely replaces** the entry's original configuration — if you write only the single line `compression: none`, the original `root` configuration is lost and the plugin simply stops working. So when you change one item you must write out all the remaining configuration together (which is why the example above includes `root` as well; see the "Troubleshooting" entry at the end for what the conflict error looks like and how to fix it)
-2. **Check the host when disabling**: some plugins are also the **host** of UI components — for example, the directory dialog UI is carried by `directory-picker`; disable it and the "Select workspace" entry point in the GUI disappears along with it
+The `!!js` prefix can be added to any config value and means "evaluate this value as JavaScript code at startup" instead of treating it as a plain string — in the example, `dshHomePath('sessions')` is a function call that generates the real path only at runtime.
 
-**Patches do not cross profiles**: modifying by id only changes **that entry in that tree**; if the same plugin needs to be modified in another profile, you must write it again in that profile's patch file (or write a home-level shared patch — see the composition order above). For example, `session-persistence-jsonl` exists in all three trees web/sdk/sdk-minimal, and the course's `compression: none` was written into the patch files of web and sdk separately (sdk-minimal's default value is already none, so no patch is needed there). The same plugin may even have a different id in different profiles' trees (verified: it is called `session-persistence-jsonl` in the web tree and `sessions` in the sdk-minimal tree)
-
-The `!!js` prefix can be added to any configuration value, meaning "evaluate this value as JavaScript code at startup" rather than treating it as an ordinary string — the `dshHomePath('sessions')` in the example is a function call that produces the real path only at runtime.
-
-**Verified comparison of the three profiles in this course**:
+**Measured comparison of the course's three profiles**:
 
 | | `sdk` (default) | `sdk-minimal` (course SDK route) | `web` (GUI route) |
 |---|---|---|---|
-| Tool set | Full (includes file editing, etc.) | Persistent shell + image reading, no editing tools | Full browser UI suite |
-| Sandbox | workspace-write (ACL Win32 5 unavailable in local testing) | **danger-full-access (no sandbox)** | — (GUI goes through the approval channel) |
-| Session log compression | Default zstd (already patched to none) | Default none | Default zstd (already patched to none) |
+| Toolset | Full (including file editing etc.) | Persistent shell + image reading, no editing tools | Full browser UI bundle |
+| Sandbox | workspace-write (measured ACL Win32 5 unusable on this machine) | **danger-full-access (no sandbox)** | — (GUI uses the approval channel) |
+| Session-log compression | Default zstd (patched to none) | Default none | Default zstd (patched to none) |
 
-For a minimal profile to use an editor you must explicitly patch it in (the "explicitly enable str_replace_editor" section of the official documentation). The course first runs through the GUI (web) and sdk-minimal routes; afterwards you may try the standard combination (if you hit sandbox ACL errors, keep using sdk-minimal).
+To use an editor with the minimal profile you must explicitly patch it in (the official docs' "explicitly enable str_replace_editor" section). The course first runs the GUI (web) and sdk-minimal routes, then may try the standard combination (if you hit the sandbox ACL error, stay on sdk-minimal).
 
 ### Why web is a separate profile: the boundary between profile and home
 
-Seeing the three profiles above as independent, the natural question is: GUI and SDK do the same job, so why can't they share one profile? The answer lies in **the profile's unit of partitioning being the "application form", not the "user" or the "data"**:
+Seeing the three profiles each stand alone, the natural question is: GUI and SDK do the same task, why can't they share one profile? The answer is that **the unit of profile partitioning is the "application form", not the "user" or the "data"**:
 
-- The **sdk family's** entry plugin is `sdk-jsonrpc-server` — the runtime is embedded as a library into your Python process and communicates via JSON-RPC; there is no interface and **no approval channel** (this is the tree-level reason for the "asymmetry of approval channels" under "Security boundaries" below)
-- **web's** entry plugins are `webserver` + `web-app` — they start an HTTP server, host the front end, and mount the full suite of UI plugins (file sidebar, terminal sidebar, approval dialogs, plugin manager, …; `--dump-config` verified: the web tree has **357 entries** vs. **39** for sdk-minimal)
+- The **sdk family**'s entry plugin is `sdk-jsonrpc-server` — the runtime is embedded as a library into your Python process and communicates over JSON-RPC; there is no interface, and **no approval channel** (the tree-level reason for the "asymmetry of approval channels" in the "security boundary" below is here)
+- **web**'s entry plugins are `webserver` + `web-app` — they start an HTTP server, host the frontend, and mount the full UI plugin set (file sidebar, terminal sidebar, approval popups, plugin manager, ...; `--dump-config` measured **357 entries** in the web tree vs **39** in sdk-minimal)
 
-These two entry sets are not interchangeable: the GUI is not "the SDK with a skin added" but an entirely different set of top-level application plugins — one blueprint can only have one architectural style, so the two must be split into two profiles.
+These two entry sets are not interchangeable: the GUI is not "the SDK with a skin", but a completely different set of top-level application plugins — one blueprint can only have one architectural style — so they must be split into two profiles.
 
-The data layer, however, is indeed shared — this is the part that intuition says "should be one set": the three profiles **share the same home** — the same `sessions/` logs, the same `storages/` workspace registry; GUI sessions and SDK sessions are neighbors on disk. The boundary is therefore:
+But the data layer is indeed shared — this is the part of the intuition that "should be one set": the three profiles **share the same home** — the same `sessions/` logs, the same `storages/` workspace manifests; GUI sessions and SDK sessions are neighbors on disk. The dividing line is therefore:
 
 ```
-数据（sessions、storages、凭据） → home 级共享，三个 profile 共用
-能力（插件树）                   → profile 级各自一套，互不相同
+Data (sessions, storages, credentials) → shared at home level, common to all three profiles
+Capabilities (plugin trees)            → one set per profile, all different
 ```
 
-The compression-conflict entry in "Troubleshooting" at the end is precisely the counter-example that illustrates this boundary: `compression` is a configuration of **a node in the tree** (each of the three profiles configures its own), but they write to **the same data directory** — different trees, shared data, so the consistency check naturally blows up. Analogy: a profile is a car model blueprint (sedan / track minimal edition / motorhome with a living room), and the home is the garage — a motorhome and a sedan cannot share one blueprint (the living room won't fit into a sedan), but the maintenance records are written in the same notebook.
+The compression-conflict item in "Stuck?" at the end is the negative teaching example of this boundary: `compression` is the config of a **node in the tree** (each of the three profiles configures its own), but they write to **the same data directory** — different trees, shared data, and the consistency check naturally blows up. Analogy: a profile is a car-model blueprint (sedan / track minimalist / motorhome with a living room), home is the garage — a motorhome and a sedan can't share one blueprint (a living room doesn't fit in a sedan), but the maintenance records are written in the same notebook.
 
-**One-sentence mnemonic**: a profile partitions the "capability form" (which plugins are installed, how the system serves the outside world); the home stores the "shared data" (logs, state).
+**One-sentence mnemonic**: a profile partitions "capability forms" (which plugins to install, how to serve the outside world); home stores "shared data" (logs, state).
 
-### Inspecting the recipe yourself
+### Check the profile yourself
 
-The main path is to **ask the agent directly in the GUI** (it is capable of running these check commands itself, and the commands and outputs are also recorded in this session's trajectory log for review at any time — "auditing the agent with the agent" starts from the very first lesson):
+The command to run in this section: `dsh --profile web --dump-config` — in one sentence: it synthesizes the web profile's plugin tree and prints the complete YAML to the terminal (read-only diagnostics).
 
-> In a GUI session, send: "Run `dsh --profile sdk-minimal --dump-config` and tell me what the `compression` configuration of `session-persistence-jsonl` is."
+The main path is to **ask the agent directly in the GUI** (it is capable of running these check commands itself, and the commands and output are also recorded in this session's trajectory log, available for review at any time — "using an agent to audit an agent" starts from the very first lesson):
 
-Verified in the December 2026 class: the agent runs the command through the shell tool in the GUI and reports the result (the service process inherited `DSH_HOME` from the launching terminal, so the child process can use it directly); if you follow up asking "what does the plugin tree look like", it can even interpret it grouped by function — the commands and outputs of this exchange are all recorded in the session trajectory, making it review material in itself. If the agent says it cannot find the command or environment, fall back to running the terminal commands yourself (both verified working, assuming `$env:DSH_HOME` is set):
+> In a GUI session, send: "Run `dsh --profile web --dump-config` and tell me what the `compression` config of `session-persistence-jsonl` is."
 
-```powershell
-.\.venv\Scripts\dsh.exe --profile sdk-minimal --dump-config            # 看合成后的完整插件树（YAML）
-.\.venv\Scripts\dsh.exe --profile sdk-minimal --dump-config-schema     # 看该 profile 全部插件的配置 schema（JSON，含默认值；0.3.0rc2 实测必须带 --profile）
-```
+2026-12 classroom test: the agent executes the command via the shell tool inside the GUI and reports the result (the service process inherited `DSH_HOME` from the starting terminal, so child processes can use it directly); pressed further on "what does the plugin tree look like", it can even interpret it grouped by function.
 
-The `--profile web --dump-config` run in Section 3 follows the same pattern — the breakdown of the GUI prompt and command into three parts is in Section 3, evidence point 2.
+**Security boundary (must observe)**:
 
-There is also one disaster-recovery command that **should not be run in class** (it overwrites the profile entirely), to be used only when a configuration has been broken and needs to be reset:
+- "Everything is a plugin" means **community plugins have the same permissions as first-party plugins** — there is supply-chain risk. In class we only install teacher-specified / self-made plugins (see the sections below for hands-on experiments; package-selection criteria and security red lines are in Section 5)
+- The SDK's minimal profile is fixed to full-access permissions (the shell can modify any path visible to the runtime) — so the "disposable workspace" discipline (dsh's task directory is always a freshly created empty directory, never a personal directory or the course repo) is not a suggestion, it is a requirement
+- Run in a container / disposable directory; never point at your personal home directory
+- **The approval channels of the two routes are asymmetric**: the GUI can ask "may I?" on the spot; the SDK non-interactive session has no approval channel — so on the SDK route the permission boundary can only be fixed in advance by the profile (`sdk-minimal` = full access), and the disposable-workspace discipline is the only fallback
 
-```powershell
-.\.venv\Scripts\dsh.exe --profile sdk-minimal --from-default-profile sdk-minimal  # 用官方模板重建被改坏的 profile
-```
-
-**Why this design is worth remembering**: ① Reproducibility = auditability — your behavior boundaries (permissions, tool set, log format) are all written in YAML in the profiles directory; they are files, diffable, and can be included in deliverables — far more solid than "what you clicked in the interface"; ② This is where "everything is a plugin" lands — even the compression method and sandbox switches are plugin configuration entries; there is no hard-coded privileged kernel; ③ Every pitfall encountered earlier (sandbox, compression conflicts, picker) ultimately converges to "changing one line in one recipe" — when troubleshooting dsh, first ask "which recipe did this process start with".
-
-**Security boundaries (must be observed)**:
-
-- "Everything is a plugin" means **community plugins have the same privileges as first-party plugins** — supply-chain risk exists. In class, install only teacher-specified/self-made plugins (see the individual sections below for the hands-on lab; package-selection criteria and security red lines are in Section 5)
-- The SDK's minimal profile uses full access by default (the shell can modify any path visible to the runtime) — so the "disposable workspace" discipline (use only newly created empty directories as dsh's task directory, not personal directories or the course repository) is not a suggestion but a requirement
-- Run in a container/disposable directory; do not point it at your personal home directory
-- **The approval channels of the two routes are asymmetric**: the GUI can ask "may I?" on the spot; a non-interactive SDK session has no approval channel — so the permission boundary of the SDK route can only be fixed in advance by the profile (`sdk-minimal` = full access), and the disposable-workspace discipline is the only backstop
-
-**Completion marker (concepts)**: able to explain why community plugins require careful installation; able to explain in one sentence what a profile is and where it lives on disk (`$DSH_HOME/profiles/<name>/`); able to explain "why web is a separate profile" (profiles partition the capability form, the home stores shared data); having run `--dump-config` by asking the agent through the GUI (or running it yourself in the terminal) and found the `compression` value of `session-persistence-jsonl`.
+**Completion check (concepts)**: you can explain why community plugins must be installed with caution; you can explain in one sentence what a profile is and where it lives on disk (`$DSH_HOME/profiles/<name>/`); you can explain "why web is a separate profile" (profiles partition capability forms, home stores shared data); you have run `--dump-config` (by asking the agent in the GUI or yourself in the terminal) and found the `compression` value of `session-persistence-jsonl`.
 
 ---
 
-## Section 2 · Prerequisite Checks and the Essence of Plugin Installation
+## Section 2 · Prerequisite checks and the essence of installing a plugin
 
 ### The essence of plugin installation: one sentence and three disk changes
 
-dsh plugins are essentially **npm packages** (the standard package format of the JavaScript ecosystem). They are usually published on the **npm registry** — the JavaScript world's "official package repository", at `registry.npmjs.org`, playing the same role as **PyPI** (pypi.org) in the Python world: pip installs packages from PyPI, pnpm installs packages from the npm registry. The essence of `dsh plugin add` is **having pnpm install the package into the current profile's directory and register it in the profile's manifest**. From start to finish it touches only three places (using this lab's `web` profile as an example):
+dsh plugins are essentially **npm packages** (the standard package format of the JavaScript ecosystem). They are usually published on the **npm registry** — the "official package repository" of the JavaScript world, at `registry.npmjs.org`, playing the same role as PyPI (pypi.org) in the Python world: pip installs packages from PyPI, pnpm installs packages from the npm registry. The essence of `dsh plugin add` is **having pnpm install the package into the current profile's directory and register it in the profile's manifest**. From start to finish it touches only three places (using this lab's `web` profile as the example):
 
-| # | What changes | Location | Purpose (with a Python-world analogy) |
+| # | What changed | Where | Role (analogy in the Python world) |
 |---|---|---|---|
-| ① | The package lands on disk | `profiles\web\node_modules\dsh-cite\` | The plugin code itself — similar to the site-packages that pip produces |
-| ② | A dependency is recorded | `dependencies` in `profiles\web\package.json` | Records "this profile depends on dsh-cite" — similar to writing a line into requirements.txt (① is the installed files; this line is the "what should be installed" list) |
-| ③ | Added to the load manifest | `dsh.profile.bundles` in `profiles\web\package.json` | Records "at startup, layer in this package's **own** patch layer onto the plugin tree" — the patch file ships with the package (the `cordis.patch.yml` declared in the manifest; see Section 3 for the mechanism), and installation does not rewrite any patch document; **the watershed between "installed ≠ mounted"** |
+| ① | The package body lands on disk | `profiles\web\node_modules\dsh-cite\` | The plugin code itself — like the site-packages produced by pip |
+| ② | A dependency is recorded | `dependencies` in `profiles\web\package.json` | Records "this profile depends on dsh-cite" — like writing a line into requirements.txt (① is the installed file, this line is the "what should be installed" list) |
+| ③ | Registered in the mount list | `dsh.profile.bundles` in `profiles\web\package.json` | Records "at startup, stack this package's **own** patch layer into the plugin tree" — the patch file travels with the package (declared as `cordis.patch.yml` in the manifest; mechanism detailed in Section 3); installation rewrites no patch document; **the watershed of "installed ≠ mounted"** |
 
-Section 3 breaks the whole process into four steps and verifies the trace left by each step one by one; here you only need to remember one sentence: **installation = pnpm package installation + manifest registration**, and the three changes in the table above are the three evidence points of Section 3.
+Section 3 breaks the whole process into four steps and verifies the trace left by each; here just remember one sentence: **installation = pnpm installs the package + manifest registration**, and the three changes in the table above are the three evidence points of Section 3.
 
-Every package has a unique name on the registry — this is what Section 4's "pre-installation existence check" looks at: visit `registry.npmjs.org/<package-name>` directly; if it returns a page of JSON metadata the package exists, and a 404 means it does not. **If it is not in the repository, it does not exist** — that fabricated package in Section 4's live example was exposed exactly this way.
+Every package has a unique name on the npm registry — Section 4's "pre-install existence check" looks it up there: visit `registry.npmjs.org/<package-name>` directly; a page of JSON metadata coming back means the package exists, a 404 means it does not. **If it's not in the registry, it does not exist** — that's exactly how the fabricated package in Section 4 gave itself away.
 
-### Prerequisite checks (three items; make up any that are missing)
+### Prerequisite checks (three; fix any that are missing first)
 
-Against the essence above, why each prerequisite is needed becomes obvious at a glance:
+Against the essence above, "why each prerequisite is needed" becomes self-evident:
 
-1. **dsh is installed** — it provides the `dsh plugin` command entry point. This command is a **forwarder**: it knows nothing about installing packages itself and merely forwards the arguments to pnpm (the dsh runtime itself contains no package manager). Course route: in the course `.venv`, run `pip install deepseek-harness-sdk` and the `dsh` command becomes available; record the version in the deliverable (`pip show deepseek-harness-sdk`)
-2. **`$env:DSH_HOME` is set to the course home** — all three changes in the table above happen inside `$DSH_HOME\profiles\<name>\`; without this variable, the installation has nowhere to land. Set it to `C:\dsh-work\dsh-home-w7` (a session-level environment variable: set it once per new terminal window; if it is not set, typing `dsh` will report `the Python runtime command requires an explicit DSH_HOME` — that wrapper deliberately does not fall back to `~/.dsh`)
-3. **Node.js and pnpm are available** — **pnpm is the package manager of the Node.js world, playing the role pip plays in the Python world**: it downloads packages from the npm registry, resolves dependencies, and writes them into `node_modules` — change ① in the table above is entirely its job; `dsh plugin` only forwards arguments. The dsh runtime **does not ship with pnpm** (verified: on a machine without pnpm it reports `'pnpm' 不是内部或外部命令` and leaves diagnostic logs under `profiles/<name>/.plugin-manager/logs/`), so Node.js must be installed separately — this is the **only exception** to this course's "zero new environment additions" discipline. To install: `winget install OpenJS.NodeJS.LTS` or the msi from the official site. Students who cannot install Node.js should watch the teacher's demonstration; the remaining sections are unaffected
+1. **dsh is installed** — it provides the `dsh plugin` command entry. This command is a **forwarder**: it doesn't know how to install packages itself, it only forwards arguments to pnpm (the dsh runtime ships no package manager). Course route: `pip install deepseek-harness-sdk` in the course `.venv`, making the `dsh` command available; record the version in your deliverables (`pip show deepseek-harness-sdk`)
+2. **`$env:DSH_HOME` is set to the course home** — all three changes in the table above happen inside `$DSH_HOME\profiles\<name>\`; without this variable, installation has no landing spot. Set it to `C:\dsh-work\dsh-home-w7` (session-level environment variable: set it once per new terminal window; if unset, typing `dsh` reports `the Python runtime command requires an explicit DSH_HOME` — that wrapper deliberately does not fall back to `~/.dsh`)
+3. **Node.js and pnpm are available** — **pnpm is the package manager of the Node.js world, playing pip's role in the Python world**: it downloads packages from the npm registry, resolves dependencies, and writes them into `node_modules` — change ① in the table above is all its work; `dsh plugin` only forwards arguments. And the dsh runtime **does not ship with pnpm** (measured: on a machine without pnpm you get `'pnpm' 不是内部或外部命令` ['pnpm' is not recognized as an internal or external command], with diagnostic logs left under `profiles/<name>/.plugin-manager/logs/`), so Node.js must be installed separately — this is the **only exception** to this course's "zero new environment" discipline. Install: `winget install OpenJS.NodeJS.LTS` or the official msi. Students who can't install Node.js can watch the teacher's demo; it doesn't affect the other sections
 
 ```powershell
-node --version    # 有输出即可
-pnpm --version    # 有输出即可
+node --version    # any output is fine
+pnpm --version    # any output is fine
 ```
 
-**Completion marker**: able to state in one sentence the essence of plugin installation (pnpm package installation + manifest registration) and the three disk changes; able to confirm all three prerequisites item by item (the `dsh` command is available, `$env:DSH_HOME` is set, and both `node --version` and `pnpm --version` produce output).
+**Completion check**: you can state in one sentence the essence of plugin installation (pnpm installs the package + manifest registration) and the three disk changes; you have confirmed the three prerequisites item by item (the `dsh` command works, `$env:DSH_HOME` is set, both `node --version` and `pnpm --version` produce output).
 
 ---
 
-## Section 3 · Installing a Third-Party Plugin: dsh-cite
+## Section 3 · Installing a third-party plugin: dsh-cite
 
-**Why install into the `web` profile**: this lab installs the plugin directly into the `web` profile used by the course — the full GUI suite; after installation, restart `dsh web` and you can see the effect in the browser, with the terminal evidence points serving as "unboxing inspection". The compression patch for `web` has long been applied in the course home (Section 1's profile patch layer), so you will not hit a compression conflict; **self-created** profiles will hit it (see the corresponding entry in "Troubleshooting" for the reason and the fix).
+**Why install into the `web` profile**: this lab installs the plugin directly into the course's `web` — the full GUI bundle; after installing, restart `dsh web` and you'll see the effect in the browser, with terminal evidence points as "open-the-box checks". The `web` compression patch is already in place in the course home (the profile patch layer of Section 1), so you won't hit a compression conflict; only **self-built** profiles will (reason and fix in the corresponding "Stuck?" item).
 
-**Reasons for choosing this example package** (the teacher may swap the package; criteria are in Section 5): `dsh-cite` — a citation workbench plugin: it organizes a batch of DOI/BibTeX entries into directly citable references, previews and de-duplicates offline, verifies online against Crossref, generates citations in GB/T 7714 / APA / IEEE and other formats, and registers 6 `cite_*` model tools — genuinely useful for social-science PhD students writing papers, and on the same theme as this course's "AI for social science" positioning. The npm registry already publishes prebuilt artifacts (no build authorization needed for installation), MIT licensed, about 57,000 monthly downloads. Version 0.15.0 as verified on 2026-12-17. Note: online Crossref verification requires reachability to the external network; offline import/preview/de-duplication and citation generation are unaffected; no account registration or API key is needed, and the README declares no usage limits.
-
-**Step 1: install**.
+**Step one: install**.
 
 ```powershell
 dsh plugin --profile web add dsh-cite
 ```
 
-The `web` profile already exists (the GUI recipe auto-generated on the first `dsh web`), so no new one needs to be created. If your machine already has the package installed, the command will show `Already up to date` — the evidence points below are still there, and this does not count as a failure (verified as such on the teacher's machine).
+The `web` profile already exists (the GUI profile auto-generated on the first `dsh web`); no need to create a new one. If the package is already installed on your machine, the command will show `Already up to date` — the evidence points below are still there, and it doesn't count as a failure (this is the case on the teacher's machine).
 
-**What does this command do behind the scenes?** Section 2 gave the one-sentence essence and the three disk changes; here we break the process into four steps (the corresponding fields were all read from disk and verified on 2026-12-17; the three evidence points below are the traces left by these four steps)
+**What did this command do behind the scenes?** Section 2 gave the one-sentence essence and three disk changes; here we break the process into four steps (fields measured by reading the disk on 2026-12-17; the three evidence points below are the traces left by these four steps):
 
-1. **Install the package**: pnpm installs the package into `profiles\web\node_modules\dsh-cite\` and records an entry at the same time in the `dependencies` of the profile's own `package.json`. The `package.json` inside the package directory is this package's **manifest** — the package's "identity declaration": who I am (name/version), what I depend on (dependencies), which versions I am compatible with (engines), and **what I declare to dsh** (the `dsh` field)
-2. **Read the manifest**: the CLI reads its `dsh` field
-3. **Inspect the declaration**: it finds `"bundle": { "patch": "./cordis.patch.yml" }` — the passport of a **bundle package**: "I carry my own plugin-tree patch layer; please mount me into the tree"
-4. **Write into bundles**: `dsh-cite` is appended to the `dsh.profile.bundles` list in the profile's own `package.json`. From then on, every time dsh starts, this layer's patch is layered onto the plugin tree in bundles order (Section 1's composition order)
+1. **Install the package**: pnpm puts the package into `profiles\web\node_modules\dsh-cite\` and records a line in the profile's own `package.json` `dependencies`. The `package.json` inside the package directory is this package's **manifest** — the package's "identity declaration": who I am (name/version), what I depend on (dependencies), what versions I'm compatible with (engines), **what I declare to dsh** (the `dsh` field)
+2. **Read the manifest**: the CLI reads the `dsh` field in it
+3. **Check the declaration**: it finds `"bundle": { "patch": "./cordis.patch.yml" }` — the passport of a **combination package**: "I carry my own plugin-tree patch layer; please mount me into the tree"
+4. **Write the bundles**: append `dsh-cite` to the profile's own `package.json` `dsh.profile.bundles` list. From then on, every dsh startup stacks this layer into the plugin tree in bundles order (the synthesis order of Section 1)
 
 Two easily confused `package.json` files:
 
 | File | Whose manifest is it | What it declares |
 |---|---|---|
-| `profiles\web\package.json` | **The profile itself** (the recipe) | What ingredients are on hand (dependencies), and in what order they go into the pot (bundles) |
-| `profiles\web\node_modules\dsh-cite\package.json` | **Each installed package** (the ingredient spec sheet) | `dsh.bundle` / `dsh.client` / `engines` / its own dependencies |
+| `profiles\web\package.json` | **The profile itself** | Which plugins I have on hand (dependencies), in what order to mount them (bundles) |
+| `profiles\web\node_modules\dsh-cite\package.json` | **Each installed package** (raw-material manual) | `dsh.bundle` / `dsh.client` / `engines` / its own dependencies |
 
-**The fork happens at step 3**: a package whose manifest has no `dsh.bundle` declaration goes through only step 1 — it lies in node_modules as an ordinary dependency, the CLI prints a one-time warning, nothing is written into bundles, and its layer never appears in the plugin tree. This is the mechanistic root of "installed ≠ mounted".
+**The fork is at step 3**: a package whose manifest has no `dsh.bundle` declaration only goes through step 1 — it lies in node_modules as an ordinary dependency, the CLI prints a one-time warning, bundles is not written, and its layer never appears in the plugin tree. This is the mechanism behind "installed ≠ mounted".
 
-**Step 2: verify that "installed = mounted"** (three evidence points, all verified):
+**Step two: verify "installed = mounted"** (three evidence points, all measured):
 
-1. **The bundles list is automatically appended**: open `C:\dsh-work\dsh-home-w7\profiles\web\package.json` — `dsh-cite` appears in `dependencies` (step 1 of the four steps), and the `dsh.profile.bundles` list has been automatically appended by the CLI (step 4; verified result based on the web template: `["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-cite"]`). The boundary between "installed ≠ mounted" is exactly whether this append exists (see the fork point in the four steps above for the mechanism)
-2. **A new layer appears in the plugin tree** (main path: ask the agent in the GUI — the same "auditing the agent with the agent" as in Section 1):
+1. **Bundles was auto-appended**: open `C:\dsh-work\dsh-home-w7\profiles\web\package.json` — `dsh-cite` appears in `dependencies` (step 1 of the four), and the `dsh.profile.bundles` list has been auto-appended by the CLI (step 4; measured result based on the web template: `["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-cite"]`). The dividing line of "installed ≠ mounted" is exactly whether this append happened (mechanism: the fork point of the four steps above)
 
-Send in a GUI session:
+2. **A new layer appears in the plugin tree** (main path: ask the agent in the GUI — the same "using an agent to audit an agent" as Section 1):
 
-> Run `C:\haichao\teaching\2026-fall\.venv\Scripts\dsh.exe --profile web --dump-config` and list me all the layer headings starting with `# == ` in the output.
+Send this in a GUI session:
 
-Expected: `# == dsh-cite` appears in the list of layer headings (the rest are official layers such as base and web-app).
+> Run `C:\haichao\teaching\2026-fall\.venv\Scripts\dsh.exe --profile web --dump-config` and list me every layer title in the output that starts with `# == `.
 
-**What does this command mean?** (a three-part breakdown):
+Expected: the layer-title list contains `# == dsh-cite` (the rest are the official layers: base, web-app, etc.).
+
+**What does this command mean?** (three-part breakdown):
 
 | Part | Meaning | Note |
 |---|---|---|
-| `.\.venv\Scripts\dsh.exe` | The dsh wrapper executable dropped into `.venv\Scripts\` when dsh was installed (a neighbor of `python.exe`) | `.\` is a relative path: to run it yourself you must be at the repository root `C:\haichao\teaching\2026-fall`; to let the agent run it, give an absolute path |
-| `--profile web` | Compose the plugin tree using the GUI recipe (that list at `$DSH_HOME\profiles\web\`) | This is the same list you have been installing packages into throughout these sections; the prerequisite is that `$env:DSH_HOME` is set (Section 2) |
-| `--dump-config` | Compose the plugin tree → print the whole tree's YAML to the terminal → exit | **Read-only diagnostic**: does not start a service, modifies no files, does not affect running instances; can be run repeatedly with no restart needed |
+| `.\.venv\Scripts\dsh.exe` | The dsh wrapper executable dropped into `.venv\Scripts\` when dsh was installed | `.\` is a relative path: run it yourself from the repo root `C:\haichao\teaching\2026-fall`; give the agent an absolute path |
+| `--profile web` | Synthesize the plugin tree with the web profile (the list at `$DSH_HOME\profiles\web\`) | The same list you've been installing packages into these sections; precondition: `$env:DSH_HOME` is set (Section 2) |
+| `--dump-config` | Synthesize the plugin tree → print the whole tree's YAML to the terminal → exit | **Read-only diagnostics**: doesn't start a service, doesn't change any file, doesn't affect the running instance; can be run repeatedly, no restart needed |
 
-If the agent says it cannot find the command or environment, fall back to running it yourself in the terminal (verified working; filter it to avoid flooding the screen):
+3. **See it in the browser after restarting**: restart `dsh web` (the plugin tree is synthesized at startup, no hot reload — installing a plugin requires a restart), open the tokenized address in the browser. dsh-cite's manifest declares `dsh.client.platform: web`, so its citation-workbench UI components are injected into the settings page / sidebar (measured on the teacher's machine: the web plugin tree contains the dsh-cite layer, and citation-library data actually lands at `home\data\dsh-cite\library.json`). In a GUI session you can also have the agent call its `cite_*` tools (e.g. `cite_health` to check Crossref connectivity — requires external network access).
 
-```powershell
-.\.venv\Scripts\dsh.exe --profile web --dump-config | Select-String "^# == " | ForEach-Object { $_.Line } | Select-Object -Unique   # 只列层标题
-```
+**Note (real noise encountered in testing)**: third-party packages may carry peer-dependency warnings — during installation some packages make pnpm print `[WARN] Issues with peer dependencies found`. A warning does not mean failure: if all three evidence points above are present, the installation succeeded. This dsh-cite installation was measured clean, no warnings at all (it declares no peerDependencies). When in doubt, look at the diagnostic logs under `profiles\web\.plugin-manager\logs\`, namely pnpm.log.
 
-3. **See it in the browser after restarting**: restart `dsh web` (the plugin tree is composed once at startup, with no hot reload — installing a plugin requires a restart), then open the token-bearing address in the browser. dsh-cite's manifest declares `dsh.client.platform: web`, so the citation workbench UI components are injected into the settings page/sidebar (verified on the teacher's machine: the web plugin tree contains the dsh-cite layer, and the citation-library data actually lands at `home\data\dsh-cite\library.json`). In a GUI session you can also have the agent call its `cite_*` tools (e.g., `cite_health` to check Crossref connectivity — requires external network reachability).
-
-**Note (real noise encountered in testing)**: third-party packages may carry peer-dependency warnings — for some packages, pnpm prints `[WARN] Issues with peer dependencies found` during installation. A warning is not a failure: as long as all three evidence points above are present, the installation succeeded. This installation of dsh-cite was verified clean with no warnings at all (it declares no peerDependencies). When unsure, check the diagnostic log pnpm.log under `profiles\web\.plugin-manager\logs\`.
-
-**Step 3: uninstall**.
+**Step three: uninstall**.
 
 ```powershell
-dsh plugin --profile web remove dsh-cite    # 依赖与对应的层一起移除（实测验证：卸载后 package.json 的 dependencies 清空、bundles 缩回原样，--dump-config 里 dsh-cite 层消失）
+dsh plugin --profile web remove dsh-cite    # the dependency and its layer are removed together (verified by measurement: after uninstall, package.json's dependencies are cleared, bundles shrinks back, and the dsh-cite layer disappears from --dump-config)
 ```
 
-**Completion marker**: able to recite the four-step black box of `dsh plugin add` and point out at which step the "installed ≠ mounted" fork occurs; able to point at `package.json` and the `--dump-config` output and say what "installed" and "mounted" correspond to respectively; able to find dsh-cite's effect in the browser.
+**Completion check**: you can recount the four-step black box of `dsh plugin add` and point out at which step the "installed ≠ mounted" fork happens; you can point at `package.json` and the `--dump-config` output and say what "installed" and "mounted" correspond to respectively; you can find dsh-cite's effect in the browser.
 
-> **Want to write a plugin yourself?** Section 4's ecosystem-gap survey (no ready-made plugin exists for social simulation) points exactly in this direction.
+> **Want to write a plugin yourself?** The ecosystem-gap survey in Section 4 (no ready-made plugin for social simulation) points exactly in that direction.
 
 ---
 
-## Section 4 · Plugin Discovery and the Self-Check Workflow
+## Section 4 · Plugin discovery and self-check workflow
 
-The packages installed in class were teacher-specified; for after-class self-service plugin hunting, the discovery channels and the "pre-installation verification" are equally important.
+The packages installed in class are teacher-specified; if you want to find plugins yourself after class, the discovery channels and "pre-install verification" matter just as much.
 
 **Discovery channels** (two, of different natures):
 
 | Channel | Data source | Scale (2026-12-17) | Added value |
 |---|---|---|---|
-| awesome-dsh-plugin.com | npm directory | 15,841 entries | Each entry carries a **capability scan** tag (fs-write/network, etc.) and red-line alerts |
-| dshfind.com | Public repositories scraped from the GitHub topic `dsh-plugin` | 39,872 entries, 24,274 authors | S/A/B/C ratings, sorting by stars/downloads; also a **Cordis paper deep-read** column (recommended reading for those who want to go deep into the plugin mechanism) |
+| awesome-dsh-plugin.com | npm catalog | 15,841 entries | Each entry carries **capability-scan** tags (fs-write/network etc.) and red-line hints |
+| dshfind.com | Public repositories scraped from the GitHub topic `dsh-plugin` | 39,872 entries, 24,274 authors | S/A/B/C ratings, star/download sorting; also a **Cordis paper close-reading** column (recommended reading if you want to go deeper into the plugin mechanism) |
 
-The teacher machine's `web` profile has the official `@deepseek-ai/dsh-experimental-plugin-market-bundle` mounted (an experimental plugin-market bundle), but **do not rely on it in the GUI to browse the market or add index sources**: after the market fetches an index, it must dispatch a worker thread to parse it, and the sealed SDK runtime cannot load that worker (it reports `Cannot find module ...worker.cjs`; see the "Troubleshooting" section at the end for details). For plugin discovery, use the two directory sites in the table above (open them directly in the browser); for installation, use `dsh plugin add`.
+The teacher machine's `web` profile carries the official `@deepseek-ai/dsh-experimental-plugin-market-bundle` (experimental plugin-market bundle), but **don't browse the market or add index sources through it in the GUI**: after fetching an index it dispatches a worker thread to parse it, and the sealed SDK runtime can't load that worker (reporting `Cannot find module ...worker.cjs`; see "Stuck?" at the end). For plugin discovery use the two directory sites in the table above (open directly in the browser); for installation use `dsh plugin add`.
 
 **Three limitations — why "listed ≠ trustworthy"**:
 
-1. **Low bar for being listed**: dshfind only requires that you tag your own repository with the `dsh-plugin` topic — inclusion is a scraping result, not a review verdict
-2. **GitHub repository ≠ npm package**: some packages on these sites are not published to npm, and the `dsh plugin add <name>` the page gives you will 404; installing via git then runs into Section 5's red line 2 (`allowBuilds` authorization + committing the hash)
-3. **Rating ≠ security audit**: S/A/B/C is a community signal; real capability red lines require looking at the directory site's capability scan (e.g., a package flagged `uses plaintext http:// ...`) and reading the source code yourself to confirm
+1. **Low bar for listing**: dshfind only requires tagging your own repository with the `dsh-plugin` topic — inclusion is a scraping result, not an audit verdict
+2. **A GitHub repository ≠ an npm package**: some packages on the site were never published to npm, and the `dsh plugin add <name>` the page gives will 404; installing via git runs into red line 2 of Section 5 (`allowBuilds` authorization + locking the commit)
+3. **A rating ≠ a security audit**: S/A/B/C are community signals; the real capability red lines require looking at the directory site's capability scan (e.g. a package tagged `uses plaintext http:// ...`) and reading the source yourself
 
-**Pre-installation verification workflow** (the operationalization of red line 5, three steps):
+**Pre-install verification workflow** (the implementation of red line 5, three steps):
 
-1. **Existence**: check both `registry.npmjs.org/<package-name>` and the claimed GitHub repository — **both channels must be checked**
+1. **Existence**: `registry.npmjs.org/<package-name>` and the claimed GitHub repository — **check both channels**
 2. **Health**: monthly downloads, version iteration history, stars/forks, the directory site's capability-scan tags
-3. **Read the source**: README + the `package.json` manifest (whether it declares `dsh.bundle`, the `engines` range, the dependency list)
+3. **Read the source**: README + `package.json` manifest (does it declare `dsh.bundle`, what is the `engines` range, what is the dependency list)
 
-**Live example (verified 2026-12-17)**: `dsh-social-simulation` — several SEO "plugin directory" sites list it as a "million-agent social simulation" plugin, but the npm registry returns 404, the claimed GitHub repository returns 404 (the author account exists; 33 public repositories were scanned one by one and this repository is not among them), and the 15,841-entry awesome-dsh-plugin directory has no such entry either — **a typical fabricated package**: directory sites fabricate entries, and AI answers pass the citation along. Installing it as listed would only hit a 404.
+**Live case (measured 2026-12-17)**: `dsh-social-simulation` — several SEO "plugin directory" sites list it as a "million-agent social simulation" plugin, but the npm registry returns 404, the claimed GitHub repository returns 404 (the author account exists; all 33 public repositories scanned, no such repository), and the 15,841-entry awesome-dsh-plugin catalog has no such entry either — **a typical fabricated package**: directory sites invent entries, AI answers cite them second-hand. Installing it as listed would only hit a 404.
 
-**Ecosystem-gap survey** (also a demonstration of "research opportunity identification"): npm keyword search, the 15,841 entries of awesome-dsh-plugin, the 39,872 entries of dshfind — all three pools scanned in full, and there is **no** Schelling/segregation/ABM/information-propagation/group-polarization plugin. The social-simulation direction is a blank in the dsh ecosystem — which is exactly why the course has you write one yourself: a self-made plugin is an exclusive asset.
+### In-class exercise: install and try dsh-ai4scholar
 
-**Completion marker**: able to state the data source and the difference between the two discovery channels; able to run the existence-verification workflow for any package name.
+The above is the negative example of a fabricated package; this exercise walks the **positive full loop**: verify a real package following the verification workflow, install it, accept it, try it. The package is teacher-specified (satisfying the Section 1 security boundary), and its topic is exactly academic research — multi-source literature retrieval, citation graphs, full-text reading, a local Zotero library, patents and scientific drawing — highly aligned with this course's positioning. It is listed by the discovery channel awesome-dsh-plugin.com; the package page is direct: <https://awesome-dsh-plugin.com/p/literaf/dsh-ai4scholar/> (open directly in the browser to see the feature intro, install command and capability-scan tags; existence verification still goes by the npm registry).
+
+**Step 0 — pre-install verification** (walk the three steps above yourself by hand; the values below were measured on 2026-12-22):
+
+| Step | Result |
+|---|---|
+| **Existence** | `registry.npmjs.org/dsh-ai4scholar` returns JSON: latest **0.8.10**, 32 versions, created 2026-08-16, last updated 2026-12-21 — actively maintained, not fabricated |
+| **Health** | The directory site shows ★55, 30-day downloads 16,642; the capability scan marks a large capability surface (shell commands / file reading / network access / credentials / environment variables / runtime internals) — third-party code runs with your own permissions; read the source before installing |
+| **Read the source** | The manifest declares `dsh.bundle` (the combination-package passport) and `client.platform: web` (injects the sidebar UI); `engines.node: >=22.19.0`; only 2 direct dependencies; AGPL-3.0-only, single maintainer, public GitHub repo with CI |
+
+**Step 1 — install**:
+
+```powershell
+dsh plugin --profile web add dsh-ai4scholar    # npm prebuilt artifacts, no build authorization needed (contrast with the git install of red line 2 in Section 5)
+```
+
+If it shows `Already up to date`, the course home already carries the package (the teacher pre-installed it) — the evidence points are still there, and it doesn't count as a failure (same handling as Section 3).
+
+**Step 2 — three-evidence-point acceptance** (method same as Section 3; all three points measured on the teacher's machine 2026-12-22):
+
+1. **Both ledgers recorded it**: open `profiles\web\package.json` — `dependencies` shows `dsh-ai4scholar: ^0.8.10`, and the end of the `dsh.profile.bundles` list has `"dsh-ai4scholar"` appended (the 8th item)
+2. **New layer in the plugin tree**: `--dump-config` layer titles include `# == dsh-ai4scholar`, with entry `id: ai4scholar` and no disabled flag (GUI prompt same as evidence point 2 of Section 3)
+3. **Visible in the GUI after restarting**: restart `dsh web` (the plugin tree is synthesized at startup; the old instance won't pick up the new package on its own), and an **Ai4Scholar** workspace entry appears in the sidebar
+
+**Step 3 — try it — in class, use only the free channels**:
+
+- **Search directly in the sidebar** (doesn't call the chat model): open the Ai4Scholar workspace, pick the **arXiv** source and search once — arXiv / bioRxiv / medRxiv are free and account-less (when not logged in, follow the prompt to select "Switch to free arXiv")
+- **Search in a session**: send `/ai4s-search` plus a topic in a GUI session (e.g. `/ai4s-search search arXiv for papers on information diffusion`) — the chat model runs on the course's DeepSeek key
+- **Local Zotero panel**: requires Zotero 7+ desktop installed and running; students without it skip this item
+- **Paid channels: students are not required to register or pay**: Semantic Scholar / PubMed / Google Scholar / Chinese literature / patents / AI drawing require an ai4scholar.net account and credits — optional for the teacher's demo
+- **Honest disclosure**: the README discloses that clicking the workspace's "low balance reminder" button reports the event type and notification ID to the service provider (explicitly excluding credentials, balance, coupon codes and research content)
+
+**Two measured notes**:
+
+- **Node version**: this package's `engines.node` requires ≥22.19.0, while course machines measured v22.16.0 — pnpm only warns and doesn't block; installation and mounting proceed as usual. Another instance of red line 3 of Section 5: "engines declarations should be neither all-mandatory nor all-decorative"
+- **Its bundled `node_modules\dsh-ai4scholar\cordis.patch.yml` comments are themselves teaching material**: they explain how this layer gets appended to bundles, how to override it in a profile patch (config is whole-replacement; keys you want to keep must be written in full), and how the API key goes through the credentials service (the key itself never lands in config) — compare with the synthesis order of Section 1 and the four-step black box of Section 3 along the way
+
+**Uninstall** (same as Section 3): `dsh plugin --profile web remove dsh-ai4scholar`; whether to keep it in the course home after class is the teacher's decision.
+
+**Exercise completion check**: you can independently complete dsh-ai4scholar's "three-step verification → install → three evidence points → one free-channel search"; you can say which step of the verification workflow each evidence point corresponds to.
+
+**Ecosystem-gap survey** (also a demonstration of "research opportunity identification"): npm keyword search, awesome-dsh-plugin's 15,841 entries, dshfind's 39,872 entries — all three pools swept, and there is **no** Schelling / segregation / ABM / information-diffusion / group-polarization plugin. The social-simulation direction is a blank in the dsh ecosystem — this is exactly why the course has you write one yourself: a self-made plugin is an exclusive asset.
+
+**How to cash in an "exclusive asset": three possible profit paths** (sampled from the just-exercised dsh-ai4scholar; all information from its public README and npm records):
+
+1. **Free plugin + paid service layer (the most fully sampled pattern)**: the plugin is free and open source, serving only as the customer-acquisition entrance; the money sits in a self-built backend service. ai4scholar measured: arXiv / bioRxiv / DOI resolution free and account-less (acquisition); Semantic Scholar / PubMed / Google Scholar / Chinese literature / patents / AI drawing require an ai4scholar.net account, billed by credits (monetization); the same account links the sister plugins PlotFig and Fulltext (cross-selling + retention), plus a WeChat community (the Chinese market). Remember in one sentence: **the money is not in the plugin, it's in the service** — the plugin is the storefront; what's really sold is the API aggregation, data integration and ongoing cost behind it
+2. **Dual licensing (a back door for commercial use)**: an open-source license + a separate commercial license. ai4scholar uses AGPL-3.0 (derivatives must be open-sourced) + COMMERCIAL-LICENSE.md (enterprises wanting closed-source use must buy a license); if you chose MIT, anyone could take it closed-source and commercial — if a self-made plugin has commercial value, the license statement is the first decision to make
+3. **Research / career asset (the most certain "return" for a PhD student)**: a plugin in a direction where the ecosystem is blank doesn't have to be monetized directly — it becomes your own research tool, a citable open-source output, a job-market signal; the value of an exclusive asset is cashed in here first
+
+**Three honest premises** (ecosystem status, measured 2026-12):
+
+- dsh is still in developer preview (0.3.0rc2 for this course), the ecosystem is early and the paying-user pool is small — analogous to the opportunity in a young platform's first years, but don't count on it as a main business
+- **There is no official paid market**: the experimental plugin-market bundle has not taken shape (the course home even has its index disabled — see "Stuck?"); ai4scholar's charging goes through a self-built account system, not through any market — customer acquisition is entirely self-driven
+- Revenue is **ongoing service income**: at the developer-preview stage, engines version gating and interface churn will force you to keep up with updates (red line 3 of Section 5) — the premise of "develop once, earn while you sleep" does not hold
+
+**Completion check**: you can state the data source and difference of the two discovery channels; you can run the existence-verification workflow on any package name; you can state the core logic of plugin monetization (the plugin is the entrance, the service is the income) and any one premise.
 
 ---
 
-## Section 5 · Mechanism Summary and Security Red Lines
+## Section 5 · Mechanics summary and security red lines
 
-**Mechanism summary** (read after finishing the lab; every sentence has empirical backing above):
+**Mechanics summary** (read after finishing the lab; every sentence has a measured production above):
 
-- `dsh plugin --profile <name> <pnpm subcommand>` = forwarding to pnpm inside the profile directory; when the profile does not exist, it is automatically created on top of base (the `web` used in this lab already exists)
-- The four-step black box of `add`: **install the package into node_modules → read the package's manifest → inspect the `dsh.bundle` declaration → append into the profile's bundles** (full breakdown in Section 3); a package without a `dsh.bundle` declaration goes through only the first step — the mechanistic root of "installed ≠ mounted"
-- Only **bundle packages** (packages whose manifest declares `dsh.bundle` and carry their own patch configuration layer) are automatically appended by the CLI into `dsh.profile.bundles` and participate in plugin-tree composition; packages without the declaration are just ordinary dependencies (one-time warning, not activated)
-- After installation you **must restart** dsh for it to take effect (the plugin tree is composed once at startup, with no hot reload); local-path installation goes through pnpm link — change the code, restart, and it takes effect with no reinstall needed
-- To verify mounting, always use `--dump-config` to look at the layers (`# == <package-name>`); the main path is to have the agent run it for you in the GUI (Section 3, evidence point 2) — it is a read-only diagnostic in an independent child process, with no need to restart running instances
-- A plugin's contributed patch layer sits above the bundle layer and below the profile user patch layer (see Section 1 for the full four-layer order)
+- `dsh plugin --profile <name> <pnpm-subcommand>` = forward to pnpm inside the profile directory; if the profile doesn't exist it is auto-created with base as the foundation (the `web` used in this lab already exists)
+- The four-step black box of `add`: **install the package into node_modules → read the package's manifest → check the `dsh.bundle` declaration → append to the profile's bundles** (full breakdown in Section 3); a package without a `dsh.bundle` declaration only goes through step one — the mechanism behind "installed ≠ mounted"
+- Only **combination packages** (packages whose manifest declares `dsh.bundle` and carries a patch config layer) are auto-appended to `dsh.profile.bundles` by the CLI and participate in plugin-tree synthesis; those without are just ordinary dependencies (one-time warning, not activated)
+- After installation you **must restart** dsh for it to take effect (the plugin tree is synthesized once at startup, no hot reload); local-path installation goes through pnpm link — change code, restart, done, no reinstall needed
+- To verify mounting, always use `--dump-config` and look at the layers (`# == <package-name>`); the main path is having the agent run it for you in the GUI (evidence point 2 of Section 3) — it is read-only diagnostics in an independent child process, no need to restart the running instance
+- A plugin's contributed patch layer stacks above the bundle layer and below the profile user patch layer (full four-layer order in Section 1)
 
 **Security red lines**:
 
-1. **Third-party plugins have the same privileges as first-party plugins** — supply-chain risk exists. In class, install only teacher-specified packages; before picking any personally after class, read through its GitHub repository first
-2. **Installing from git = allowing someone else's code to execute on your machine**: a git install pulls source code rather than build artifacts and requires the package's `prepare` build script to run, which pnpm ≥10 rejects by default — the first `add` will fail and prompt you to write `allowBuilds: <package-name>: true` in the profile's `pnpm-workspace.yaml` to authorize it. **What this step authorizes is "this package's code runs on your machine during installation", and it is outside any of the agent's sandboxes**. Authorize only packages whose source code you trust, and lock the commit (`github:author/repo#<commit-hash>`) to prevent later pushes from silently changing what actually runs. Prebuilt packages already published to npm (such as dsh-cite in this lab — pure prebuilt artifacts, with no postinstall/prepare scripts) do not have this hurdle — which is also why the course prefers the npm channel when choosing packages
-3. **Version gating**: the official tutorial recommends that bundle packages use an `engines.dsh` SemVer range to declare the supported dsh versions, checked at installation and startup (this lab's package declares `>=0.2.2-rc.3`, verified passing under 0.3.0rc2). But engines declarations are not all enforced — this package also declares `engines.node: ^22.19.0 || >=24.0.0`, while the course machine's Node is v22.16.0 (below the declared range); pnpm did not block it and it runs as usual: do not treat the declared ranges as uniformly enforced, nor as mere decoration — go by the actual errors at installation and startup. The developer preview iterates quickly; version compatibility between plugins and dsh should be judged by the errors at installation time — errors are information too; record them in the deliverable
-4. **Record in the deliverable**: the package name + version number installed (available via `pnpm list --profile` or in package.json), the warnings encountered and how they were handled
-5. **Plugin names may be fabricated**: AI answers and SEO "plugin directory" sites list packages that do not exist (see the live example in Section 4). Before installing any third-party package, verify its existence on the two authoritative channels first: `registry.npmjs.org/<package-name>` and the GitHub repository
+1. **Third-party plugins have the same permissions as first-party plugins** — there is supply-chain risk. In class, install only teacher-specified packages; before picking any personally after class, read its GitHub repository first
+2. **Installing from git = allowing the other party's code to execute on your machine**: a git install pulls source rather than build artifacts and needs the package's `prepare` build script to run, which pnpm ≥10 rejects by default — the first `add` fails and prompts you to write `allowBuilds: <package-name>: true` in the profile's `pnpm-workspace.yaml` to authorize. **This step authorizes "that package's code to run on your machine at install time", outside any sandbox of the agent**. Only authorize packages whose source you trust, and lock the commit (`github:author/repo#<commit-hash>`) to prevent later pushes from silently changing what actually runs. npm-published prebuilt packages (like this lab's dsh-cite, pure prebuilt artifacts, no postinstall/prepare scripts) don't have this hurdle — also the reason the course prefers npm-channel packages in class
+3. **Version gating**: the official tutorial recommends combination packages declare supported dsh versions with an `engines.dsh` SemVer range, checked at install and startup (this lab's package declares `>=0.2.2-rc.3`, measured passing the 0.3.0rc2 check). But engines declarations are not all enforced — this package also declares `engines.node: ^22.19.0 || >=24.0.0`, while course machines run Node v22.16.0 (below the declared range); pnpm did not block it and everything ran fine: engines ranges should be neither all-mandatory nor all-decorative — go by the actual errors at install and startup. The developer preview iterates fast; plugin–dsh version compatibility is decided by the errors at install time — an error is also information; record it in your deliverables
+4. **Deliverable records**: package name + version installed (`pnpm list --profile` or package.json both have them), warnings encountered and how they were handled
+5. **Plugin names may be fabricated**: AI answers and SEO "plugin directory" sites list packages that don't exist (live case in Section 4). Before installing any third-party package, verify existence in the two authoritative channels first: `registry.npmjs.org/<package-name>` and the GitHub repository
 
 **End-of-lab cleanup** (run before leaving; the web profile directory itself is not deleted):
 
@@ -306,19 +342,19 @@ The teacher machine's `web` profile has the official `@deepseek-ai/dsh-experimen
 dsh plugin --profile web remove dsh-cite
 ```
 
-**Completion marker (whole lab)**: able to independently complete the full flow "install a third-party plugin → verify the three evidence points → see the effect in the browser → uninstall"; able to explain the condition under which bundles are automatically appended; able to state the exact semantics of the `allowBuilds` authorization when installing from git; able to run the existence-verification workflow for any package name.
+**Completion check (whole lab)**: you can independently complete the full loop "install a third-party plugin → verify with three evidence points → see the effect in the browser → uninstall"; you can explain the condition under which bundles is auto-appended; you can state the exact semantics of the `allowBuilds` authorization for git installs; you can run the existence-verification workflow on any package name.
 
 ---
 
-## Troubleshooting
+## Stuck?
 
-- **`'pnpm' 不是内部或外部命令`** → Node.js is not installed or not on PATH; install it and reopen the terminal. Watching the teacher's demonstration also works
-- **`dsh: the Python runtime command requires an explicit DSH_HOME`** → the current terminal has no `$env:DSH_HOME` set; set it to the course home (`C:\dsh-work\dsh-home-w7`) and run again (Section 2). This wrapper deliberately does not fall back to `~/.dsh`
-- **Installation rejected with `Cannot validate installed package ... SyntaxError`** → most likely a BOM header; save as UTF-8 without BOM using VS Code / Cursor
-- **After installation, `--dump-config` shows no new layer** → check whether the CLI printed the one-time "no layer activated" warning — that means the package does not declare `dsh.bundle` and is just an ordinary dependency; confirm you installed a bundle package
-- **Startup reports a compression conflict** (`uses .jsonl, but this backend is configured for compression "zstd"`) → you **self-created** a profile: patches do not inherit across profiles, and the course home pinned `compression: none` only for web/sdk (sdk-minimal's default is already none, so no pin is needed). Write it again in the new profile's `cordis.patch.yml` (config is replaced wholesale, so it must be written together with root): `- id: session-persistence-jsonl` / `config:` / `root: !!js dshHomePath('sessions')` / `compression: none`. Running this lab on the course `web` profile will not hit this
-- **The agent in the GUI cannot run `dsh.exe` / says it cannot find the command** → ① give the absolute path `C:\haichao\teaching\2026-fall\.venv\Scripts\dsh.exe` (the agent's working directory may not be at the repository root); ② confirm `$env:DSH_HOME` is set (Section 2); ③ if it still fails, run it yourself in the terminal and paste the output to the agent for interpretation
-- **Port already in use `EADDRINUSE`** → an orphaned child process from a previous startup is still alive (on Windows, `dsh.exe` is only a launcher shell; killing the shell may leave orphaned child processes still holding the port): use `Get-NetTCPConnection -State Listen -LocalPort <port>` to find the process actually holding the port, then kill it
-- **The GUI plugin market's "Add index source" reports `Could not fetch <index address>: Cannot find module '…\dsh-plugin-market\lib\worker.cjs'`** → a compatibility break in the sealed SDK runtime: after the market fetches an index, it must dispatch a worker thread to parse it (`new Worker` points to the package's `lib/worker.cjs`, with the path derived from `import.meta.url`), but in the sealed runtime all modules live under the virtual snapshot `C:\snapshot\…`, and the worker thread cannot load this `.cjs` → error, **not caused by anything you did**. **Remedy**: the course home has already emptied the `indexes` of plugin-market in the web profile (to avoid automatically fetching the index and re-triggering after a restart); do plugin discovery via the directory sites in this section and installation via `dsh plugin add` — do not add index sources in the GUI market
-- Pitfalls related to plugin **development** (tool-registration errors, the agent not finding custom tools, code changes not taking effect) → outside the scope of this document: this document only covers the installation, verification, and use of third-party plugins
-- If you get stuck → ask AI (attach the error) → help from classmates → raise your hand for the teacher
+- **`'pnpm' 不是内部或外部命令` ('pnpm' is not recognized as an internal or external command)** → Node.js is not installed or not in PATH; install it and reopen the terminal. Watching the teacher's demo is also fine
+- **`dsh: the Python runtime command requires an explicit DSH_HOME`** → the current terminal hasn't set `$env:DSH_HOME`; set it to the course home (`C:\dsh-work\dsh-home-w7`) and run again (Section 2). This wrapper deliberately does not fall back to `~/.dsh`
+- **Install rejected with `Cannot validate installed package ... SyntaxError`** → most likely a BOM header; save as UTF-8 without BOM in VS Code / Cursor
+- **After installing, `--dump-config` shows no new layer** → check whether the CLI printed the one-time "not activating any layer" warning — that means the package declares no `dsh.bundle` and is just an ordinary dependency; confirm you installed a combination package
+- **Startup reports a compression conflict** (`uses .jsonl, but this backend is configured for compression "zstd"`) → you **self-built** a profile: patches don't inherit across profiles; the course home only pinned `compression: none` for web/sdk (sdk-minimal's default is already none, no pinning needed). Write it once more into the new profile's `cordis.patch.yml` (config is whole-replacement, so it must be written together with root): `- id: session-persistence-jsonl` / `config:` / `root: !!js dshHomePath('sessions')` / `compression: none`. Doing this lab on the course `web` profile won't hit this
+- **The agent in the GUI can't run `dsh.exe` / says command not found** → ① give the absolute path `C:\haichao\teaching\2026-fall\.venv\Scripts\dsh.exe` (the agent's working directory may not be the repo root); ② confirm `$env:DSH_HOME` is set (Section 2); ③ if it still fails, run it yourself in the terminal and paste the output to the agent for interpretation
+- **Port occupied `EADDRINUSE`** → an orphan child process from the last startup is still alive (on Windows `dsh.exe` is only a launch shell; killing the shell may leave an orphan child holding the port): use `Get-NetTCPConnection -State Listen -LocalPort <port>` to find the process actually holding the port, then kill it
+- **GUI plugin market "Add index source" reports `Could not fetch <index-address>: Cannot find module '…\dsh-plugin-market\lib\worker.cjs'`** → a compatibility break in the sealed SDK runtime: after fetching an index the market dispatches a worker thread to parse it (`new Worker` pointing at the package's `lib/worker.cjs`, path derived from `import.meta.url`), but in the sealed runtime every module lives under the virtual snapshot `C:\snapshot\…`, and the worker thread can't load that `.cjs` → error. **It is not your operation's fault.** **Handling**: the course home has already emptied the `indexes` of plugin-market in the web profile (to avoid auto-fetching the index and re-triggering after restart); for plugin discovery use this section's directory sites, for installation use `dsh plugin add`; don't add index sources in the GUI market
+- Plugin **development** stuck points (tool-registration errors, the agent can't find your custom tool, code changes not taking effect) → out of scope for this document: it only covers installing, verifying and using third-party plugins
+- Stuck → ask AI (attach the error) → help each other → raise your hand for the teacher

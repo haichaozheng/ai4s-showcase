@@ -618,7 +618,7 @@
                     <span class="week-num">W7</span>
                     <div class="week-info">
                         <div class="week-title">AI研究工具+仿真：DeepSeek Harness（dsh）</div>
-                        <div class="week-deliverable">本周交付：dsh 使用记录（版本号 + Trajectory 留痕摘要 + 独裁者游戏 A/B 对比与批判）+ 插件安装与自查记录（dsh-cite 三观察点）+ 自制两个插件与实验记录（dsh-segregation 与 dsh-schelling-ui 工作台）</div>
+                        <div class="week-deliverable">本周交付：dsh 使用记录（版本号 + Trajectory 摘要 + 独裁者游戏 A/B 对比）+ 插件安装自查记录 + 谢林模型插件开发或运行记录（E1–E5）</div>
                     </div>
                     <span class="badge badge-live">已发布</span>
                 </div>
@@ -643,7 +643,7 @@
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
                                 <div class="material-info">
                                     <div class="material-name"><a class="material-name" href="materials/week07/dsh-intro-lab.md" download>dsh 入门实验：使用者——独裁者游戏 A/B 与 Trajectory 审计</a></div>
-                                    <div class="material-meta">MD 下载 · 31.1 KB · 第1节配套 · 安装配置与锁版本 → 独裁者游戏（单会话连玩 30 次 vs 30 次独立 API 调用）→ Trajectory 审计 → SDK 脚本路线</div>
+                                    <div class="material-meta">MD 下载 · 33.4 KB · 第1节配套 · harness 与 Cordis 背景速览 → 安装配置与锁版本 → 独裁者游戏（单会话连玩 30 次 vs 30 次独立 API 调用）→ Trajectory 审计 → SDK 脚本路线</div>
                                 </div>
                                 <a class="material-link" href="materials/week07/dsh-intro-lab.md" download>下载</a>
                                 <a class="material-link" href="materials/week07/dsh-intro-lab.en.md" download>EN</a>
@@ -651,8 +651,8 @@
                             <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-plugin-install-lab.md" download>dsh 插件安装实验：消费者——profile 机制与 dsh-cite 安装自查</a></div>
-                                    <div class="material-meta">MD 下载 · 31.3 KB · 第2节配套 · profile 插件树配方 → dsh plugin add 四步暗箱 → “装了 ≠ 挂上”三个观察点 → 插件发现自查与安全红线</div>
+                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-plugin-install-lab.md" download>dsh 插件安装实验：消费者——profile 机制与第三方插件安装自查（dsh-cite / dsh-ai4scholar）</a></div>
+                                    <div class="material-meta">MD 下载 · 35.4 KB · 第2节配套 · profile 插件树配方 → dsh plugin add 四步暗箱 → “装了 ≠ 挂上”三个观察点 → 插件发现渠道与装前核实（含编造包反例）→ dsh-ai4scholar 当堂练习与安全红线</div>
                                 </div>
                                 <a class="material-link" href="materials/week07/dsh-plugin-install-lab.md" download>下载</a>
                                 <a class="material-link" href="materials/week07/dsh-plugin-install-lab.en.md" download>EN</a>
@@ -660,17 +660,42 @@
                             <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-plug-dev-lab.md" download>dsh 插件开发实验：提供者——迷你谢林模拟器与 dsh-schelling-ui 工作台</a></div>
-                                    <div class="material-meta">MD 下载 · 57.0 KB · 第3节配套 · 插件三件套与 ctx.tools.register → dsh-segregation 工具注册与调用 → dsh-schelling-ui 工作台开发与 E1–E5 分级实验</div>
+                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-plug-dev-lab.md" download>dsh 插件开发实验：提供者（主实验 · 开发轨）——迷你谢林模拟器与 dsh-schelling-ui 工作台</a></div>
+                                    <div class="material-meta">MD 下载 · 56.9 KB · 第3节配套 · 插件三件套与 dsh-mini-hello 最小案例 → ctx.tools.register 与 dsh-segregation 工具注册调用 → dsh-schelling-ui 工作台开发与 E1–E5 分级实验</div>
                                 </div>
                                 <a class="material-link" href="materials/week07/dsh-plug-dev-lab.md" download>下载</a>
                                 <a class="material-link" href="materials/week07/dsh-plug-dev-lab.en.md" download>EN</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-plug-schelling-run-lab.md" download>dsh 插件运行实验：替代路线（运行轨）——安装教师预制谢林插件，跑通 E1–E5</a></div>
+                                    <div class="material-meta">MD 下载 · 17.8 KB · 第3节配套 · 开发轨的替代路线 · 解压 → 本地路径 add → 重启 → 三个验证点 → E1–E5（附教师实测数值对照）+ 三个反思问句</div>
+                                </div>
+                                <a class="material-link" href="materials/week07/dsh-plug-schelling-run-lab.md" download>下载</a>
+                                <a class="material-link" href="materials/week07/dsh-plug-schelling-run-lab.en.md" download>EN</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="materials/week07/dsh-segregation-demo.zip" download>dsh-segregation-demo：教师预制谢林模型双插件包（运行轨分发包）</a></div>
+                                    <div class="material-meta">ZIP 下载 · 15.4 KB · 含 dsh-segregation（host 工具）与 dsh-schelling-ui（工作台）两个插件，配合 dsh-plug-schelling-run-lab.md 使用，课程平台获取</div>
+                                </div>
+                                <a class="material-link" href="materials/week07/dsh-segregation-demo.zip" download>下载</a>
                             </div>
                         </div>
                     </div>
                     <div class="material-group">
                         <div class="material-group-title">学习资料</div>
                         <div class="material-list">
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="materials/week07/deepseek-harness-workflow.png" target="_blank" rel="noopener">DeepSeek Harness（dsh）工作逻辑图解</a></div>
+                                    <div class="material-meta">PNG · 408 KB · patch 层合成 Cordis 插件树 → Agent Loop 一轮对话 → Session Event Log 留痕全流程；配合第0节背景速览与插件节次阅读</div>
+                                </div>
+                                <a class="material-link" href="materials/week07/deepseek-harness-workflow.png" target="_blank" rel="noopener">查看</a>
+                            </div>
                             <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
                                 <div class="material-info">
@@ -906,7 +931,7 @@
 
     <footer>
         人工智能大模型应用
-        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">最后更新 2026-11-24</span>
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">最后更新 2026-12-22</span>
     </footer>
 
     <script>

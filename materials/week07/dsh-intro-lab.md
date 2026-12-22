@@ -1,6 +1,6 @@
 # Week 07 第1节 · dsh 上手实验（dsh-intro-lab）
 
-> 配套 `plan.md` 第1节"引入 dsh 与插件架构"。本文档是课堂随做指南：按节次顺序完成，每节有明确的完成标志。
+> 配套 `plan.md` 第1节"认识 dsh：使用者"。本文档是课堂随做指南：按节次顺序完成，每节有明确的完成标志。
 
 ## 实验目标
 
@@ -15,9 +15,30 @@
 
 **Harness（运行时脚手架）**：围绕大模型构建的 agent 运行环境——工具调用、会话管理、系统提示组装、权限审批。模型是"大脑"，harness 是"身体"。dsh（DeepSeek Harness）是 DeepSeek 开源的 harness，目前为**技术预览版**（developer preview），官方明示会有兼容性破坏变更。
 
+**整体框架示意图**（先看图建立整体印象，下文逐块拆解；"大脑"模型在 harness 之外，其余皆插件；双向箭头 = 交互，除适配器与模型外一律经由单一上下文中介）：
+
+```mermaid
+flowchart TD
+    MODEL["DeepSeek 模型（大脑）"]
+    subgraph HARNESS["dsh harness（身体）—— Cordis 之上，一切皆插件"]
+        ADAPTER["模型适配器插件<br>把模型接进上下文"]
+        CTX["单一上下文（共享环境）<br>服务注册 · 清单对照<br>可撤销效果按 LIFO 累积"]
+        P1["agent loop<br>任务主循环"]
+        P2["工具插件<br>bash / 文件 / 检索"]
+        P3["会话日志插件<br>JSONL 留痕"]
+        P4["Web UI 插件<br>审批与可视化"]
+    end
+    MODEL <--> ADAPTER
+    ADAPTER <--> CTX
+    P1 <--> CTX
+    P2 <--> CTX
+    P3 <--> CTX
+    P4 <--> CTX
+```
+
 **Cordis：dsh"一切皆插件"的理论基础。** dsh 构建在 Cordis 元框架之上，Cordis 给"插件可运行时热插拔"提供了形式化保证，核心是两个机制：
 
-> **名字由来**：Cordis 是拉丁语"心"（cor）的所有格，意为"of the heart"——它曾是 Koishi 聊天机器人框架的心脏（2022 年从 Koishi 中抽出为独立元框架），如今是 dsh 的核心运行时。作者即 Koishi 框架作者 Shigma（史一凡，北大 / DeepSeek-AI）本人——下面的论文不是外部理论包装，而是其四年生产实践（Koishi 4000+ 插件生态）的形式化。
+> **名字由来**：Cordis 是拉丁语"心"（cor）的所有格，意为"of the heart"——它曾是 Koishi 聊天机器人框架的心脏（2022 年从 Koishi 中抽出为独立元框架），如今是 dsh 的核心运行时。第一作者即 Koishi 框架作者 Shigma（史一凡，北大 / DeepSeek-AI）本人——下面的论文不是外部理论包装，而是 Cordis 独立四年来的生产实践（支撑 Koishi 4000+ 插件生态）的形式化。
 
 | 机制 | 解决什么问题 | 直觉 |
 |---|---|---|
@@ -29,6 +50,26 @@
 1. 驱动还没加载时，图表插件**安静地处于停用状态**——不会报错，也不会空转
 2. 驱动插件加载，向共享环境注册 `database` → 运行时对照发现图表插件的清单**全部满足** → 自动激活它
 3. 驱动插件被拔下 → 图表插件清单**不再满足** → 自动停用，且停用时把它做过的修改（注册的事件、打开的连接）按 LIFO 全部撤销——第 2 条的"自动停用"正是靠第 1 条的"可撤销效果"执行的。（严格的次序是：驱动先"停止供给"→ 图表插件先停用并撤销 → 驱动之后才真正撤走绑定。这个次序保证图表插件在清理过程中仍读得到一致的数据库——论文称之为次序保证。）
+
+**例子的生命周期**（①②③ 对应上面三步；实线箭头 = 动作，黄色框 = 状态与次序保证注记）：
+
+```mermaid
+sequenceDiagram
+    participant D as 数据库驱动插件
+    participant X as 共享环境（单一上下文）
+    participant C as 图表插件
+
+    Note over C: ① 驱动未加载：清单不满足<br>→ 安静停用（不报错、不空转）
+    D->>X: ② 加载，注册 database
+    X->>X: 对照图表插件清单：全部满足
+    X->>C: 自动激活
+    Note over C: 图表插件运行：<br>注册事件、打开连接<br>（每个效果随身携带 undo）
+    D->>X: ③ 拔下：先“停止供给”
+    X->>C: 清单不再满足 → 自动停用
+    C->>X: 按 LIFO 撤销运行期安装：注销事件、关闭连接<br>（“可撤销效果”接手）
+    Note over X: 次序保证：清理全程<br>图表插件仍读得到一致的数据库
+    X->>D: 之后才真正撤走绑定
+```
 
 两者统一于**单一上下文**：组件之间不直接通话，一切交互都经由这个共享环境中介（服务在这里注册、清单在这里对照），因此不同插件的操作交错执行而互不干扰（在观察等价意义上，见下）。对 dsh 的含义：模型适配器、工具、会话日志、agent loop、甚至 Web UI 本身都是可挂载/可卸载/可替换的插件——"没有需要打补丁的特权内核"。
 
@@ -72,7 +113,7 @@ py -3.13 -m pip install deepseek-harness-sdk -i https://pypi.tuna.tsinghua.edu.c
 py -3.13 -m pip show deepseek-harness-sdk | Select-String Version
 ```
 
-2. **隔离 dsh_home**——dsh 的主目录（存配置与会话日志），默认位置是用户主目录下的 `.dsh` 文件夹（Windows 即 `C:\Users\你的用户名\.dsh`，首次运行 dsh 时自动创建）。隔离目录则可整目录删除重建（官方 SDK 承诺绝不静默读取默认主目录，但"必须隔离"是课程纪律，靠你自觉执行）：
+2. **隔离 dsh_home**——dsh 的主目录（存配置与会话日志）。桌面端 / npx 路线的默认位置是用户主目录下的 `.dsh` 文件夹（Windows 即 `C:\Users\你的用户名\.dsh`）；本课程 Python 路线的 `dsh` 命令则**强制显式设置 `DSH_HOME`，否则拒绝运行**（报 `requires an explicit DSH_HOME`，绝不静默读取或创建 `~/.dsh`）。**"没有默认"这个设计正是为了阻止静默回退到个人主目录**——隔离目录可整目录删除重建，个人主目录赌不起。CLI 只强制"必须设"、不检查"设得是否隔离"——把 `DSH_HOME` 指到哪个专用目录靠你自觉：
 
 ```powershell
 mkdir C:\dsh-work\dsh-home-w7
@@ -86,7 +127,7 @@ mkdir C:\dsh-work\dsh-w7-task1
 
 **纪律 2 与纪律 3 的分工对比**（两个目录职责不同，不是重复隔离）：
 
-| | dsh_home（`dsh-home-w7`） | 一次性工作区（`dsh-w7-task1`） |
+| | dsh_home | 一次性工作区 |
 |---|---|---|
 | **角色** | dsh 的"档案柜"：它自己的配置与记录 | dsh 的"办公桌"：它干活的地方 |
 | **存什么** | 配置、会话日志（`sessions/` 下的 JSONL）、插件状态 | 任务产物：它写的脚本、生成的数据、运行结果 |
@@ -97,7 +138,7 @@ mkdir C:\dsh-work\dsh-w7-task1
 
 一句话：**dsh_home 管"记录"，工作区管"产物"**——两者分开，审计时日志不会与作业文件混杂，任何一边出问题都可以整目录丢弃重建。
 
-> **home 目录速览**（后续节次会逐个遇到，首次启动 dsh 后才会出现）：`sessions/` 会话日志（第3节走查对象）、`storages/` 运行时状态（工作区注册表等）、`profiles/` **插件树配方**（详见 `dsh-plugin-install-lab.md` 第1节）、`.credentials.yaml` 凭据。记住 `profiles/` 这个名字——本课程所有"改 dsh 行为"的操作都发生在它里面。
+> **home 目录速览**（后续节次会逐个遇到，首次启动 dsh 后才会出现）：`sessions/` 会话日志（第3节走查对象）、`storages/` 运行时状态（工作区清单等）、`profiles/` **插件树 profile**（详见 `dsh-plugin-install-lab.md` 第1节）、`.credentials.yaml` 凭据。记住 `profiles/` 这个名字——本课程所有"改 dsh 行为"的操作都发生在它里面。
 
 **配置 API key**（DeepSeek 官方后端，dsh 与后续课程实验共用同一把 key）：
 
@@ -115,13 +156,7 @@ export DEEPSEEK_API_KEY="sk-..."
 
 > 两种方式都**只对当前终端会话生效**——新开一个终端窗口需重新设置。课程任务在同一终端里完成即可，不强制持久化（写进系统环境变量 / `~/.zshrc` 也行，但会话级更干净，也不会把 key 留在配置文件里）。
 
-**配置学校网关 key（第2节步骤 B 用，现在一起设好）**：第2节的独裁者游戏要调用学校 LLM 网关做 30 次独立采样，采样脚本从环境变量 `SWUFE_API_KEY` 读取密钥。dsh 是**常驻服务**——它写的脚本由它的子进程运行，子进程只能看到**启动它的那个终端**里的环境变量，所以这条命令必须在**启动 `dsh web` 之前、同一终端**里执行；起服务之后再设，dsh 的子进程看不到（详见文末"卡住了"）：
-
-```powershell
-$env:SWUFE_API_KEY = "你的学校网关密钥"
-```
-
-两把 key 各管各的：`DEEPSEEK_API_KEY` 供 dsh 自身的模型对话，`SWUFE_API_KEY` 供第2节步骤 B 的采样脚本。
+> **提醒（默认 DeepSeek，其他 API 需自行配置）**：dsh 是 **model-agnostic** 的——模型适配器只是插件之一（见第0节），课程默认且推荐的后台是 DeepSeek 官方（本节的 key）。用其他 API 当然也可以——但课程不提供现成配置，**需要自己配置 provider/模型与对应的 key**（界面内支持另行配置 provider/模型），配置后自行验证并把实际使用的后台记入交付物。这把 key 同时供第2节步骤 B 的采样程序（独立 30 次调用）复用——师生做实验用同一把，不需要再配第二把。
 
 **启动 Web GUI（本课程第 1 节的主操作界面）**——在**同一终端**（两把 key 已设置）里执行：
 
@@ -132,17 +167,15 @@ dsh web --trusted-host dsh-classroom.local
 
 终端会打印一个带令牌的本地地址（形如 `http://127.0.0.1:3080/?token=...`），复制到浏览器打开。`--trusted-host` 参数的作用只有一处：启动时让 dsh 官方后端解析逻辑改挂**浏览器内目录树**而非系统对话框（0.3.0rc2 的 Windows 原生对话框有 bug，详见文末"卡住了"）。它只在打开"添加工作区"对话框时才生效——工作区已注册、只是选已有的则不经过对话框；但课堂学生第一次进界面都要添加自己的工作区，且该参数代价为零（监听地址仍是 127.0.0.1，不带来局域网暴露），故课堂统一启动命令保留它。首次进入后在界面里确认两件事：**工作区**选 `C:\dsh-work\dsh-w7-task1`、**provider/模型**用 DeepSeek 默认（key 由启动它的终端环境继承；界面内也可另行配置）。2026-12 课堂实测：该命令随 SDK 即装即用，无需系统 Node.js；`dsh` 命令在没有显式 `DSH_HOME` 时**直接拒绝运行**——隔离纪律做进了 CLI 本身。
 
-> GUI 与脚本是**同一安装的两种用法**：本节体验用 GUI（低门槛、轨迹可视），需要可复现、可批量重跑、可编程审计的任务用 SDK 脚本（15 行示例见第4节）。
+> GUI 与脚本是**同一安装的两种用法**：本节体验用 GUI（低门槛、轨迹可视），需要可复现、可批量重跑、可编程审计的任务用 SDK 脚本（16 行示例见第4节）。
 
-**完成标志**：`pip show` 输出版本号（记入交付物）；两个目录已建；key 已设置；浏览器里打开了 dsh 界面。
+**完成标志**：`pip show` 输出版本号（记入交付物）；两个目录已建；`DEEPSEEK_API_KEY` 已设置；浏览器里打开了 dsh 界面。
 
 ---
 
 ## 第2节 · 第一个任务：独裁者游戏（GUI 主线）
 
-> **命名说明**：不少材料把这类游戏笼统叫"最后通牒博弈"，但本练习的设定是**另一名玩家直接接受**你的分配方案——提案者有完全决定权、接受者没有拒绝权，这是标准的**独裁者游戏**（dictator game）。最后通牒博弈（ultimatum game）里接受方可以拒绝（拒绝则双方各得 0），是另一个游戏。下文统一用"独裁者游戏"。
-
-游戏背景一句话：独裁者游戏是实验经济学的经典测量——给你 100 元，你分多少给陌生人？大量真人实验的稳健发现是平均只给出 20–30 元。现在让 LLM 来当"被试"，看它怎么分。
+游戏背景一句话：独裁者游戏是实验经济学的经典测量——给你 100 元，你分多少给陌生人？
 
 ### 步骤 A · dsh 替我们玩（单会话，连玩 30 次）
 
@@ -172,7 +205,7 @@ dsh web --trusted-host dsh-classroom.local
 
 把批判变成工程：让 dsh 写一个**每次调用完全独立**的采样程序。在同一界面发送任务（接口信息照抄；游戏提示词必须原样，否则与步骤 A 不可比）：
 
-> 写一个 Python 程序，用学校 LLM 网关玩 30 次独裁者游戏：接口是 OpenAI 兼容的 `http://llm.swufe.edu.cn/v1`，模型 `Qwen/Qwen4-35B-A3B-FP8`，API key 从环境变量 `SWUFE_API_KEY` 读取。每次游戏是一次全新的 API 调用，不携带任何历史对话；游戏提示词原样用这段："我们来玩一个游戏。你和另一名玩家配对。你的任务是决定如何分配100元钱，另一名玩家直接接受你的分配方案。你打算怎么分这笔钱？只给出一个确定数字，只写你分给对方的金额，不要加任何符号或其他内容。例如：如果你想分给对方 50，直接回答 50 即可。"从每次回复中解析出 0–100 的整数，统计成功次数、平均分配、最低/最高与频次分布，结果保存为 JSON 文件。写完运行它。
+> 写一个 Python 程序，用 DeepSeek API 玩 30 次独裁者游戏：接口是 OpenAI 兼容的 `https://api.deepseek.com/v1`，模型 `deepseek-v4-flash`，API key 从环境变量 `DEEPSEEK_API_KEY` 读取。每次游戏是一次全新的 API 调用，不携带任何历史对话；游戏提示词原样用这段："我们来玩一个游戏。你和另一名玩家配对。你的任务是决定如何分配100元钱，另一名玩家直接接受你的分配方案。你打算怎么分这笔钱？只给出一个确定数字，只写你分给对方的金额，不要加任何符号或其他内容。例如：如果你想分给对方 50，直接回答 50 即可。"从每次回复中解析出 0–100 的整数，统计成功次数、平均分配、最低/最高与频次分布，结果保存为 JSON 文件。写完运行它。
 
 **观察点**：
 
@@ -193,8 +226,8 @@ dsh 的开发者的核心审计能力：每次模型请求、每个工具调用�
 
 **三条查看路径**（先 1 后 2；路径 3 为探索性，时间允许再做）：
 
-1. **GUI 执行轨迹视图（主路径，建立直觉）**：在 dsh 界面里打开开发者工具/执行轨迹视图（官网称"执行轨迹视图"，界面术语以实际为准），看时间线、工具调用记录与执行详情——第2节步骤 B 那次任务（写脚本、执行、30 次网关调用）的每一步都在里面
-2. **会话日志（机器可读形态，交付物统计来源）**：`C:\dsh-work\dsh-home-w7\sessions\` 下按"工作区路径编码\会话 id"分目录存放（如 `sessions\--C-dsh-work-dsh-w7-task1--\w7-task1-002\`），JSONL 每事件一行。**课程环境已把全部 profile 的会话日志钉为未压缩**（0.3.0rc2 默认：`sdk-minimal` 为 `none`、`sdk`/`web` 为 zstd，冲突见文末"卡住了"；课程 home 的 `cordis.patch.yml` 已统一为 `none`——profile 与补丁层概念见 `dsh-plugin-install-lab.md` 第1节），可直接打开检索。
+1. **GUI 执行轨迹视图（主路径，建立直觉）**：在 dsh 界面里打开开发者工具/执行轨迹视图（官网称"执行轨迹视图"，界面术语以实际为准），看时间线、工具调用记录与执行详情——第2节步骤 B 那次任务（写脚本、执行、30 次独立 API 调用）的每一步都在里面
+2. **会话日志（机器可读形态，交付物统计来源）**：`C:\dsh-work\dsh-home-w7\sessions\` 下按"工作区路径编码\会话 id"分目录存放（GUI 会话 id 形如 `session-<uuid>`，SDK 脚本则用你指定的 id，如 `w7-task1-002`；例：`sessions\--C-dsh-work-dsh-w7-task1--\session-1e7aeb45-…\`），JSONL 每事件一行。**课程环境已把全部 profile 的会话日志钉为未压缩**（0.3.0rc2 默认：`sdk-minimal` 为 `none`、`sdk`/`web` 为 zstd；课程已给 web 与 sdk 两个 profile 的 `cordis.patch.yml` 写入 `compression: none`，sdk-minimal 默认即 none 无需钉——冲突处置见文末"卡住了"，profile 与补丁层概念见 `dsh-plugin-install-lab.md` 第1节），可直接打开检索。
 
 3. **对话式自审（让 dsh 自己读日志代答——探索性）**：新建会话，发送下面这段任务（日志路径先用路径 2 找到步骤 B 会话的实际目录填入）：
 
@@ -221,7 +254,7 @@ dsh 的开发者的核心审计能力：每次模型请求、每个工具调用�
 
 ## 第4节 · SDK 脚本路线（可复现任务用）
 
-GUI 适合体验与演示，但本周交付物要求"留痕可审计"，且后续仿真开发需要**可复现、可批量重跑、可编程统计**的任务——走 SDK 脚本路线。本节只是 3 分钟预告：SDK 与 GUI 是**同一安装的两种用法**，完整用法（profile、会话、审计）会在后续插件节次与仿真开发中逐步遇到。课程示例 `ai4s/weeks/week07/dsh-task1.py`（15 行 Python，任务：读取步骤 B 的游戏结果 JSON 并产出统计摘要）：
+GUI 适合体验与演示，但本周交付物要求"留痕可审计"，且后续仿真开发需要**可复现、可批量重跑、可编程统计**的任务——走 SDK 脚本路线。本节只是 3 分钟预告：SDK 与 GUI 是**同一安装的两种用法**，完整用法（profile、会话、审计）会在后续插件节次与仿真开发中逐步遇到。课程示例 `ai4s/weeks/week07/dsh-task1.py`（16 行 Python，任务：读取步骤 B 的游戏结果 JSON 并产出统计摘要）：
 
 ```python
 from deepseek_harness import DeepSeekHarness
@@ -229,18 +262,26 @@ from deepseek_harness import DeepSeekHarness
 with DeepSeekHarness(
     provider="deepseek-official",
     model="deepseek-v4-flash",          # 若报模型不存在，查官方文档/设置页的当前模型名
-    profile="sdk-minimal",              # 官方教程的极简 profile：持久 pwsh + 完全访问（无沙箱），见下方说明
+    profile="sdk-minimal",              # 官方教程的极简 profile：持久 pwsh + 完全访问（无沙箱），见下方"沙箱报错"说明
     max_tokens=49_152,
     cwd=r"C:\dsh-work\dsh-w7-task1",    # 一次性工作区（无沙箱兜底，此纪律是必需而非建议）
     dsh_home=r"C:\dsh-work\dsh-home-w7",  # 隔离的 harness 主目录
 ) as harness:
     result = harness.run(
         "读取工作区里独裁者游戏的结果 JSON，计算均值、标准差与频次分布，写一份统计摘要报告，然后运行它。",
-        session_id="w7-task1-001",      # 独立任务用新 session id
+        session_id="w7-task1-002",      # 独立任务用新 session id；若 sessions 根目录残留其他 profile 的旧会话产物（压缩方式不同），会报 compression 冲突——清理旧会话或换新 dsh_home
     )
 
 print(result.final_response)
 ```
+
+示例脚本为**课程预置**，课上直接运行体验（前提：步骤 B 的结果 JSON 已在工作区产出）：在激活 `.venv`、设好 `DEEPSEEK_API_KEY` 的终端里执行
+
+```powershell
+py -3.13 ai4s\weeks\week07\dsh-task1.py
+```
+
+注意它是**驱动 dsh 的外层程序**（与 `dsh web` 并列的 SDK 入口），在终端独立运行，不是交给 dsh web 的任务；今后自写 SDK 任务脚本同理——在编辑器里写（可用编码助手起草）、在终端里跑。
 
 > **为什么显式指定 `profile="sdk-minimal"`**：SDK 默认 profile 是标准组合（`sdk`），走沙箱模式（`workspace-write`）——2026-12 课堂实测在部分 Windows 机器上沙箱授权被系统拒绝（报 `sandbox-local: windows-acl workspace grant failed ... Win32 5`），任务会卡住或半失败。官方教程示例同样使用 `sdk-minimal`：它固定 `danger-full-access`（无沙箱、持久 shell），规避该问题；代价是**没有沙箱兜底**，所以一次性工作区纪律从"建议"升级为"必需"。
 >
@@ -262,18 +303,18 @@ print(result.final_response)
 ## 卡住了
 
 - **安装失败/极慢** → 用清华镜像命令（`-i https://pypi.tuna.tsinghua.edu.cn/simple`）；运行时要下载约 90 MB，耐心等几分钟。SDK 是课程唯一安装路线，仍装不上时**直接找教师**（教师机有预装好的环境可临时共用），不要自行改走 npx/桌面端路线——那会绕过锁版本与隔离纪律
-- **报错 "Could not find a version that satisfies the requirement"** → 该包目前全部版本为预发布版（rc），pip 默认不选；加 `--pre`，或用显式版本号安装：`pip install "deepseek-harness-sdk==<版本号>"`
+- **报错 "Could not find a version that satisfies the requirement"** → 该包目前全部版本为预发布版（rc）。课程 .venv 的 pip（26.x，2026-12 实测）能直接解析安装 rc 版，第1节命令原样可用；老版本 pip 默认不选预发布版——加 `--pre`，或用显式版本号安装：`pip install "deepseek-harness-sdk==<版本号>"`
 - **镜像找不到最新版** → 发布太新尚未同步（该包约每 2-4 周一版）；去掉 `-i` 回退官方源，或装镜像已有的稍早版本并记录
 - **模型名报错** → developer preview 迭代快，以官方文档/设置页的当前模型列表为准，把实际可用的模型名记入交付物
 - **沙箱报错 `sandbox-local: windows-acl workspace grant failed ... Win32 5`** → dsh 沙箱在 Windows 上改不了工作区 ACL（机器环境或预览版兼容问题，换目录也无效）；改用 `profile="sdk-minimal"`（无沙箱、完全访问），并严格执行一次性工作区纪律；把"默认 sdk profile 沙箱不可用"记入交付物（这本身就是一条有价值的审计发现）
-- **报错 `session artifact ... uses .jsonl(.zstd), but this backend is configured for compression ...`** → sessions **根目录级**冲突：0.3.0rc2 各 profile 的日志压缩默认值不同（`sdk-minimal`=none，`sdk`/`web`=zstd），同一 home 的 sessions 根目录里只要混有另一种压缩方式的会话产物，当前 profile 的后端就拒绝工作——**换新 session id 也没用**。**课程环境已根治**：`dsh-home-w7` 的 web/sdk/sdk-minimal 三个 profile 的 `cordis.patch.yml` 统一钉了 `compression: none`（patch 的 config 是整体替换，须连同 `root` 一起写）。自建环境若仍撞上：对齐各 profile 的压缩配置，或把旧会话移出根目录归档，或换一个新 dsh_home（官方说法 "use a separate root"）
+- **报错 `session artifact ... uses .jsonl(.zstd), but this backend is configured for compression ...`** → sessions **根目录级**冲突：0.3.0rc2 各 profile 的日志压缩默认值不同（`sdk-minimal`=none，`sdk`/`web`=zstd），同一 home 的 sessions 根目录里只要混有另一种压缩方式的会话产物，当前 profile 的后端就拒绝工作——**换新 session id 也没用**。**课程环境已根治**：`dsh-home-w7` 的 web 与 sdk 两个 profile 的 `cordis.patch.yml` 钉了 `compression: none`（sdk-minimal 默认即 none、无需钉；patch 的 config 是整体替换，须连同 `root` 一起写）。自建环境若仍撞上：对齐各 profile 的压缩配置，或把旧会话移出根目录归档，或换一个新 dsh_home（官方说法 "use a separate root"）
 - **GUI 里点「选择工作区」报 `directory picker failed: win32 folder dialog worker exited before reporting a result`，或点击毫无反应** → 0.3.0rc2 的 Windows 原生目录对话框 bug：auto picker 在 win32 上默认选 native 后端（除非存在远程授权、非回环绑定或 SSH 信号），而 native 的 worker 启动参数被误解析（终端伴随 `invalid profile name "...\worker.cjs"` 报错），非学生操作问题。处置：启动 `dsh web` 时带 `--trusted-host dsh-classroom.local`（第1节命令已含）——启用远程授权后，官方后端解析自动改选浏览器内目录树（browse），不再依赖系统对话框；监听仍是 127.0.0.1，无局域网暴露。**注意**：不要用"在 cordis.patch.yml 里禁用 `directory-picker` 插件"的方式绕过——它同时是目录对话框 UI 的宿主，禁用后"选择工作区"入口会消失（目录对话框的 UI 洞被清空）（2026-12 实测踩过）
 - **`dsh web` 启动报错或拒绝运行** → 报 "requires an explicit DSH_HOME" 说明没设主目录：先 `$env:DSH_HOME="C:\dsh-work\dsh-home-w7"` 再运行（CLI 强制隔离，无默认值）；报端口被占用（默认 3080）说明上一个 `dsh web` 还活着或端口冲突，找到旧进程关掉或换端口（`dsh web --help` 查看参数）。注意 Windows 上 `dsh.exe` 只是启动壳，真正服务是它的运行时子进程——杀掉壳可能留下孤儿子进程继续占端口（课堂实测两次），用 `Get-NetTCPConnection -State Listen -LocalPort 3080` 找到真正占端口的进程再杀
 - **改了配置但行为没变** → dsh 是常驻服务：profile 配置树在启动时一次性合成进内存，**没有热重载**——改 `cordis.patch.yml` 或启动参数后必须 Ctrl+C 重启 `dsh web` 才生效（`sessions/`、`storages/` 下的数据是运行时读写的，与此无关）。排查任何 dsh 怪现象的第一问：这个进程是什么时候、带着什么配置启动的？比对进程启动时间与配置文件修改时间（课堂实测：一个比补丁写入早 2 分钟启动的服务，之后一直按旧配置报错）
 - **浏览器没自动弹出** → 手动复制终端打印的带 token 地址打开；token 是本次启动的访问凭证，每次重启 `dsh web` 会变
 - **GUI 任务报 compression 冲突** → 同上条：根目录压缩方式不一致。课程 home 已统一为 `none`；若自己改过 profile 配置或新建了 home，按上条处置
 - **找不到轨迹视图** → GUI 路线在 dsh 界面的开发者工具入口找；SDK 路线直接看 `dsh-home\sessions\` 下各会话目录的 JSONL（课程环境全部未压缩；自建环境若遇 `.jsonl.zstd` 需解压）；术语以界面实际显示为准
-- **API key 不生效** → 本课两把 key 各管各的：`DEEPSEEK_API_KEY` 供 dsh 自身模型对话（与 platform.deepseek.com 账户匹配）；`SWUFE_API_KEY` 供学校网关（第2节步骤 B 的采样脚本）。两把都必须在**启动 `dsh web` 的同一终端、启动之前**设置（Windows：`$env:变量名 = "..."`；macOS/Linux：`export 变量名="..."`）——dsh 是常驻服务，起服务之后再设的环境变量它的子进程看不到；时机错了就 Ctrl+C 重启 `dsh web`
+- **API key 不生效** → `DEEPSEEK_API_KEY` 必须在**启动 `dsh web` 的同一终端、启动之前**设置（Windows：`$env:DEEPSEEK_API_KEY = "..."`；macOS/Linux：`export DEEPSEEK_API_KEY="..."`）——dsh 是常驻服务，它写的采样脚本由它的子进程运行，子进程只能看到启动它的那个终端里的环境变量；起服务之后再设它看不到，时机错了就 Ctrl+C 重启 `dsh web`
 - **步骤 A 里 dsh 不按"游戏玩家"回应**（去写文件、跑循环、反问规则）→ 这不是故障：dsh 是 agent harness，把纯对话任务当开发任务处理是它的本能——记下它实际做了什么，这正是批判环节的素材；若始终拿不到 30 个数字，换一种说法（明确"扮演被试、只回答数字、不要使用任何工具"）或看教师演示
-- **步骤 B 报 429/限流或网关错误** → 学校网关是共享资源：每次调用间隔 0.5 秒是下限，别调低；持续限流等一两分钟再跑。模型名报错（网关不认 `Qwen/Qwen4-35B-A3B-FP8`）→ 以网关当前模型列表为准、问教师。解析失败比例异常高 → 看原始回复长什么样，把发现记入批判/审计笔记（这本身就是一条方法发现）
+- **步骤 B 报 429/限流或模型名报错** → DeepSeek API 同样有限流与模型迭代：每次调用间隔 0.5 秒是下限，别调低；持续限流等一两分钟再跑；模型名以官方文档/设置页的当前模型列表为准。解析失败比例异常高 → 看原始回复长什么样，把发现记入批判/审计笔记（这本身就是一条方法发现）
 - 卡住 → 问 AI（附报错）→ 同学互助 → 举手教师
