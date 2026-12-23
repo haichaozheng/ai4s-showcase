@@ -6,6 +6,7 @@
 
 - 能说出 dsh 插件三件套（`package.json` manifest / `cordis.patch.yml` / `index.js`）各自向 dsh 声明了什么
 - 能说出 dsh 两类插件（host 工具 / Client-UI）各跑在哪、服务谁，以及本实验两个插件的分工与关系
+- 能在 dsh web 的模型下拉菜单里切到 Creator 模式（创造模式），指挥 agent 生成最小插件，并逐语句读懂生成的 `index.js` 与 dsh 的关系
 - 能在 dsh web 会话里指挥 agent 完成插件的创建、安装、调用与卸载全流程，并对落盘结果做验收
 - 能看懂 `ctx.tools.register` 给模型注册工具的写法，含 dsh 0.3.0rc2 必填的 `output: { schema, render }` 声明
 - 会用本地路径安装插件（link 模式）并验证"装了 = 挂上了"的三个观察点
@@ -67,13 +68,13 @@
 
 ## 第3节 · 最小插件案例：一个能跑的完整插件
 
-动手之前，先做出一个**最小的完整插件**。这一次不给代码，只给提示词——把下面这段指令贴进 dsh web 会话，让 agent 替你创建。它与谢林模型无关，只为让你把插件的完整样子看个清楚：第1节的三件套表格在这里逐一兑现。
+动手之前，先做出一个**最小的完整插件**。这一次不给代码，只给提示词——在 dsh web 聊天界面打开**模型下拉菜单**、选中**创造模式（Creator 模式）**，再把下面这段指令贴进会话，让 agent 替你创建。Creator 是 dsh 四种 agent 模式（Standard/Code/Minimal/Creator）之一、面向插件创建场景——第七步「创建你的插件」入口就是它的入口。它与谢林模型无关，只为让你把插件的完整样子看个清楚：第1节的三件套表格在这里逐一兑现，生成的 `index.js` 每个语句与 dsh 的关系则在下文「读懂生成的 index.js」小节逐条讲清。
 
 插件落在本实验的工作目录 `C:\dsh-work\dsh-segregation-demo\` 下（后面第一~四步的 ①、第五步的 ② 都落在它的子目录里）：
 
 > 帮我做一个最小的 dsh 插件，功能是在聊天里跟指定的人打招呼：用三件套结构创建在 `C:\dsh-work\dsh-segregation-demo\dsh-mini-hello\` 目录下。插件要注册一个叫 `say_hello` 的工具——它有一个 `name` 参数（要打招呼的人的名字），调用时传入，它返回一句对这个人的友好问候（比如「你好，张三！」）。做好之后，我在 dsh web 聊天里说「跟张三打个招呼」，agent 应该能认出「张三」是要打招呼的人、调 `say_hello` 把问候回给我。创建完把做出来的文件给我看看。
 
-agent 会现场生成插件。注意：**agent 生成的代码每次都不一样**——这没关系，这一步你要拿到的不是“那段代码”，而是“那个结构”。
+agent 会现场生成插件。注意：**agent 生成的代码每次都不一样**——这没关系，这一步你要拿到的不是“那段代码”，而是“那个结构”。下文「读懂生成的 index.js」小节给了教师机器上 Creator 模式实际生成的一个样例，供你对照着读。
 
 ### 做完之后，做三件事
 
@@ -91,7 +92,7 @@ agent 会现场生成插件。注意：**agent 生成的代码每次都不一样
 
 - `package.json`：找得到 `"dsh": { "bundle": ... }` 声明——“装了能挂上”的通行证
 - `cordis.patch.yml`：往插件树插入了哪个条目——id 是什么、指向哪个包
-- index`.js`：`export const name` / `export const inject` / `export function apply(ctx)` 三要素；apply 里 `ctx.tools.register` 怎么写的——`parameters` 是给模型看的 JSON Schema（模型靠它决定怎么传参），`output: { schema, render }` 是 dsh 0.3.0rc2 的必填项
+- `index.js`：`export const name` / `export const inject` / `export function apply(ctx)` 三要素；apply 里 `ctx.tools.register` 怎么写的——`parameters` 是给模型看的 JSON Schema（模型靠它决定怎么传参），`output: { schema, render }` 是 dsh 0.3.0rc2 的必填项。每个语句与 dsh 的关系，见下文「读懂生成的 index.js」小节
 
 **三、装上它，跑一把。** 与第二步同一条命令，先在迷你插件上走一遍完整流程：
 
@@ -102,11 +103,142 @@ agent 会现场生成插件。注意：**agent 生成的代码每次都不一样
 
 跑不通（日志没有、工具调不动）就把现象发回给 agent，让它对照上面三处核对修正——这本身就是一次“指挥 agent 调试”的练习。玩完按第八步让 agent remove 掉，不要留在 profile 里。
 
+### 读懂生成的 index.js：每个语句与 dsh 的关系
+
+三件套核对完、也装上跑通了，现在回头把代码读懂。下面是**教师机器上 Creator 模式实际生成的** dsh-mini-hello 的 `index.js`（三件套完整落盘在 `C:\dsh-work\dsh-segregation-demo\dsh-mini-hello\`；`package.json` 与 `cordis.patch.yml` 对应第1节表格的前两行，不在此重复）：你生成的细节可以不同，但结构与 dsh 契约应当与它一致——你也可以生成出一模一样的。
+
+```js
+/**
+ * dsh-mini-hello
+ *
+ * 注册 say_hello 工具：用户要求跟某人打招呼时，模型把对方名字传给 name，
+ * 工具返回一句友好的问候。
+ */
+
+import z from '@deepseek-ai/schemastery';
+
+export const name = 'dsh-mini-hello';
+export const inject = ['tools'];
+
+export const Config = z.object({
+  template: z.string().default('你好，{name}！'),
+});
+
+function createSayHelloTool(template) {
+  return {
+    name: 'say_hello',
+    description:
+      '向指定的人打招呼。当用户要求跟某个人打招呼或问好时调用，例如用户说“跟张三打个招呼”。返回一句给这个人的友好问候。',
+    parameters: {
+      type: 'object',
+      properties: {
+        name: {
+          type: 'string',
+          description: '要打招呼的人的名字，例如“张三”。',
+        },
+      },
+      required: ['name'],
+    },
+    output: {
+      schema: {
+        type: 'object',
+        properties: {
+          greeting: { type: 'string' },
+        },
+        required: ['greeting'],
+        additionalProperties: false,
+      },
+      render: (_args, value) => [{ type: 'text', text: value.greeting }],
+    },
+    async execute(args) {
+      const name = typeof args?.name === 'string' ? args.name.trim() : '';
+      if (name === '') {
+        throw new Error('name 必须是非空字符串');
+      }
+      return { greeting: template.replaceAll('{name}', name) };
+    },
+  };
+}
+
+export function apply(ctx, config) {
+  const tool = createSayHelloTool(config.template);
+  return ctx.effect(() => ctx.tools.register(tool));
+}
+```
+
+**总关系：基础平台之上的能力扩展。** dsh 的核心主张是"万物皆可插件"——插件加载器、依赖注入（`inject`）、配置管理（schemastery）、工具注册表（`ctx.tools`）、生命周期管理（`ctx.effect`）都是 dsh 提供的基础设施；这个插件本身不实现任何核心功能，它唯一的目的，是向模型暴露一个具体的、可调用的"打招呼"能力。代码与 dsh 的关系是**声明—调用**：index.js 里所有 `export` 都是向 dsh 的声明，dsh 启动时按契约读取、在合适的时机调用 `apply`；你"做"的一切，都通过 dsh 交给你的 `ctx`（服务容器）完成——
+
+```text
+你写的（index.js）                        dsh 做的事
+──────────────────────────────────────────────────────────
+export const name        →  记入插件树节点名、启动日志里的身份
+export const inject      →  声明依赖 tools 服务：就绪了才调用 apply
+export const Config      →  配置 schema：校验并合并用户配置 → apply 第二参 config
+                             （启动时插件树合成到这个条目 → 激活本插件）
+export function apply    ←  插件激活时被 dsh 调用（ctx = dsh 注入的服务容器）
+  └─ ctx.tools.register  →  把工具交给 dsh 的工具注册表：从此模型的工具列表里有 say_hello
+```
+
+一句话：**export 是声明，apply 是被调用，ctx 是接口。** 下面按四块代码逐条讲清每个语句与 dsh 的关系。
+
+**① 插件元数据：身份与依赖**
+
+| 语句 | 与 dsh 的关系 |
+|---|---|
+| `export const name = 'dsh-mini-hello'` | **三要素之一**：插件的唯一标识——插件树节点与启动日志里的身份 |
+| `export const inject = ['tools']` | **三要素之一**：声明依赖 `tools` 服务——dsh 会等工具注册表就绪后才调用 `apply`（官方表述：inject 让 Cordis 等待工具注册表），确保注册时环境已备好。这就是 apply 里能直接用 `ctx.tools` 的原因 |
+
+**② 配置定义：`Config`**
+
+`import z from '@deepseek-ai/schemastery'` 引入的是 dsh 用来描述 schema 的库；`export const Config = z.object({ template: ... })` 声明插件的可配置项：`template`（字符串，默认 `你好，{name}！`）。dsh 按这个 schema 校验、合并用户配置，作为第二参 `config` 传给 `apply`——`createSayHelloTool(config.template)` 用的模板就是从这来的；用户不配置时就用默认值。
+
+**③ 核心逻辑：`createSayHelloTool` 组装出模型可调用的工具**
+
+先定位：这个函数是**普通工厂函数、不是 dsh 契约**——它只负责把工具对象组装出来交给 `register`。真正面向 dsh 与模型的是返回对象里的各字段：
+
+| 字段 | 给谁看 | 与 dsh 的关系 |
+|---|---|---|
+| `name: 'say_hello'` | 模型 | 工具的身份——模型调用它时用的名字 |
+| `description` | 模型 | **何时**调用——用户说「跟张三打个招呼」时，模型据此认出该调 say_hello |
+| `parameters` | 模型 | **怎么传参**——参数的 JSON Schema（参数名 `name`、类型 string、必填 `['name']`）；直接注册这种写法，参数校验由你在 execute 里自己负责（本代码正是：name 非空才放行，否则抛错） |
+| `output.schema` | dsh | **dsh 0.3.0rc2 必填**：返回值的"契约"——dsh 按它校验 execute 的返回值，不符即按工具错误处理（本例必须返回 `{ greeting }`，`additionalProperties: false` 不许夹带多余字段） |
+| `output.render` | dsh | **dsh 0.3.0rc2 必填**：dsh 拿着 execute 的返回值调用它，由你决定把它渲染成模型可读的内容块 `[{ type: 'text', ... }]` |
+| `execute(args)` | dsh 调用 | 真正的逻辑：模型调用工具时 dsh 调它，接参数 → 返回数据对象；抛错即成为工具错误结果 |
+
+**④ 生命周期管理：`apply` 与自动清理**
+
+`export function apply(ctx, config)` 是**三要素之三**：插件激活时被 dsh 调用——`ctx` 是 dsh 注入的服务容器（`ctx.tools` 来自 inject 声明），`config` 是按 Config schema 合并好的配置。核心动作一行：`ctx.tools.register(tool)` 把工具交给 dsh 的中央工具注册表，使其对模型可见。用 `ctx.effect` 包裹并从 apply 返回，是把生命周期绑定显式化：经 ctx 的注册都是生命周期 effect——**插件被卸载（移除/热重载）时，dsh 自动回收注册**，工具随插件一起从注册表移除，不留残余。
+
+**一次调用长什么样**：从「跟张三打个招呼」到「你好，张三！」的完整管线——每一步都对应代码里的一个具体字段：
+
+```text
+用户：「跟张三打个招呼」
+  │
+  ▼
+[模型] 看见工具列表：say_hello + description + parameters
+  │    （dsh 自动把这三个字段写进系统提示；execute/output 不给模型看）
+  │    模型靠 description 判断「该不该调」、靠 parameters（JSON Schema）判断「怎么传参」
+  │    模型组出参数：{ name: '张三' }
+  ▼
+dsh 调用你的 execute(args)
+  │    你的逻辑：校验 name 非空 → 模板里替换 {name}
+  │    返回 { greeting: '你好，张三！' }   ← 必须符合 output.schema 的形状，否则按工具错误处理
+  ▼
+dsh 调用你的 output.render(_args, value)
+  │    你把数据渲染成模型可读的内容块：[{ type: 'text', text: ... }]
+  ▼
+[模型] 看到「你好，张三！」→ 组织成给用户的回复
+```
+
+注意分工：**模型只看见 `name` / `description` / `parameters`**（dsh 组装请求时按白名单过滤，`execute` / `output` 从不进入模型请求）——模型决定"调不调、怎么传参"，你的代码决定"调用后发生什么、模型看到什么"。
+
+**不变的骨架**：不管 agent 怎么生成，细节可以变，但三要素（`name` / `inject` / `apply`）与 `ctx.tools.register` 的必填字段（尤其 `output: { schema, render }`）不会变——这就是你要拿到的"结构"。对照第一步的 dsh-segregation 代码：三要素与 register 形状完全同形，只是工具名与 execute 的逻辑不同。再配合下面的「启动时序」看：那里讲"什么按什么顺序发生"，这里讲"哪个语句负责什么"。
+
 ### 启动时序（把三个文件串起来）
 
-dsh 启动 → 读 `package.json`（找到补丁文件）→ 补丁层合成进插件树（插入一个条目）→ 调用 `apply(ctx)` → 注册 `say_hello` 工具 → 此后模型就能在聊天里调用它（“跟张三打个招呼”）→ `execute` 返回数据对象 → `output.render` 把它渲染成文本给模型看。
+dsh 启动 → 读 `package.json`（找到补丁文件）→ 补丁层合成进插件树（插入一个条目）→ 调用 `apply(ctx, config)` → 注册 `say_hello` 工具 → 此后模型就能在聊天里调用它（“跟张三打个招呼”）→ `execute` 返回数据对象 → `output.render` 把它渲染成文本给模型看。
 
-**与真插件对照**：第一~四步你要做的 dsh-segregation，三件套结构、`apply(ctx)` 形态与这里完全一样——区别只在工具名从 `say_hello` 换成 `run_schelling`、`execute` 从“返回一句问候”换成“跑一场仿真”、代码本体从几行长到 200 多行。先读懂结构、跑通一遍，长的只是“把细节填满”。
+**与真插件对照**：第一~四步你要做的 dsh-segregation，三件套结构、`apply(ctx)` 形态与这里完全一样——区别只在工具名从 `say_hello` 换成 `run_schelling`、`execute` 从“返回一句问候”换成“跑一场仿真”、代码本体从几行长到 200 多行。三要素（`name` / `inject` / `apply`）与 `ctx.tools.register` 的必填字段（含 `output: { schema, render }`）在第一步的 dsh-segregation 代码里完全同形——先把这份短的读懂，再去那份长的里找同样的语句，互相印证。先读懂结构、跑通一遍，长的只是“把细节填满”。
 
 ## 第4节 · 本实验的两个插件：分工与关系
 
