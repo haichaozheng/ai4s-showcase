@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weekly Materials — AI for Social Science</title>
-    <meta name="description" content="Lecture notes, lab documents, and reading materials for the 9-week course, updated on a rolling basis; preview or download online.">
+    <meta name="description" content="Lecture notes, lab documents, and reading materials for the course, updated on a rolling basis; preview or download online.">
     <meta property="og:title" content="Weekly Materials · AI for Social Science">
-    <meta property="og:description" content="Lecture notes, lab documents, and reading materials for the 9-week course, updated on a rolling basis.">
+    <meta property="og:description" content="Lecture notes, lab documents, and reading materials for the course, updated on a rolling basis.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://haichaozheng.github.io/ai4s-showcase/en/weekly.html">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -47,7 +47,7 @@
 
     <main>
         <h1 class="page-title">Weekly Materials</h1>
-        <p class="page-subtitle">Lecture notes · lab documents · reading materials for 9 weeks, updated on a rolling basis</p>
+        <p class="page-subtitle">Lecture notes · lab documents · reading materials, updated on a rolling basis</p>
 
         <div class="note-banner">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -196,7 +196,7 @@
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
                                 <div class="material-info">
                                     <div class="material-name"><a class="material-name" href="../materials/week02/venv-setup.en.md" download>Lab guide: W2 project virtual environment (.venv + requirements.txt)</a></div>
-                                    <div class="material-meta">MD download · consolidate the environment into the project root; all 9 weeks of research scripts run from here</div>
+                                    <div class="material-meta">MD download · consolidate the environment into the project root; all research scripts run from here</div>
                                 </div>
                                 <a class="material-link" href="../materials/week02/venv-setup.en.md" download>Download</a>
                                 <a class="material-link" href="../materials/week02/venv-setup.md">中文</a>
@@ -741,34 +741,95 @@
                     <span class="week-num">W8</span>
                     <div class="week-info">
                         <div class="week-title">LLM agent design and applications — with LangGraph</div>
-                        <div class="week-deliverable">This week's deliverables: research-agent design + run logs (LangGraph graph definition + interrupt-breakpoint design notes) + phase reflection journal (responding to the ReAct reading) + personal research toolkit portfolio (Milestone 2, 15%)</div>
+                        <div class="week-deliverable">This week's deliverables: research-agent design + run logs (LangGraph graph definition + design notes for state fields, nodes, conditional edges and failure fallbacks + run outputs; can be carried by the design document and minimal implementation from langgraph-sim-app-lab §4)</div>
                     </div>
-                    <span class="badge badge-progress">Coming soon</span>
+                    <span class="badge badge-live">Published</span>
                 </div>
                 <div class="week-body">
                     <div class="material-group">
                         <div class="material-group-title">Lecture notes</div>
                         <div class="material-list">
-                            <div class="material-item is-pending">
+                            <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name">Lecture notes: LangGraph research-agent design</div>
-                                    <div class="material-meta">Web slides · coming soon</div>
+                                    <div class="material-name"><a class="material-name" href="notes/week08.html" target="_blank" rel="noopener">Lecture notes: LangGraph agent design and applications</a></div>
+                                    <div class="material-meta">Web slides · outline of 3 sessions, slide-projection and scroll modes</div>
                                 </div>
-                                <span class="material-status">Coming soon</span>
+                                <a class="material-link" href="notes/week08.html" target="_blank" rel="noopener">Open</a>
                             </div>
                         </div>
                     </div>
                     <div class="material-group">
                         <div class="material-group-title">Lab documents</div>
                         <div class="material-list">
-                            <div class="material-item is-pending">
+                            <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name">Lab guide: LangGraph agent design — ReAct in depth, a minimal ReAct graph, multi-agent discussion loops, and human-in-the-loop breakpoints</div>
-                                    <div class="material-meta">Notebook · week08/lecture7_agent.ipynb · breakpoints placed exactly where "humans judge"</div>
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/langgraph-intro-lab.md" download>Lab guide ①: LangGraph intro — build your first StateGraph (Session 1)</a></div>
+                                    <div class="material-meta">MD download · 34 KB · zero-config warm-up → generation-node pipeline → critic node + conditional edges (a minimal "generate → critique → revise" loop with the MAX_ROUNDS cap); optional Task-3 mind graph</div>
                                 </div>
-                                <span class="material-status">Coming soon</span>
+                                <a class="material-link" href="../materials/week08/langgraph-intro-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week08/langgraph-intro-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/langgraph-tool-mcp-lab.md" download>Lab guide ②: adding tools to the graph — LangGraph Tools &amp; Zotero MCP (Session 2)</a></div>
+                                    <div class="material-meta">MD download · 50 KB · hand-written tool-calling loop → the play MCP trio (runs offline) → after-class upgrade task2: the critic calls Zotero MCP read-only tools on demand to retrieve evidence from your own library (whitelist + re-validation + fallback)</div>
+                                </div>
+                                <a class="material-link" href="../materials/week08/langgraph-tool-mcp-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week08/langgraph-tool-mcp-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/langgraph-multiagent-lab.md" download>Lab guide ③: a research-hypothesis team with the Subagents pattern (Session 3)</a></div>
+                                    <div class="material-meta">MD download · 48 KB · the main agent research_lead wraps 3 subagents as tools (hypothesis_generator / literature_scout / hypothesis_critic); shared workspace + budget constants, contrasted with explicit StateGraph orchestration</div>
+                                </div>
+                                <a class="material-link" href="../materials/week08/langgraph-multiagent-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week08/langgraph-multiagent-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/langgraph-sim-app-lab.md" download>Build an opinion-polarization simulation system with Mesa + LangGraph + Streamlit</a></div>
+                                    <div class="material-meta">MD download · 45 KB · after class · read the trio reference implementation → §4 design document for a basic simulation system plus a minimal implementation along one of three routes (this week's deliverable can be carried by it)</div>
+                                </div>
+                                <a class="material-link" href="../materials/week08/langgraph-sim-app-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week08/langgraph-sim-app-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/github-lab.md" download>Push your personal research-tool repository to GitHub (github-lab)</a></div>
+                                    <div class="material-meta">MD download · 23 KB · after class · about 40 minutes, git installed from scratch; build the starting repository individual-project-* for Milestone 2</div>
+                                </div>
+                                <a class="material-link" href="../materials/week08/github-lab.en.md" download>Download</a>
+                                <a class="material-link" href="../materials/week08/github-lab.md">中文</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/coding.zip" download>Lab reference code (instructor version, coding/)</a></div>
+                                    <div class="material-meta">ZIP download · 103 KB · warmup / task1 / task2 / task2_mcp, the play MCP trio, smoke tests test_task2*, the mind graph mind_graph_simple, the Zotero tool whitelist zotero_mcp_tools — referenced throughout the lab guides</div>
+                                </div>
+                                <a class="material-link" href="../materials/week08/coding.zip" download>Download</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/hypothesis-gen-multiagent.zip" download>Subagents multi-agent reference implementation (instructor version)</a></div>
+                                    <div class="material-meta">ZIP download · 42 KB · the Session 3 main case task2_multiagent.py (research_lead + 3 subagents) + integration tests + README</div>
+                                </div>
+                                <a class="material-link" href="../materials/week08/hypothesis-gen-multiagent.zip" download>Download</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="../materials/week08/design-polarization-sim.md" download>Case design document: a Streamlit + Mesa + LangGraph social-simulation application</a></div>
+                                    <div class="material-meta">MD download · 43 KB · Chinese only · the full design of the polarization case (15 sections + appendix): three-layer division of labor, mind graph, network topologies &amp; polarization metrics, acceptance criteria — the "textbook" for sim-app-lab</div>
+                                </div>
+                                <a class="material-link" href="../materials/week08/design-polarization-sim.md" download>Download</a>
                             </div>
                         </div>
                     </div>
@@ -779,17 +840,42 @@
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
                                 <div class="material-info">
                                     <div class="material-name"><a class="material-name" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Yao, S. et al. (2022). "ReAct: Synergizing Reasoning and Acting in Language Models." arXiv:2210.03629</a></div>
-                                    <div class="material-meta">arXiv · required · why reasoning–acting alternation became the agent execution paradigm; identify one spot in your own research pipeline where "it should stop for human judgment"</div>
+                                    <div class="material-meta">arXiv · required (methodology reading) · why reasoning–acting alternation became the agent execution paradigm; identify one spot in your own research pipeline where "LLM decisions are most likely to go off track and need the strongest fallback"</div>
                                 </div>
                                 <a class="material-link" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Source</a>
                             </div>
                             <div class="material-item has-link">
                                 <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
                                 <div class="material-info">
-                                    <div class="material-name"><a class="material-name" href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph official docs (StateGraph / persistence / interrupt)</a></div>
-                                    <div class="material-meta">Tool docs · explicit shared state, controllable flow, persistence, and human breakpoints</div>
+                                    <div class="material-name"><a class="material-name" href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph official docs (StateGraph / tools / multi-agent)</a></div>
+                                    <div class="material-meta">Tool docs · the main line of after-class self-study · explicit shared state, controllable flow, on-demand tool calling, multi-agent orchestration</div>
                                 </div>
                                 <a class="material-link" href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">Docs</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://www.theoj.org/joss-papers/joss.07668/10.21105.joss.07668.pdf" target="_blank" rel="noopener">ter Hoeven, E. et al. (2025). "Mesa 3: Agent-based modeling with Python in 2025." <i>Journal of Open Source Software</i>, 10(107), 7668</a></div>
+                                    <div class="material-meta">JOSS · optional tool paper · the official paper of the simulation engine used in the final session — focus on the design motivation and the AgentSet scheduling model, groundwork for designing your own simulation system in langgraph-sim-app-lab §4</div>
+                                </div>
+                                <a class="material-link" href="https://www.theoj.org/joss-papers/joss.07668/10.21105.joss.07668.pdf" target="_blank" rel="noopener">PDF</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://mesa.readthedocs.io/stable/" target="_blank" rel="noopener">Mesa official docs (3.x stable; the case pins mesa&gt;=3.0,&lt;4)</a></div>
+                                    <div class="material-meta">Tool docs · used by the final-session simulation case · 3.x migration guide / example model library / getting-started tutorial</div>
+                                </div>
+                                <a class="material-link" href="https://mesa.readthedocs.io/stable/" target="_blank" rel="noopener">Docs</a>
+                            </div>
+                            <div class="material-item has-link">
+                                <div class="material-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="material-info">
+                                    <div class="material-name"><a class="material-name" href="https://docs.streamlit.io" target="_blank" rel="noopener">Streamlit docs (UI layer of the final-session simulation case)</a></div>
+                                    <div class="material-meta">Tool docs · st.session_state / st.components.v1.html / AppTest testing; intro in langgraph-sim-app-lab §1</div>
+                                </div>
+                                <a class="material-link" href="https://streamlit.io" target="_blank" rel="noopener">Site</a>
+                                <a class="material-link" href="https://docs.streamlit.io" target="_blank" rel="noopener">Docs</a>
                             </div>
                         </div>
                     </div>

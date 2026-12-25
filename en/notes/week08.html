@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W8 Lecture Notes — LLM Agent Design and Applications: with LangGraph</title>
+    <meta name="description" content="Week 8 lecture notes: upgrading the prompt-discipline multi-agent roles built across W4–W7 into agent systems seriously implemented with LangGraph StateGraph — explicit shared state, controllable flow (edges and conditional edges), on-demand tool calling with failure fallbacks, Subagents multi-agent orchestration, closing with the Mesa + LangGraph + Streamlit polarization-simulation case. Supports in-class slide projection and after-class scrolling reading.">
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../style.css?v=7">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">AI for Social Science</span><span class="logo-subtitle">Applied LLMs</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">Overview</a></li>
+                <li><a href="../timeline.html">Journey</a></li>
+                <li><a href="../weekly.html" class="active">Materials</a></li>
+                <li><a href="../projects.html">Projects</a></li>
+                <li><a href="../resources.html">Resources</a></li>
+                <li><a href="../papers.html">Papers</a></li>
+                <li><a href="../news.html">News</a></li>
+                <li class="nav-lang"><a href="../../notes/week08.html" lang="zh-CN" hreflang="zh-CN" title="阅读中文版">中文</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W8</span>
+            <h1 class="notes-title">Lecture Notes · LLM Agent Design and Applications — with LangGraph</h1>
+        </div>
+        <p class="notes-subtitle">Week 8 class outline (3 sessions) · Session 1: LangGraph intro — StateGraph and the generate–critique loop · Session 2: Tools &amp; MCP — tool calling and Zotero MCP · Session 3: Multi-agent orchestration and wrap-up — Subagents and the simulation case. Click "Slide mode" to project page by page like a PPT (keyboard ← → to navigate, F for fullscreen); the default scroll mode is suited for after-class review.</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ Slide mode</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ Fullscreen</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ Prev</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 15</span>
+                <button class="notes-btn" id="next-btn" type="button">Next ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 1 · OPENING</div>
+            <h2>Opening: Research-Implementation Extension Week — From Prompt Roles to Framework Agents</h2>
+            <ul>
+                <li><strong>Where this week stands</strong>: a research-implementation extension week — the multi-agent setups of W4–W7 (gap analysis, hypothesis generation, simulation decisions) were all "roles stitched together with prompt discipline"; this week upgrades them into <strong>agent systems seriously implemented with a framework</strong></li>
+                <li><strong>Technical foundation</strong>: LangGraph's StateGraph — explicit shared state, controllable flow (edges and conditional edges), on-demand tool calling with failure fallbacks, multi-agent orchestration</li>
+                <li><strong>Where the course thread "humans judge, AI executes" lands this week</strong>: "humans design the state, flow and fallbacks; AI fills the nodes" — breakpoint design (human adjudication at critical nodes) is integrated in the W9 writing–audit workflow</li>
+                <li><strong>Three-session structure</strong>: Session 1 LangGraph intro (StateGraph and the generate–critique loop) · Session 2 Tools &amp; MCP (tool calling and Zotero MCP) · Session 3 Multi-agent orchestration and wrap-up (Subagents + the polarization-simulation case)</li>
+                <li><strong>Methodology reading</strong>: the ReAct paper (Yao et al. 2022) — why reasoning–acting alternation is the default execution paradigm for tool-calling agents</li>
+            </ul>
+            <div class="callout"><strong>Learning objectives</strong>: state the agent basics (LLM + tool calling + shared state + loops) → implement a role pipeline as a graph with StateGraph → hand-write a tool-calling ReAct loop and map it to the framework wrapper → implement the "research goal → generate hypotheses → critique → revise" multi-agent loop → on-demand tool calling inside a node (whitelist and fallbacks) → read the full Mesa + LangGraph + Streamlit case → state when a framework is worth it and when prompt discipline suffices → design a LangGraph agent plan for your own research project.</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 1 · From Prompt Roles to Framework Agents</div>
+            <h2>What Frameworks Bring: Explicit State, Controllable Flow, Failure Fallbacks</h2>
+            <ul>
+                <li><strong>Where we stand</strong>: the multi-agent setups of W4–W7 are "roles stitched together with prompt discipline" — opencode agents + prompt discipline: good enough, but <strong>not controllable</strong></li>
+                <li><strong>What frameworks bring</strong>: explicit state (StateGraph state fields — visible and tangible) · controllable flow (edges and conditional edges — you define where things go) · failure fallbacks (round caps, retries, degradation paths)</li>
+                <li><strong>When you don't need a framework</strong>: one-shot tasks and disposable scripts — prompt discipline is enough; don't use a framework for the sake of a framework</li>
+                <li><strong>Costs and benefits</strong>: the cost is complexity, debugging, and token spend; the benefit is explicit state, controllable flow, and failure fallbacks — keep this ledger in mind for every choice this week</li>
+            </ul>
+            <div class="callout"><strong>Companion document</strong>: <a href="../../materials/week08/langgraph-intro-lab.en.md" download>langgraph-intro-lab.en.md</a> (Session 1 main lab, including the §0 environment preparation; <a href="../../materials/week08/langgraph-intro-lab.md">Chinese original</a>)</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 1 · The ReAct Paradigm (Methodology Reading)</div>
+            <h2>ReAct: Reasoning–Acting Alternation Is the Default Agent Execution Paradigm</h2>
+            <ul>
+                <li><strong>Yao et al. (2022)</strong>: the thought → action → observation loop — why alternating reasoning and acting beats pure chain-of-thought reasoning</li>
+                <li><strong>Division of labor</strong>: reasoning helps the model plan, track, and handle exceptions; acting fetches information from the external environment and feeds it back to reasoning</li>
+                <li><strong>Failure modes</strong>: runaway loops, hallucinated observations — fallbacks must be designed in (maximum step cap, loop detection)</li>
+                <li><strong>This week's methodology reading</strong>: against your own research pipeline, identify one spot where "LLM decisions are most likely to go off track and need the strongest fallback"</li>
+            </ul>
+            <div class="flow">User task
+  → Thought: reasoning — what should the next step be
+  → Action: tool call — function name + arguments
+  → Observation: tool result written back
+  → (loop) Thought → Action → Observation …
+  → Final Answer; fallbacks: max-step cap + loop detection</div>
+            <div class="callout"><strong>Reading</strong>: Yao, S. et al. (2022). "ReAct: Synergizing Reasoning and Acting in Language Models." arXiv:2210.03629 (<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">original</a>; <code>week08/REACT.pdf</code> is in the course library)</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 1 · Environment and Configuration</div>
+            <h2>Environment and Configuration: One .venv, Two LLM Endpoints, Everything Through .env</h2>
+            <ul>
+                <li><strong>Runtime</strong>: the repository-root <code>.venv</code> (Python 3.13) — the Session 1–2 labs use only <code>langgraph</code> + the bare <code>openai</code> SDK (zero langchain dependencies); the Session 3 Subagents lab uses <code>langchain</code> / <code>langchain-openai</code></li>
+                <li><strong>Zotero desktop</strong>: must be open for Sessions 2–3 (Zotero MCP)</li>
+                <li><strong>LLM calling convention</strong>: configuration goes entirely through <code>.env</code> — switch endpoints with zero code changes; the instructor demo and student hands-on use separate endpoints</li>
+                <li><strong>Simulation case (final session)</strong>: <code>polarization-sim-case/</code> ships its own <code>requirements.txt</code>; before class, confirm the Streamlit service starts on port 8501 and all tests pass</li>
+            </ul>
+            <div class="callout">📖 <strong>Docs lookup (recommended, not required)</strong>: two public LangChain docs MCPs — <code>docs-langchain</code> (guides and tutorials) and <code>reference-langchain</code> (API reference); URLs and wiring are in §0 of <a href="../../materials/week08/langgraph-intro-lab.en.md" download>langgraph-intro-lab.en.md</a>; plug them into your own coding assistant before class so you can query the latest LangGraph docs in real time during the labs.</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 1 · 💡 In-Class Lab</div>
+            <h2>In-Class Lab: StateGraph Intro and the Generate–Critique Loop</h2>
+            <ul>
+                <li><strong>Zero-config warm-up</strong>: mock nodes, no API key needed — see clearly how state flows along nodes and edges</li>
+                <li><strong>Task 1</strong>: generation-node pipeline (bare openai SDK) — implement a role pipeline as a graph</li>
+                <li><strong>Task 2</strong>: critique node + conditional edges — <code>MAX_ROUNDS</code> round-cap fallback; completed after class (first run the zero-cost smoke test <code>coding/test_task2.py</code>, then the real run)</li>
+                <li><strong>Task 3 (optional)</strong>: the mind graph <code>coding/mind_graph_simple.py</code> — compare against the mind-graph design of the polarization case</li>
+            </ul>
+            <div class="flow">Research goal
+  → generation node: produce hypothesis candidates
+  → critique node: give critique comments
+  → conditional edge: pass → finish / needs revision → back to the generation node
+  fallback: MAX_ROUNDS round cap, the loop never runs away</div>
+            <div class="callout"><strong>Companion documents</strong>: <a href="../../materials/week08/langgraph-intro-lab.en.md" download>langgraph-intro-lab.en.md</a> (main lab; <a href="../../materials/week08/langgraph-intro-lab.md">Chinese original</a>) · <a href="../../materials/week08/coding.zip" download>coding.zip</a> (smoke test <code>test_task2.py</code>, mind graph <code>mind_graph_simple.py</code>, etc.)</div>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 1 · Framework Reproduction of W4/W5</div>
+            <h2>"Research Goal → Generate Hypotheses → Critique → Revise": A Framework Reproduction of W4/W5</h2>
+            <ul>
+                <li><strong>Task 2 is the minimal loop</strong>: a framework reproduction of W4 Co-Scientist's "generate → critique → tournament" and W5's hypothesis refinement — the same research logic, this time seriously implemented with StateGraph</li>
+                <li><strong>Comparative reading</strong>: the prompt-discipline versions in W4/W5 vs. this week's StateGraph version — where state became explicit, where flow became controllable, where fallbacks could be added</li>
+                <li><strong>Bridge to what follows</strong>: the generate–critique loop is the smallest unit of agent design patterns, paving the way for Session 3's multi-agent orchestration</li>
+            </ul>
+            <div class="callout">🔑 <strong>This week's lens</strong>: not "another hypothesis generator", but <strong>translating a research pipeline already proven in W4/W5 into explicit state, nodes and conditional edges</strong> — frameworks change the engineering form, not the research logic.</div>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 2 · Tools = Functions + JSON Schema</div>
+            <h2>Hand-Write the Tool-Calling Loop First, Then See What the Framework Wraps</h2>
+            <ul>
+                <li><strong>The essence of a tool</strong>: a function + a JSON Schema — the model sees the schema; ordinary code executes</li>
+                <li><strong>The hand-written loop</strong>: <code>coding/play_run_agent.py</code> — LLM decision → code execution → result write-back → max-step fallback</li>
+                <li><strong>Framework wrapper comparison</strong>: <code>create_react_agent</code> / <code>ToolNode</code> (<code>coding/play_toolnode.py</code>) — first see clearly what's inside the loop, then see what the framework wraps</li>
+                <li><strong>Why hand-write first</strong>: when you hit a framework black-box problem, you know which layer the problem is in</li>
+            </ul>
+            <div class="flow">LLM decision: which tool to call, with what arguments (constrained by JSON Schema)
+  → code execution: the function actually runs
+  → result write-back: the observation enters the next round's context
+  → fallback: max-step cap
+Framework wrapper comparison: create_react_agent / ToolNode — this is exactly the loop they wrap</div>
+            <div class="callout"><strong>Companion documents</strong>: <a href="../../materials/week08/langgraph-tool-mcp-lab.en.md" download>langgraph-tool-mcp-lab.en.md</a> (Session 2 main lab; <a href="../../materials/week08/langgraph-tool-mcp-lab.md">Chinese original</a>) · <a href="../../materials/week08/coding.zip" download>coding.zip</a> (<code>play_run_agent.py</code> / <code>play_toolnode.py</code>)</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 2 · The MCP Protocol and the Play Case</div>
+            <h2>MCP: the host / client / server Roles and the Play Trio</h2>
+            <ul>
+                <li><strong>The MCP protocol</strong>: the host / client / server roles and the stdio transport; <code>tools/list</code> discovery → <code>tools/call</code> invocation</li>
+                <li><strong>The play MCP trio</strong>: <code>coding/play_mcp_server.py</code> / <code>play_mcp_client.py</code> / <code>play_tool_graph.py</code> — all runnable offline</li>
+                <li><strong>The LangGraph view</strong>: "a node is an ordinary function; the function can call MCP" — tools need no framework-level special object</li>
+            </ul>
+            <div class="callout">🔑 <strong>Key insight</strong>: MCP is just "one way to wire up tools" — the server exposes tools, the client discovers and calls them, and the host (your agent) uses them on demand inside node functions; this is true inside or outside any framework.</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 2 · 💡 In-Class Lab and After-Class Upgrade</div>
+            <h2>In Class: the Play Case; After Class: the Critic Queries Your Zotero Library for Evidence on Demand</h2>
+            <ul>
+                <li><strong>In class</strong>: <a href="../../materials/week08/langgraph-tool-mcp-lab.en.md" download>langgraph-tool-mcp-lab.en.md</a> §1–2 play case</li>
+                <li><strong>After class, §3</strong> <code>task2_mcp.py</code>: upgrade Session 1's Task 2 — the critic <strong>calls on demand</strong> Zotero MCP's 2 read-only tools to retrieve evidence from your own library</li>
+                <li><strong>Security design</strong> (<code>coding/zotero_mcp_tools.py</code>): task whitelist + re-validation + result trimming — <strong>write/delete tools never enter the loop</strong></li>
+                <li><strong>Failure fallbacks</strong>: MCP down / zero hits / rounds exhausted — every case has a degradation path</li>
+            </ul>
+            <div class="callout">🎯 <strong>Methodological significance</strong>: a direct countermeasure to the W3 "fabricating references from memory" hallucination point; a framework reproduction of W5's "evidence first" — evidence is not begged out of the model's memory, it is retrieved on demand.</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 3 · Subagents Multi-Agent Orchestration</div>
+            <h2>The Subagents Pattern: the Main Agent Wraps Subagents as Tools</h2>
+            <ul>
+                <li><strong>Structure</strong>: the main agent <code>research_lead</code> wraps 3 subagents as tools — hypothesis_generator / literature_scout / hypothesis_critic; a shared workspace + budget constants keep everything in check</li>
+                <li><strong>Subagents are stateless</strong> (isolated context): the main agent must spell out instructions through tool parameters — <strong>vague delegation is the main cause of multi-agent failure</strong></li>
+                <li><strong>Contrast with explicit StateGraph orchestration</strong>: Subagents hide orchestration inside the main agent's tool decisions; StateGraph puts orchestration out in the open — this week gives the criteria for choosing between them</li>
+            </ul>
+            <div class="callout"><strong>Companion documents</strong>: <a href="../../materials/week08/langgraph-multiagent-lab.en.md" download>langgraph-multiagent-lab.en.md</a> (Session 3 main lab; <a href="../../materials/week08/langgraph-multiagent-lab.md">Chinese original</a>) · <a href="../../materials/week08/hypothesis-gen-multiagent.zip" download>hypothesis-gen-multiagent.zip</a> (the <code>task2_multiagent.py</code> reference implementation)</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 3 · 💡 In-Class Hands-On</div>
+            <h2>Read the Delegation Timeline and Derive Four Agent Design Patterns</h2>
+            <ul>
+                <li><strong>Hands-on</strong>: run <code>task2_multiagent.py</code> and read the delegation timeline — <code>▶ step NN</code> banners / <code>└─</code> sub-actions / <code>↳ result</code> summaries</li>
+                <li><strong>Derive the design patterns</strong>: routing · generate–critique · on-demand tools · multi-agent orchestration — the research scenarios each pattern suits</li>
+                <li><strong>Risk checklist</strong>: runaway loops (round caps / budget constants), token cost (budget containment), auditability (<strong>every LLM call leaves a trace</strong>, echoing W7's Trajectory audit)</li>
+            </ul>
+            <table>
+                <tr><th>Pattern</th><th>Where it appears this week</th><th>Key fallback</th></tr>
+                <tr><td><strong>Routing</strong></td><td><code>research_lead</code> dispatches tasks to the right subagent</td><td>Delegation parameters are explicit, never vague</td></tr>
+                <tr><td><strong>Generate–critique</strong></td><td>Session 1 Task 2's "generate → critique → revise" loop</td><td><code>MAX_ROUNDS</code> round cap</td></tr>
+                <tr><td><strong>On-demand tools</strong></td><td>Session 2's critic querying Zotero for evidence on demand</td><td>Whitelist + re-validation + zero-hit degradation</td></tr>
+                <tr><td><strong>Multi-agent orchestration</strong></td><td>Session 3 Subagents: 1 main + 3 sub</td><td>Budget-constant containment + delegation traces</td></tr>
+            </table>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 3 · Case: From Agents to a Simulation Application</div>
+            <h2>polarization-sim-case: the Three-Layer Division of Mesa + LangGraph + Streamlit</h2>
+            <ul>
+                <li><strong>Three-layer division and how they connect</strong>: the Mesa simulation world (the opinion field) + LangGraph agent decisions (reflect/decide) + the Streamlit interactive UI</li>
+                <li><strong>Read the design document</strong>: <a href="../../materials/week08/design-polarization-sim.md" download>design-polarization-sim.md</a> (Chinese only) — the agent design: state, nodes, memory</li>
+                <li><strong>In class: demo and browse only</strong>: students may tweak topics/parameters on the spot, run it and observe — no implementation required</li>
+                <li><strong>After-class main assignment</strong>: <a href="../../materials/week08/langgraph-sim-app-lab.en.md" download>langgraph-sim-app-lab.en.md</a> — complete a design document for a basic simulation system, plus a minimal implementation along one of three routes (§4)</li>
+            </ul>
+            <div class="flow">Streamlit interactive UI: parameter tuning, observation, result presentation (UI layer)
+  ↕
+LangGraph agent decisions: reflect / decide (agent layer)
+  ↕
+Mesa simulation world: the opinion field, AgentSet scheduling (simulation layer)</div>
+            <div class="callout"><strong>Companion material</strong>: the polarization-sim-case package (ships its own <code>requirements.txt</code>) — distributed after class: shared in class, or gathered from students' completed implementations</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · Session 3 · Tool-Stack Integration and Wrap-Up</div>
+            <h2>How a LangGraph Agent Enters Your Personal AI4S Toolkit</h2>
+            <ul>
+                <li><strong>Division of labor with the dual harnesses</strong>: opencode / dsh (W7) — when to use an off-the-shelf harness and when to build your own graph</li>
+                <li><strong>Division of labor with simulation tools</strong>: Mesa / Mesa-LLM (W6–W7) — the simulation world belongs to the simulation framework; agent decisions belong to LangGraph</li>
+                <li><strong>Wrap-up question</strong>: design a LangGraph agent plan for your own research project — state fields, nodes, conditional edges and failure fallbacks, <strong>and explain your reasoning</strong></li>
+            </ul>
+            <div class="callout">🔑 <strong>Selection mantra</strong>: prompt discipline for one-shot tasks; only reusable, trace-keeping, failure-prone role pipelines deserve a framework — complexity, debugging and token cost are the bill; explicit state, controllable flow and failure fallbacks are the payoff.</div>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · After-Class Self-Study</div>
+            <h2>After-Class Self-Study: LangGraph Docs + github-lab + Two Readings</h2>
+            <ul>
+                <li><strong>Official docs</strong>: <a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph documentation</a> (StateGraph / tools / multi-agent)</li>
+                <li><strong>Repository hands-on</strong>: go through <a href="../../materials/week08/github-lab.en.md" download>github-lab.en.md</a> end to end — build the starting repository <code>individual-project-*</code> for Milestone 2 (~40 minutes)</li>
+                <li><strong>Methodology reading</strong>: Yao, S. et al. (2022). "ReAct: Synergizing Reasoning and Acting in Language Models." arXiv:2210.03629 (<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">original</a>) — against your own research pipeline, identify one spot where "LLM decisions are most likely to go off track and need the strongest fallback"</li>
+                <li><strong>Tool paper (optional)</strong>: ter Hoeven, E. et al. (2025). "Mesa 3: Agent-based modeling with Python in 2025." <i>JOSS</i>, 10(107), 7668 (<a href="https://www.theoj.org/joss-papers/joss.07668/10.21105.joss.07668.pdf" target="_blank" rel="noopener">direct PDF</a>) — focus on the design motivation and the AgentSet scheduling model, as groundwork for designing your own simulation system in <a href="../../materials/week08/langgraph-sim-app-lab.en.md" download>langgraph-sim-app-lab.en.md</a> §4</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · After-Class Homework</div>
+            <h2>After-Class Homework: an Inventory of "the AI Tools I Use in My Social-Science Research"</h2>
+            <ul>
+                <li><strong>Content</strong>: tools you designed + tools developed by others — introduce each one (download address / how to use it / lessons learned), export to PDF and upload to the homework system</li>
+                <li><strong>Timing</strong>: submission opens <strong>2026-12-30 16:00</strong>, closes <strong>2027-01-05 (Tuesday) 20:00</strong></li>
+                <li><strong>In-class sharing</strong>: next Wednesday (Dec 30), about 10 students share — 10–15 minutes each, focusing on newly discovered or self-built tools</li>
+                <li><strong>Repository assignment</strong>: complete <a href="../../materials/week08/github-lab.en.md" download>github-lab.en.md</a> after class (~40 minutes) — build the starting repository <code>individual-project-*</code> for Milestone 2</li>
+            </ul>
+            <div class="callout">🎯 <strong>Why this inventory matters</strong>: it is exactly the starting point of W9's tool-stack integration and publication (Milestone 2) — first take stock of what you have, then in W9 integrate it into a presentable research toolkit.</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week07.html">← W7 Lecture notes</a>
+            <a href="../weekly.html">Back to Weekly Materials</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        AI for Social Science · Applied Large Language Models
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">Last updated 2026-12-25</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 Scroll mode' : '📽️ Slide mode';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>

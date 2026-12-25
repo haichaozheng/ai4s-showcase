@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W8 授课要点 — 大模型智能体设计及其应用：基于 LangGraph</title>
+    <meta name="description" content="第 8 周授课要点：把 W4-W7 用 prompt 纪律拼出来的多智能体角色升级为用 LangGraph StateGraph 严肃实现的智能体系统——显式共享状态、可控流程（边与条件边）、按需工具调用与失败兜底、Subagents 多智能体编排，末节引入 Mesa + LangGraph + Streamlit 极化仿真案例。支持课堂翻页投影与课后滚动阅读。">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css?v=7">
+    <style>
+        .slide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82em; line-height: 1.5; }
+        .slide th { text-align: left; background: var(--bg-soft); color: var(--text); font-weight: 700; padding: 7px 10px; border: 1px solid var(--border); }
+        .slide td { padding: 7px 10px; border: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+        .slide td strong { color: var(--text); }
+        .slide td code { font-size: 0.95em; }
+        .slide .flow { background: #221f3a; color: #e6e4f7; padding: 12px 16px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.8em; line-height: 1.7; overflow-x: auto; white-space: pre; margin: 12px 0; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="2.8" fill="white"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(60 16 16)"/>
+                        <ellipse cx="16" cy="16" rx="13" ry="5" stroke="white" stroke-width="1.5" transform="rotate(120 16 16)"/>
+                        <circle cx="27.5" cy="13" r="1.4" fill="#06b6d4"/>
+                        <circle cx="6.5" cy="19.5" r="1.4" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <span class="logo-text"><span class="logo-title">人工智能大模型应用</span><span class="logo-subtitle">AI for Social Science</span></span>
+            </a>
+            <input type="checkbox" id="nav-toggle" class="nav-toggle">
+            <label for="nav-toggle" class="nav-toggle-label" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="../intro.html">课程简介</a></li>
+                <li><a href="../timeline.html">项目之旅</a></li>
+                <li><a href="../weekly.html" class="active">每周材料</a></li>
+                <li><a href="../projects.html">精彩项目</a></li>
+                <li><a href="../resources.html">课程资源</a></li>
+                <li><a href="../papers.html">学术前沿</a></li>
+                <li><a href="../news.html">产业新闻</a></li>
+                <li class="nav-lang"><a href="../en/notes/week08.html" lang="en" hreflang="en" title="Read this page in English">EN</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="notes-main">
+        <div class="notes-head">
+            <span class="notes-week-badge">W8</span>
+            <h1 class="notes-title">授课要点 · 大模型智能体设计及其应用 — 基于 LangGraph</h1>
+        </div>
+        <p class="notes-subtitle">第 8 周课堂内容纲要（3 节课）· 第 1 节 LangGraph 入门：StateGraph 与生成-批评循环 · 第 2 节 工具与 MCP：工具调用与 Zotero MCP · 第 3 节 多智能体编排与收束：Subagents 与仿真案例。点击「翻页模式」可像 PPT 一样逐页投影（键盘 ← → 翻页，F 全屏）；默认滚动模式适合课后复习。</p>
+
+        <div class="notes-toolbar">
+            <button class="notes-btn primary" id="mode-toggle" type="button">📽️ 翻页模式</button>
+            <button class="notes-btn" id="fs-btn" type="button">⛶ 全屏投影</button>
+            <div class="notes-pager">
+                <button class="notes-btn" id="prev-btn" type="button">‹ 上一页</button>
+                <span class="notes-page-indicator" id="page-indicator">1 / 15</span>
+                <button class="notes-btn" id="next-btn" type="button">下一页 ›</button>
+            </div>
+        </div>
+
+        <!-- ============ Slide 1 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第1节 · OPENING</div>
+            <h2>开场：研究实施延伸周 — 从 prompt 角色到框架智能体</h2>
+            <ul>
+                <li><strong>本周定位</strong>：研究实施延伸周——W4-W7 的多智能体（gap 分析、假设生成、仿真决策）都是「用 prompt 纪律拼出来的角色」；本周把它们升级为<strong>用框架严肃实现的智能体系统</strong></li>
+                <li><strong>技术底座</strong>：基于 LangGraph 的 StateGraph——显式共享状态、可控流程（边与条件边）、按需工具调用与失败兜底、多智能体编排</li>
+                <li><strong>课程主线「人判断、AI 执行」本周落点</strong>：「人设计状态、流程与兜底，AI 填充节点」——断点设计（关键节点人工裁决）在 W9 写作-审计工作流中整合</li>
+                <li><strong>三节课结构</strong>：第1节 LangGraph 入门（StateGraph 与生成-批评循环）· 第2节 工具与 MCP（工具调用与 Zotero MCP）· 第3节 多智能体编排与收束（Subagents + 极化仿真案例）</li>
+                <li><strong>方法论阅读</strong>：ReAct 论文（Yao et al. 2022）——推理-行动交替为何是工具调用智能体的默认执行范式</li>
+            </ul>
+            <div class="callout"><strong>学习目标</strong>：说明智能体的基本盘（LLM + 工具调用 + 共享状态 + 循环）→ 用 StateGraph 把一条角色流水线实现为图 → 手写工具调用 ReAct 循环并对应框架封装 → 实现「研究目标 → 生成假设 → 批评 → 修订」多智能体循环 → 节点内按需工具调用（白名单与兜底）→ 读懂 Mesa + LangGraph + Streamlit 完整案例 → 说明何时值得上框架、何时 prompt 纪律就够 → 为自己的科研项目设计一个 LangGraph 智能体方案。</div>
+        </section>
+
+        <!-- ============ Slide 2 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第1节 · 从 prompt 角色到框架智能体</div>
+            <h2>框架化带来什么：显式状态、可控流程、失败可兜底</h2>
+            <ul>
+                <li><strong>现状回顾</strong>：W4-W7 的多智能体是「用 prompt 纪律拼出来的角色」——opencode agents + prompt 纪律，够用但<strong>不可控</strong></li>
+                <li><strong>框架化带来什么</strong>：显式状态（StateGraph 状态字段，看得见摸得着）· 可控流程（边与条件边，走向由你定义）· 失败可兜底（轮次上限、重试、降级路径）</li>
+                <li><strong>何时不需要框架</strong>：单次任务、一次性脚本——prompt 纪律就够，不要为框架而框架</li>
+                <li><strong>框架的代价与收益</strong>：代价是复杂度、调试、token 成本；收益是状态显式、流程可控、失败可兜底——本周始终带着这笔账做选型</li>
+            </ul>
+            <div class="callout"><strong>配套文档</strong>：<a href="../materials/week08/langgraph-intro-lab.md" download>langgraph-intro-lab.md</a>（第1节主实验，含第 0 节环境准备）</div>
+        </section>
+
+        <!-- ============ Slide 3 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第1节 · ReAct 范式（方法论阅读）</div>
+            <h2>ReAct：推理-行动交替是智能体的默认执行范式</h2>
+            <ul>
+                <li><strong>Yao et al. (2022)</strong>：thought → action → observation 循环——推理与行动交替为何优于单纯链式推理</li>
+                <li><strong>分工</strong>：推理帮助模型规划、跟踪与处理例外；行动从外部环境获取信息反哺推理</li>
+                <li><strong>失败模式</strong>：失控循环、幻觉观察——兜底必须设计进去（最大步数上限、循环检测）</li>
+                <li><strong>本周方法论阅读</strong>：对照你自己的科研环节，想一处「LLM 决策最容易跑偏、需要最强兜底」的位置</li>
+            </ul>
+            <div class="flow">用户任务
+  → Thought：推理——下一步该做什么
+  → Action：工具调用——函数名 + 参数
+  → Observation：工具结果回填
+  →（循环）Thought → Action → Observation …
+  → Final Answer；兜底：最大步数上限 + 循环检测</div>
+            <div class="callout"><strong>阅读材料</strong>：Yao, S. et al. (2022). "ReAct: Synergizing Reasoning and Acting in Language Models." arXiv:2210.03629（<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">原文</a>；课程库有 <code>week08/REACT.pdf</code>）</div>
+        </section>
+
+        <!-- ============ Slide 4 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第1节 · 环境与配置</div>
+            <h2>环境与配置：一套 .venv、两个 LLM 端点、全走 .env</h2>
+            <ul>
+                <li><strong>运行环境</strong>：仓库根 <code>.venv</code>（Python 3.13）——第 1、2 节实验只用 <code>langgraph</code> + 裸 <code>openai</code> SDK（零 langchain 依赖）；第 3 节 Subagents 实验用 <code>langchain</code> / <code>langchain-openai</code></li>
+                <li><strong>Zotero 桌面端</strong>：第 2、3 节需打开（Zotero MCP）</li>
+                <li><strong>LLM 调用约定</strong>：配置全走 <code>.env</code>，代码零改动切换——教师演示与学生实操各一套端点</li>
+                <li><strong>仿真案例（末节）</strong>：<code>polarization-sim-case/</code> 自带 <code>requirements.txt</code>；课前确认 8501 端口 Streamlit 服务可起、测试全过</li>
+            </ul>
+            <div class="callout">📖 <strong>文档查询（建议、非必需）</strong>：LangChain 官方两个公开 docs MCP——<code>docs-langchain</code>（指南教程）与 <code>reference-langchain</code>（API 参考），URL 与接法见 <a href="../materials/week08/langgraph-intro-lab.md" download>langgraph-intro-lab.md</a> 第 0 节；课前接入自己的编码助手，做实验时可实时查最新 LangGraph 文档。</div>
+        </section>
+
+        <!-- ============ Slide 5 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第1节 · 💡 课堂实验</div>
+            <h2>课堂实验：StateGraph 入门与生成-批评循环</h2>
+            <ul>
+                <li><strong>零配置热身</strong>：mock 节点，不需 API key——先看清状态如何沿节点与边流动</li>
+                <li><strong>任务一</strong>：生成节点流水线（裸 openai SDK）——把一条角色流水线实现为图</li>
+                <li><strong>任务二</strong>：批评节点 + 条件边——<code>MAX_ROUNDS</code> 轮次上限兜底；课后补全（先跑零成本冒烟测试 <code>coding/test_task2.py</code> 再真实运行）</li>
+                <li><strong>任务三（可选）</strong>：心智图 <code>coding/mind_graph_simple.py</code>——对照极化案例的心智图设计</li>
+            </ul>
+            <div class="flow">研究目标
+  → 生成节点：产出假设候选
+  → 批评节点：给出批评意见
+  → 条件边：通过 → 结束 ／ 需修订 → 回到生成节点
+  兜底：MAX_ROUNDS 轮次上限，循环永不失控</div>
+            <div class="callout"><strong>配套文档</strong>：<a href="../materials/week08/langgraph-intro-lab.md" download>langgraph-intro-lab.md</a>（主实验）· <a href="../materials/week08/coding.zip" download>coding.zip</a>（冒烟测试 <code>test_task2.py</code>、心智图 <code>mind_graph_simple.py</code> 等）</div>
+        </section>
+
+        <!-- ============ Slide 6 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第1节 · W4/W5 框架化复现</div>
+            <h2>「研究目标 → 生成假设 → 批评 → 修订」：W4/W5 的框架化复现</h2>
+            <ul>
+                <li><strong>任务二就是最小循环</strong>：W4 Co-Scientist「生成→批评→锦标赛」与 W5 假设精炼的框架化复现——同样的科研逻辑，这次用 StateGraph 严肃实现</li>
+                <li><strong>对照阅读</strong>：W4/W5 的 prompt 纪律版 vs 本周的 StateGraph 版——状态在哪里显式了、流程在哪里可控了、兜底在哪里可加了</li>
+                <li><strong>承上启下</strong>：生成-批评循环是智能体设计模式的最小单元，为第3节多智能体编排铺垫</li>
+            </ul>
+            <div class="callout">🔑 <strong>本周视角</strong>：不是「又做一个假设生成器」，而是把 W4/W5 已经跑通的科研流程<strong>翻译成显式的状态、节点与条件边</strong>——框架化改变的是工程形态，不是科研逻辑。</div>
+        </section>
+
+        <!-- ============ Slide 7 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第2节 · 工具 = 函数 + JSON Schema</div>
+            <h2>先手写工具调用循环，再看框架包了什么</h2>
+            <ul>
+                <li><strong>工具的本质</strong>：函数 + JSON Schema——模型看到的是 schema，执行的是普通代码</li>
+                <li><strong>手写循环</strong>：<code>coding/play_run_agent.py</code>——LLM 决策 → 代码执行 → 结果回填 → 最大步数兜底</li>
+                <li><strong>框架封装对照</strong>：<code>create_react_agent</code> / <code>ToolNode</code>（<code>coding/play_toolnode.py</code>）——先看清循环里有什么，再看框架包了什么</li>
+                <li><strong>为什么先手写</strong>：遇到框架黑箱问题时，你知道问题出在哪一层</li>
+            </ul>
+            <div class="flow">LLM 决策：调哪个工具、传什么参数（JSON Schema 约束）
+  → 代码执行：真正运行函数
+  → 结果回填：observation 进入下一轮上下文
+  → 兜底：最大步数上限
+框架封装对照：create_react_agent / ToolNode —— 包的就是这个循环</div>
+            <div class="callout"><strong>配套文档</strong>：<a href="../materials/week08/langgraph-tool-mcp-lab.md" download>langgraph-tool-mcp-lab.md</a>（第2节主实验）· <a href="../materials/week08/coding.zip" download>coding.zip</a>（<code>play_run_agent.py</code> / <code>play_toolnode.py</code>）</div>
+        </section>
+
+        <!-- ============ Slide 8 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第2节 · MCP 协议与 play 案例</div>
+            <h2>MCP：host / client / server 三角色与 play 三件套</h2>
+            <ul>
+                <li><strong>MCP 协议</strong>：host / client / server 三角色、stdio 传输；<code>tools/list</code> 发现 → <code>tools/call</code> 调用</li>
+                <li><strong>play MCP 三件套</strong>：<code>coding/play_mcp_server.py</code> / <code>play_mcp_client.py</code> / <code>play_tool_graph.py</code>——全部离线可跑</li>
+                <li><strong>LangGraph 视角</strong>：「节点 = 普通函数，函数里可以调 MCP」——工具不需要框架级特殊对象</li>
+            </ul>
+            <div class="callout">🔑 <strong>关键认知</strong>：MCP 只是「工具的一种接线方式」——server 暴露工具、client 发现与调用、host（你的 agent）在节点函数里按需使用；无论框架内外都是如此。</div>
+        </section>
+
+        <!-- ============ Slide 9 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第2节 · 💡 课堂实验与课后升级</div>
+            <h2>课上 play 案例；课后升级：critic 按需查 Zotero 文献库拿证据</h2>
+            <ul>
+                <li><strong>课上</strong>：<a href="../materials/week08/langgraph-tool-mcp-lab.md" download>langgraph-tool-mcp-lab.md</a> §1–2 play 案例</li>
+                <li><strong>课后 §3</strong> <code>task2_mcp.py</code>：把第1节任务二升级——critic <strong>按需调用</strong> Zotero MCP 的 2 个只读工具，检索你自己的文献库拿证据</li>
+                <li><strong>安全设计</strong>（<code>coding/zotero_mcp_tools.py</code>）：任务白名单 + 二次校验 + 结果裁剪——<strong>写/删类工具绝不进入循环</strong></li>
+                <li><strong>失败兜底</strong>：MCP 挂了 / 零命中 / 轮数用尽都有降级路径</li>
+            </ul>
+            <div class="callout">🎯 <strong>方法论意义</strong>：对治 W3「凭记忆编文献」的幻觉点；W5「证据先行」的框架化复现——证据不是求模型回忆出来的，是按需检索回来的。</div>
+        </section>
+
+        <!-- ============ Slide 10 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第3节 · Subagents 多智能体编排</div>
+            <h2>Subagents 模式：主智能体把子智能体封装成工具</h2>
+            <ul>
+                <li><strong>结构</strong>：主智能体 <code>research_lead</code> 把 3 个子智能体封装成工具——hypothesis_generator / literature_scout / hypothesis_critic；共享工作区 + 预算常量收口</li>
+                <li><strong>子智能体无状态</strong>（上下文隔离）：主智能体必须通过工具参数把指示说清楚——<strong>委派含糊是多智能体失败的主因</strong></li>
+                <li><strong>与显式 StateGraph 编排对照</strong>：Subagents 把编排藏进主智能体的工具决策，StateGraph 把编排摆在明面上——何时用哪种，本周给出选型判断</li>
+            </ul>
+            <div class="callout"><strong>配套文档</strong>：<a href="../materials/week08/langgraph-multiagent-lab.md" download>langgraph-multiagent-lab.md</a>（第3节主实验）· <a href="../materials/week08/hypothesis-gen-multiagent.zip" download>hypothesis-gen-multiagent.zip</a>（<code>task2_multiagent.py</code> 参考实现）</div>
+        </section>
+
+        <!-- ============ Slide 11 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第3节 · 💡 课堂实操</div>
+            <h2>读委派时间线，归纳四种智能体设计模式</h2>
+            <ul>
+                <li><strong>实操</strong>：运行 <code>task2_multiagent.py</code> 并读委派时间线——<code>▶ 步骤 NN</code> 横幅 / <code>└─</code> 子动作 / <code>↳ 结果</code> 摘要</li>
+                <li><strong>归纳设计模式</strong>：路由 · 生成-批评 · 按需工具 · 多智能体编排——每种模式的适用科研场景</li>
+                <li><strong>风险清单</strong>：失控循环（轮次上限/预算常量）、token 成本（预算收口）、可审计性（<strong>每次 LLM 调用留痕</strong>，呼应 W7 Trajectory 审计）</li>
+            </ul>
+            <table>
+                <tr><th>模式</th><th>本周对应</th><th>关键兜底</th></tr>
+                <tr><td><strong>路由</strong></td><td><code>research_lead</code> 把任务派给对的子智能体</td><td>委派参数说清楚，不含糊</td></tr>
+                <tr><td><strong>生成-批评</strong></td><td>第1节任务二「生成 → 批评 → 修订」循环</td><td><code>MAX_ROUNDS</code> 轮次上限</td></tr>
+                <tr><td><strong>按需工具</strong></td><td>第2节 critic 按需查 Zotero 拿证据</td><td>白名单 + 二次校验 + 零命中降级</td></tr>
+                <tr><td><strong>多智能体编排</strong></td><td>第3节 Subagents：1 主 + 3 子</td><td>预算常量收口 + 委派留痕</td></tr>
+            </table>
+        </section>
+
+        <!-- ============ Slide 12 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第3节 · 案例：从智能体到仿真应用</div>
+            <h2>polarization-sim-case：Mesa + LangGraph + Streamlit 三层分工</h2>
+            <ul>
+                <li><strong>三层分工与衔接</strong>：Mesa 仿真世界（舆论场）+ LangGraph 智能体决策（reflect/decide）+ Streamlit 交互界面</li>
+                <li><strong>对照设计文档</strong>：<a href="../materials/week08/design-polarization-sim.md" download>design-polarization-sim.md</a> 看智能体设计——状态、节点、记忆</li>
+                <li><strong>课上只演示与浏览</strong>：学生可现场改话题/参数运行观察，不做实现</li>
+                <li><strong>课后主作业</strong>：<a href="../materials/week08/langgraph-sim-app-lab.md" download>langgraph-sim-app-lab.md</a>——完成一个基础仿真系统的设计文档，并沿三条实现路线之一做出最小实现（§4）</li>
+            </ul>
+            <div class="flow">Streamlit 交互界面：调参、观察、结果呈现（UI 层）
+  ↕
+LangGraph 智能体决策：reflect / decide（智能体层）
+  ↕
+Mesa 仿真世界：舆论场、AgentSet 调度（仿真层）</div>
+            <div class="callout"><strong>配套材料</strong>：polarization-sim-case 案例包（自带 <code>requirements.txt</code>）——课后下发：课堂上分享，或汇集学生完成开发后的版本统一发放</div>
+        </section>
+
+        <!-- ============ Slide 13 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 第3节 · 工具栈衔接与收束</div>
+            <h2>LangGraph 智能体如何进入个人 AI4S 工具栈</h2>
+            <ul>
+                <li><strong>与双 harness 的分工</strong>：opencode / dsh（W7）——何时用现成 harness，何时自己造图</li>
+                <li><strong>与仿真工具的分工</strong>：Mesa / Mesa-LLM（W6-W7）——仿真世界归仿真框架，智能体决策归 LangGraph</li>
+                <li><strong>收束问题</strong>：为你的科研项目设计一个 LangGraph 智能体方案——状态字段、节点、条件边与失败兜底，<strong>并说出理由</strong></li>
+            </ul>
+            <div class="callout">🔑 <strong>选型心法</strong>：单次任务用 prompt 纪律；可复用、要留痕、会失败的角色流水线才值得上框架——复杂度、调试与 token 成本是账单，状态显式、流程可控、失败可兜底是收益。</div>
+        </section>
+
+        <!-- ============ Slide 14 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 课后自学</div>
+            <h2>课后自学：LangGraph 文档 + github-lab + 两篇阅读</h2>
+            <ul>
+                <li><strong>官方文档</strong>：<a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph 文档</a>（StateGraph / tools / multi-agent）</li>
+                <li><strong>仓库实操</strong>：<a href="../materials/week08/github-lab.md" download>github-lab.md</a> 完整走一遍——建好阶段成果二的起点仓库 <code>individual-project-*</code>（约 40 分钟）</li>
+                <li><strong>方法论阅读</strong>：Yao, S. et al. (2022). "ReAct: Synergizing Reasoning and Acting in Language Models." arXiv:2210.03629（<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">原文</a>）——对照你自己的科研环节想一处「LLM 决策最容易跑偏、需要最强兜底」的位置</li>
+                <li><strong>工具论文选读</strong>：ter Hoeven, E. et al. (2025). "Mesa 3: Agent-based modeling with Python in 2025." <i>JOSS</i>, 10(107), 7668（<a href="https://www.theoj.org/joss-papers/joss.07668/10.21105.joss.07668.pdf" target="_blank" rel="noopener">PDF 直链</a>）——重点读设计动机与 AgentSet 调度模型，为 <a href="../materials/week08/langgraph-sim-app-lab.md" download>langgraph-sim-app-lab.md</a> §4 设计你自己的仿真系统打底</li>
+            </ul>
+        </section>
+
+        <!-- ============ Slide 15 ============ -->
+        <section class="slide">
+            <div class="slide-kicker">W8 · 课后作业</div>
+            <h2>课后作业：「我做社科研究中用到的AI工具」清单</h2>
+            <ul>
+                <li><strong>内容</strong>：你设计的工具 + 他人开发的工具——逐个介绍（下载地址 / 使用方法 / 经验总结），导出 PDF 上传超星作业系统</li>
+                <li><strong>时间</strong>：提交开放 <strong>2026年12月30日 16:00</strong>，截止 <strong>2027年1月5日（周二）20:00</strong></li>
+                <li><strong>课堂分享</strong>：下周三（12月30日）邀请 10 名左右同学分享，每人 10–15 分钟，重点演示新发现或自研的工具</li>
+                <li><strong>仓库作业</strong>：<a href="../materials/week08/github-lab.md" download>github-lab.md</a> 课后完成（约 40 分钟）——建好阶段成果二的起点仓库 <code>individual-project-*</code></li>
+            </ul>
+            <div class="callout">🎯 <strong>这次盘点的意义</strong>：正是 W9 工具栈整合与公开（阶段成果二）的起点——先盘点你手里有什么，再在 W9 把它整合成可展示的科研工具栈。</div>
+        </section>
+
+        <div class="notes-foot-nav">
+            <a href="week07.html">← W7 授课要点</a>
+            <a href="../weekly.html">返回每周材料</a>
+            <span></span>
+        </div>
+    </main>
+
+    <footer>
+        人工智能大模型应用
+        <span style="display:block;margin-top:4px;font-size:0.9em;opacity:0.7;">最后更新 2026-12-25</span>
+    </footer>
+
+    <script>
+    (function () {
+        var main = document.querySelector('.notes-main');
+        var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+        var indicator = document.getElementById('page-indicator');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var modeBtn = document.getElementById('mode-toggle');
+        var fsBtn = document.getElementById('fs-btn');
+        var idx = 0;
+
+        function savedMode() {
+            try { return localStorage.getItem('notes-mode') || 'scroll'; }
+            catch (e) { return 'scroll'; }
+        }
+
+        function isSlideMode() { return main.classList.contains('slide-mode'); }
+
+        function setMode(mode) {
+            main.classList.toggle('slide-mode', mode === 'slide');
+            try { localStorage.setItem('notes-mode', mode); } catch (e) {}
+            modeBtn.textContent = mode === 'slide' ? '📖 滚动模式' : '📽️ 翻页模式';
+            show(idx, false);
+        }
+
+        function show(i, scroll) {
+            idx = Math.max(0, Math.min(slides.length - 1, i));
+            slides.forEach(function (s, k) { s.classList.toggle('current', k === idx); });
+            indicator.textContent = (idx + 1) + ' / ' + slides.length;
+            if (scroll && !isSlideMode()) {
+                slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevBtn.addEventListener('click', function () { show(idx - 1, true); });
+        nextBtn.addEventListener('click', function () { show(idx + 1, true); });
+
+        modeBtn.addEventListener('click', function () {
+            setMode(isSlideMode() ? 'scroll' : 'slide');
+        });
+
+        function toggleFullscreen() {
+            if (document.fullscreenElement) { document.exitFullscreen(); }
+            else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        }
+        fsBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                if (isSlideMode()) { e.preventDefault(); show(idx + 1, false); }
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                if (isSlideMode()) { e.preventDefault(); show(idx - 1, false); }
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        setMode(savedMode());
+    })();
+    </script>
+</body>
+</html>
